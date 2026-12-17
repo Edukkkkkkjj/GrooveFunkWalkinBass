@@ -202,3 +202,6 @@ button.danger { background: #b3262b; color: #fff; }
 
 .rec-text { display: inline-block; padding: 3px 8px; font-size: 13px; }
 h2 > .rec { font-size: 15px; font-weight: 400; margin-left: 12px; vertical-align: middle; }
+
+.staff-label.strong { font-weight: 700; font-size: 1.1em; }
+.staff-label.weak { opacity: .8; }

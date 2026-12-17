@@ -8,6 +8,7 @@ export interface StaffView {
   naturals?: number[]; // índices com bequadro escrito
   intervals?: boolean; // arcos T / S entre notas vizinhas
   rhythm?: string; meter?: number; count?: boolean; names?: boolean; // pauta de ritmo (rhythm.ts)
+  time?: [number, number]; compound?: boolean; // fórmula escrita (6/8, 12/8) e contagem em grupos de três colcheias
   columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[]; signature?: string; // harmonia (GrandStaff)
 }
 export interface Sound { swing?: number; /* proporção do pulso em que cai a colcheia fraca (0,5 reto, 0,66 shuffle) */ soft?: number[]; /* figuras (índice no ritmo) tocadas baixinho e curtas: notas fantasma */ staccato?: boolean; /* todas as notas curtas */ chords?: string[]; /* cifra de cada coluna, para a roda */ label: string; notes: string[]; together?: boolean; bpm?: number; indices?: number[]; rhythm?: string; meter?: number; columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[] }
