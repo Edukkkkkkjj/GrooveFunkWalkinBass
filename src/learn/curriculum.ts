@@ -1,6 +1,7 @@
 // Ordem das aulas em todos os níveis prontos e regra de desbloqueio.
 import { LEVEL1, Lesson } from './lessons';
 import { LEVEL2 } from './level2';
+import { LEVEL2_SOLFEJO } from './solfejo';
 import { LEVEL3 } from './level3';
 import { LEVEL4 } from './level4';
 import { LEVEL5 } from './level5';
@@ -12,7 +13,7 @@ import { LEVEL10 } from './level10';
 
 export const LEVELS: { level: number; title: string; lessons: Lesson[] }[] = [
   { level: 1, title: 'Fundamentos da notação', lessons: LEVEL1 },
-  { level: 2, title: 'Ritmo e figuras', lessons: LEVEL2 },
+  { level: 2, title: 'Ritmo e figuras', lessons: [...LEVEL2, ...LEVEL2_SOLFEJO] },
   { level: 3, title: 'Fundamentos da harmonia', lessons: LEVEL3 },
   { level: 4, title: 'Arpejos e linhas de baixo', lessons: LEVEL4 },
   { level: 5, title: 'Groove e ritmo aplicado', lessons: LEVEL5 },

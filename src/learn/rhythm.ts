@@ -53,3 +53,27 @@ export function syllable(start: number, meter: number, compound = false) {
   if (near(frac, 0) || near(frac, 1)) return String(Math.round(pos) % meter + 1);
   return near(frac, 0.5) ? 'e' : near(frac, 0.25) ? 'i' : near(frac, 0.75) ? 'a' : near(frac, 1 / 3) ? 'la' : near(frac, 2 / 3) ? 'li' : '·';
 }
+
+/** Fórmula de compasso: tempos de semínima por compasso, cliques do metrônomo e distância entre cliques. */
+export function barInfo(time?: [number, number], meter = 4) {
+  if (!time) return { beats: meter, clicks: meter, pulse: 1, compound: false };
+  const compound = time[1] === 8 && time[0] % 3 === 0 && time[0] > 3;
+  const beats = (time[0] * 4) / time[1];
+  return { beats, clicks: compound ? time[0] / 3 : time[1] === 8 ? time[0] : time[0], pulse: compound ? 1.5 : time[1] === 8 ? 0.5 : 1, compound };
+}
+
+/** Solfejo falado de um ritmo: sílaba de cada ataque ("1 e 2 e"), pausa entre parênteses, nota ligada como "–". */
+export function solfege(text: string, time?: [number, number], meter = 4): string {
+  const info = barInfo(time, meter);
+  return parseRhythm(text).map((it, i, all) => {
+    const syl = syllable(it.start % info.beats, info.beats, info.compound);
+    return it.rest ? `(${syl})` : all[i - 1]?.tie ? '–' : syl;
+  }).join(' ');
+}
+/** Posição falada do primeiro ataque depois de uma pausa: "no 1", "no e do 2". */
+export function entryName(start: number, time?: [number, number]): string {
+  const info = barInfo(time), pos = start % info.beats;
+  if (info.compound) { const g = Math.floor(pos / 1.5 + 1e-6), syl = syllable(pos, info.beats, true); return /^\d+$/.test(syl) ? `no ${g + 1}` : `no “${syl}” do ${g + 1}`; }
+  const syl = syllable(pos, info.beats), n = Math.floor(pos + 1e-6) + 1;
+  return /^\d+$/.test(syl) ? `no ${n}` : `no “${syl}” do ${n}`;
+}

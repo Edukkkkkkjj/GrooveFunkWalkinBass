@@ -6,7 +6,7 @@ import { Fingerboard } from '../ui/Fingerboard';
 import { engine } from '../audio/engine';
 import { BoardRules, Lesson, Question, Sound, Step, examQuestions, matches, rulesFor, tapScore } from './lessons';
 import { Staff } from './Staff';
-import { attacks, parseRhythm, totalBeats } from './rhythm';
+import { attacks, barInfo, parseRhythm, totalBeats } from './rhythm';
 import { useStage } from './useStage';
 import { NOTE_COLORS } from './motion';
 import { midiOf, noteFromMidi, noteWord, pitch } from './theory';
@@ -55,15 +55,15 @@ function useSound(inst: Inst = 'cello') {
     }
     if (first.rhythm) {
       // ritmo: um compasso de preparo, depois a nota Ré (3ª linha) com o metrônomo junto
-      const items = parseRhythm(first.rhythm), notes = attacks(items);
-      const times = await engine.playRhythm(notes.map(n => ({ ...n, start: n.start + (first.swing && n.start % 1 === 0.5 ? first.swing - 0.5 : 0) })).map(n => (first.soft?.includes(n.index) ? { midi: 50, at: n.start, beats: n.beats, vel: 0.22, ratio: 0.3 } : { midi: 50, at: n.start, beats: n.beats, ...(first.staccato ? { ratio: 0.3 } : {}) })), first.bpm ?? 72, first.meter ?? 4, totalBeats(items));
+      const items = parseRhythm(first.rhythm), notes = attacks(items), bar = barInfo(first.time, first.meter ?? 4);
+      const times = await engine.playRhythm(notes.map(n => ({ ...n, start: n.start + (first.swing && n.start % 1 === 0.5 ? first.swing - 0.5 : 0) })).map(n => (first.soft?.includes(n.index) ? { midi: 50, at: n.start, beats: n.beats, vel: 0.22, ratio: 0.3 } : { midi: 50, at: n.start, beats: n.beats, ...(first.staccato ? { ratio: 0.3 } : {}) })), first.bpm ?? 72, bar.clicks, totalBeats(items), 'piano', bar.pulse);
       if (!times || mine !== turn.current) return [];
       const frame = () => {
         if (mine !== turn.current) return;
         const now = engine.ctx!.currentTime;
         if (now > times.end) { setActive(null); setPlaying(null); return; }
         const k = times.starts.filter(t => t <= now).length - 1;
-        const rest = items.findIndex(it => it.rest && times.count + ((first.meter ?? 4) + it.start) * 60 / (first.bpm ?? 72) <= now && now < times.count + ((first.meter ?? 4) + it.start + it.beats) * 60 / (first.bpm ?? 72));
+        const rest = items.findIndex(it => it.rest && times.count + (bar.beats + it.start) * 60 / (first.bpm ?? 72) <= now && now < times.count + (bar.beats + it.start + it.beats) * 60 / (first.bpm ?? 72));
         setActive(rest >= 0 ? { sound: first, i: rest } : k >= 0 ? { sound: first, i: notes[k].index } : null);
         raf.current = requestAnimationFrame(frame);
       };
@@ -127,10 +127,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const tapText = (r: ReturnType<typeof tapScore>) =>
   `${plural(r.hits, 'toque junto do pulso', 'toques junto do pulso')}, erro médio de ${r.meanMs} ms (tendência: ${r.biasMs < 0 ? 'adiantado' : 'atrasado'} ${Math.abs(r.biasMs)} ms)${r.extra ? `, ${plural(r.extra, 'toque a mais', 'toques a mais')}` : ''}.`;
 
-function Tap({ bpm, beats, rhythm, onDone }: { bpm: number; beats: number; rhythm?: string; onDone: (r: ReturnType<typeof tapScore>) => void }) {
+const SPEEDS = [{ f: 1, label: 'normal' }, { f: 0.75, label: 'devagar (75%)' }, { f: 0.5, label: 'bem devagar (50%)' }];
+function Tap({ bpm: baseBpm, beats, rhythm, time, onDone }: { bpm: number; beats: number; rhythm?: string; time?: [number, number]; onDone: (r: ReturnType<typeof tapScore>) => void }) {
   const [running, setRunning] = useState(false);
   const [count, setCount] = useState(0);
   const [stage, setStage] = useState(''); // "1 · 2" durante a contagem, depois "AGORA"
+  const [speed, setSpeed] = useState(1);
+  const [listening, setListening] = useState(false);
+  const bpm = Math.max(30, Math.round(baseBpm * speed));
   const taps = useRef<number[]>([]);
   const raf = useRef(0);
   useEffect(() => () => { cancelAnimationFrame(raf.current); engine.stopPreview(); }, []);
@@ -144,24 +148,30 @@ function Tap({ bpm, beats, rhythm, onDone }: { bpm: number; beats: number; rhyth
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   });
+  const items = parseRhythm(rhythm ?? Array(beats).fill('q').join(' '));
+  const bar = barInfo(time, rhythm ? totalBeats(items.filter(i => i.bar === 0)) : 4);
+  /** Solfejo ouvido antes de tocar: mesmo ritmo, mesmo metrônomo, sem nota de aula. */
+  async function listen() {
+    setListening(true);
+    const t = await engine.playRhythm(attacks(items).map(n => ({ midi: 50, at: n.start, beats: n.beats })), bpm, bar.clicks, totalBeats(items), 'piano', bar.pulse);
+    if (t) setTimeout(() => setListening(false), (t.end - engine.ctx!.currentTime) * 1000 + 100); else setListening(false);
+  }
   async function start() {
     taps.current = [];
     setCount(0);
-    // com ritmo escrito: um compasso de preparo e os ataques esperados; sem ritmo: um toque por clique
-    const items = parseRhythm(rhythm ?? Array(beats).fill('q').join(' '));
-    const meter = rhythm ? totalBeats(items.filter(i => i.bar === 0)) : 4;
     const expected = attacks(items);
-    const times = await engine.playRhythm(expected.map(n => ({ midi: null, at: n.start, beats: n.beats })), bpm, meter, totalBeats(items));
+    const times = await engine.playRhythm(expected.map(n => ({ midi: null, at: n.start, beats: n.beats })), bpm, bar.clicks, totalBeats(items), 'piano', bar.pulse);
     if (!times) return;
     setRunning(true);
     const { starts: graded, end, count: first } = times;
-    const starts = Array.from({ length: meter }, (_, i) => first + i * 60 / bpm);
+    const meter = bar.clicks, gap = bar.pulse * 60 / bpm;
+    const starts = Array.from({ length: meter }, (_, i) => first + i * gap);
     // a tela lê o mesmo relógio que toca os cliques
     const frame = () => {
       const ctx = engine.ctx!;
       const now = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
       const heard = starts.filter(t => t <= now).length;
-      setStage(now < first + meter * 60 / bpm - 0.1 ? `Ouça: ${starts.slice(0, heard).map((_, i) => i + 1).join(' · ')}` : rhythm ? 'AGORA! Toque o ritmo' : 'AGORA! Toque no pulso');
+      setStage(now < first + meter * gap - 0.1 ? `Ouça: ${starts.slice(0, heard).map((_, i) => i + 1).join(' · ')}` : rhythm ? 'AGORA! Toque o ritmo' : 'AGORA! Toque no pulso');
       if (now < end + 0.25) { raf.current = requestAnimationFrame(frame); return; }
       setRunning(false);
       setStage('');
@@ -174,7 +184,14 @@ function Tap({ bpm, beats, rhythm, onDone }: { bpm: number; beats: number; rhyth
       {running && <p className={stage.startsWith('AGORA') ? 'countin now' : 'countin'} role="status">{stage}</p>}
       {running
         ? <button key="tap" className="primary big" onPointerDown={e => tap(e.timeStamp)}>TOQUE AQUI (ou espaço) · {count}</button>
-        : <button key="start" className="primary" onClick={() => void start()}>▶ Começar ({bpm} BPM)</button>}
+        : (
+          <div className="row center">
+            {rhythm && <button className={listening ? 'playing' : ''} onClick={() => void listen()}>♪ Ouvir o solfejo antes</button>}
+            <label>Andamento <select aria-label="Andamento" value={speed} onChange={e => setSpeed(+e.target.value)}>{SPEEDS.map(x => <option key={x.f} value={x.f}>{x.label}</option>)}</select></label>
+            <button key="start" className="primary" onClick={() => void start()}>▶ Começar ({bpm} BPM)</button>
+          </div>
+        )}
+      <p className="hint">O clique mais forte marca o tempo 1{bar.compound ? '; em compasso composto, cada clique vale três colcheias' : ''}.</p>
       <p className="hint">Primeiro vem um compasso de preparo. Use fones com fio ou o alto-falante: fones Bluetooth atrasam o som.</p>
     </div>
   );
@@ -303,7 +320,7 @@ function QuestionView({ q, lessonId, onAnswer }: { q: Question; lessonId: string
       {q.choices && <div className="choices">{q.choices.map((c, i) => (
         <figure key={c} className={given !== null && q.answer === 'ABC'[i] ? 'good' : given === 'ABC'[i] ? 'bad' : ''}>
           <figcaption>{'ABC'[i]}</figcaption>
-          <Staff view={{ rhythm: c, meter: q.meter, count: given !== null }} />
+          <Staff view={{ rhythm: c, meter: q.meter, time: q.time, compound: barInfo(q.time).compound, count: given !== null }} />
         </figure>
       ))}</div>}
       {listening && <div className="row center">{q.sounds!.map(s => (
@@ -384,9 +401,9 @@ export function LessonPlayer({ lesson, review, onPass, onExit, onPractice }: { l
       {phase === 'exercicio' && <Quiz key={attempt} lessonId={lesson.id} questions={questions} graded={lesson.count} onFinish={n => { setScore(n); setPhase(lesson.tapExam ? 'ritmo' : 'resultado'); }} />}
       {phase === 'ritmo' && lesson.tapExam && (
         <div className="step">
-          {lesson.tapExam.rhythm && <Staff view={{ rhythm: lesson.tapExam.rhythm, meter: 4, count: true }} />}
+          {lesson.tapExam.rhythm && <Staff view={{ rhythm: lesson.tapExam.rhythm, meter: barInfo(lesson.tapExam.time).beats, time: lesson.tapExam.time, compound: barInfo(lesson.tapExam.time).compound, count: true }} />}
           <p className="lead">Última parte: {lesson.tapExam.rhythm ? 'toque o ritmo escrito.' : `marque ${lesson.tapExam.beats} pulsos.`} Meta: erro médio de até {lesson.tapExam.maxMs} ms.</p>
-          <Tap bpm={lesson.tapExam.bpm} beats={lesson.tapExam.beats} rhythm={lesson.tapExam.rhythm} onDone={r => {
+          <Tap bpm={lesson.tapExam.bpm} beats={lesson.tapExam.beats} rhythm={lesson.tapExam.rhythm} time={lesson.tapExam.time} onDone={r => {
             const ok = r.hits >= lesson.tapExam!.beats - (lesson.tapExam!.rhythm ? 1 : 2) && r.extra <= 2 && r.meanMs <= lesson.tapExam!.maxMs;
             setTapOk(ok);
             setTapMsg(`${tapText(r)} ${ok ? 'Muito bem.' : 'Ainda não: ouça a contagem antes de entrar e toque junto, sem correr.'}`);
