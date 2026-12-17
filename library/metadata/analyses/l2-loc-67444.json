@@ -1,0 +1,114 @@
+{
+ "id": "l2-loc-67444",
+ "file": "jukebox-67444.mp3",
+ "durationSec": 170.7,
+ "sr": 44100,
+ "canais": 2,
+ "bitrate_bps": 128037,
+ "sha256": "c5b285e68299917767a1396e69fbd2dcc5d7e2bf6842b4dac5eb65e713c19a2f",
+ "licencaFonte": {
+  "fonte": "metadata archive.org (/metadata/loc-jukebox-67444-ain-t-it-a-shame-to-work-on-sunday), espelho do LoC National Jukebox feito por terceiro (uploader indexinglibrarian@gmail.com)",
+  "licenseurl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "rights": "Public domain. Sound recording first published 1923; statutory protection ended per Music Modernization Act, 17 U.S.C. sec. 1401 (100 years after publication + transition).",
+  "possible-copyright-status": "Not in copyright. Pre-1972 sound recording first published 1923; protection expired under 17 U.S.C. sec. 1401.",
+  "date": "1923-07-12",
+  "creator": "wiseman, t. h. ; allen, h. s. ; bethel jubilee quartet ; eubanks, j. c. ; brogdon, a. c.",
+  "loc.gov": "a página oficial do LoC (loc.gov/item/jukebox-67444) devolve 403 com desafio Cloudflare; não foi contornado: a evidência é só o texto de direitos copiado no espelho do archive.org",
+  "leitura": "base legal declarada: Music Modernization Act (17 USC 1401) dá 100 anos de proteção às gravações publicadas em 1923, ou seja, até o fim de 2023, e o texto do espelho afirma que expirou; a composição é tradicional. Cálculo conferido por mim, mas a nota de direitos do próprio LoC não pôde ser lida."
+ },
+ "tempoMedido": {
+  "ajuste_global_seed_100": {
+   "bpm": 93.37,
+   "grade": "1/4",
+   "concentracao": 0.177,
+   "residuo_grade_ms": 34.6,
+   "residuo_aleatorio_esperado_ms": 40.2,
+   "max_ms": 79.4,
+   "deriva_max_ms": 17.6
+  },
+  "melhor_ajuste_global_50_200": {
+   "bpm": 131.48,
+   "grade": "1/2 de pulso",
+   "concentracao": 0.258,
+   "residuo_ms": 45.0,
+   "residuo_aleatorio_esperado_ms": 57.0,
+   "deriva_max_ms": 25.5
+  },
+  "janelas_30s_melhor_bpm (grade 1/1 ou 1/2)": [
+   [
+    0,
+    0.46,
+    122.0
+   ],
+   [
+    15,
+    0.48,
+    185.5
+   ],
+   [
+    30,
+    0.43,
+    131.5
+   ],
+   [
+    45,
+    0.54,
+    133.2
+   ],
+   [
+    60,
+    0.43,
+    134.2
+   ],
+   [
+    75,
+    0.6,
+    133.0
+   ],
+   [
+    90,
+    0.41,
+    131.0
+   ],
+   [
+    105,
+    0.47,
+    131.8
+   ],
+   [
+    120,
+    0.4,
+    193.8
+   ],
+   [
+    135,
+    0.45,
+    77.8
+   ]
+  ],
+  "referencia_travada": "bateria sequenciada dos itens aprovados: concentração 0,97-0,99, resíduo 3-5 ms",
+  "n_ataques": 214,
+  "librosa": 127.6,
+  "leitura": "sem pulso travável: concentração 0,18-0,26 contra 0,98 nos itens com bateria; resíduo ≈ ao acaso (34,6 contra 40,2 ms; 45,0 contra 57,0 ms); estimativas por janela de 30 s oscilam (122, 185, 131-134, 194, 78 BPM). Existe uma pulsação aproximada em ~131-134 BPM (colcheias) em 7 de 10 janelas, mas ela não é constante."
+ },
+ "espectro": {
+  "rolloff95_Hz": 8796,
+  "energia_acima_4kHz": 0.192,
+  "energia_abaixo_150Hz": 0.008,
+  "leitura": "19% da energia acima de 4 kHz é ruído de disco; 0,8% abaixo de 150 Hz: sem registro grave"
+ },
+ "qa": {
+  "veredito": "Reprovado (REPROVADO_BPM)",
+  "status": "REPROVADO_BPM",
+  "motivos": [
+   "gravação a cappella (quarteto) sem instrumento rítmico: sem pulso travável (resíduo ≈ aleatório, concentração 0,18-0,26, estimativas de BPM por janela instáveis)",
+   "um playback para praticar exige andamento constante"
+  ],
+  "ressalvas": [
+   "licença plausível (PDM com base legal de 1923) mas só verificada no espelho do archive.org, não no loc.gov (403 Cloudflare)",
+   "o baixo é vocal (quarteto), registro fraco; ruído de disco",
+   "nada foi ouvido; \"jubileu\" é palpite da legenda"
+  ],
+  "revisorIndependente": "recomendada"
+ }
+}

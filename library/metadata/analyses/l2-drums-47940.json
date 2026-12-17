@@ -1,0 +1,230 @@
+{
+ "dur": 21.793,
+ "sr": 44100,
+ "canais": 2,
+ "bpm_decl": 88,
+ "compassos": 8,
+ "n_ataques": 44,
+ "residuo_grade_ms": 12.7,
+ "max_ms": 46.0,
+ "bpm_regressao": 88.1,
+ "pico": 0.832,
+ "rms": 0.0487,
+ "clip": 0,
+ "borda_ini": 0.0554,
+ "borda_fim": 0.0052,
+ "corr_compassos": [
+  0.44,
+  0.43,
+  0.18,
+  0.23,
+  0.17,
+  0.05,
+  0.27
+ ],
+ "sha": "dc28df6fe95b",
+ "sha_queue": "dc28df6fe95b",
+ "id": "l2-drums-47940",
+ "titulo": "Reggae Stuff Multitrack Drums",
+ "tempoMedidoTake": {
+  "bpm_regressao": 88.1,
+  "bpm_declarado": 88,
+  "grade_escolhida": "1/2 de pulso (kick+caixa, melhor concentração)",
+  "concentracao": 0.614,
+  "residuo_grade_ms": 44.4,
+  "residuo_aleatorio_esperado_ms": 85.1,
+  "max_ms": 173.3,
+  "deriva_janelas_16s_ms": [
+   2.6,
+   -9.5,
+   -2.1,
+   6.4,
+   13.0,
+   1.7,
+   5.3,
+   -10.4
+  ],
+  "deriva_max_ms": 13.0,
+  "so_bumbo": {
+   "bpm_regressao": 88.11,
+   "residuo_grade_ms": 36.7,
+   "concentracao": 0.693,
+   "deriva_max_ms": 13.7,
+   "n_ataques": 199
+  },
+  "n_ataques": 399
+ },
+ "compassosNoTake": 49,
+ "compasso1_s": 1.996,
+ "duracoes_s": {
+  "mix": 138.071,
+  "kick": 138.071,
+  "snare": 138.071,
+  "overheads": 138.071
+ },
+ "deslocamento_stems_vs_mix_ms": {
+  "kick": 0.0,
+  "snare": 0.0,
+  "overheads": 0.0
+ },
+ "segmentos_testados": {
+  "4": {
+   "inicio_s_mix": 26.526,
+   "fim_s_mix": 37.423,
+   "duracao_s": 10.897,
+   "compassos": 4,
+   "bpm_efetivo": 88.1,
+   "pico": 0.832,
+   "rms": 0.045,
+   "ganho_para_pico_0_7_dB": -1.5,
+   "primeiro_ataque_bumbo_ms": 3.7,
+   "bumbo_nos_ultimos_15ms_rel": 0.228,
+   "emenda": {
+    "abs_primeira": 0.0198,
+    "abs_ultima": 0.0542,
+    "salto_na_emenda": 0.074,
+    "pico_dif_p99_9": 0.1121,
+    "razao_salto": 0.66,
+    "rms_20ms_ini": 0.2894,
+    "rms_20ms_fim": 0.0651
+   },
+   "razao_rms_ultimo_primeiro": 0.91,
+   "rms_por_compasso": [
+    0.0508,
+    0.0332,
+    0.0421,
+    0.0461
+   ],
+   "corr_compassos": [
+    0.15,
+    0.22,
+    0.16
+   ],
+   "grade_no_segmento": {
+    "bpm_regressao": 88.0,
+    "sub": 6,
+    "residuo_grade_ms": 12.2,
+    "aleatorio_ms": 28.4,
+    "max_ms": 31.5,
+    "concentracao": 0.715,
+    "n_ataques": 23
+   }
+  },
+  "8": {
+   "inicio_s_mix": 21.081,
+   "fim_s_mix": 42.874,
+   "duracao_s": 21.793,
+   "compassos": 8,
+   "bpm_efetivo": 88.1,
+   "pico": 0.832,
+   "rms": 0.0487,
+   "ganho_para_pico_0_7_dB": -1.5,
+   "primeiro_ataque_bumbo_ms": 4.0,
+   "bumbo_nos_ultimos_15ms_rel": 0.023,
+   "emenda": {
+    "abs_primeira": 0.0554,
+    "abs_ultima": 0.0052,
+    "salto_na_emenda": 0.0502,
+    "pico_dif_p99_9": 0.1296,
+    "razao_salto": 0.39,
+    "rms_20ms_ini": 0.2693,
+    "rms_20ms_fim": 0.0116
+   },
+   "razao_rms_ultimo_primeiro": 1.31,
+   "rms_por_compasso": [
+    0.0455,
+    0.0354,
+    0.0507,
+    0.033,
+    0.0439,
+    0.0457,
+    0.0546,
+    0.0596
+   ],
+   "corr_compassos": [
+    0.44,
+    0.43,
+    0.18,
+    0.23,
+    0.17,
+    0.05,
+    0.27
+   ],
+   "grade_no_segmento": {
+    "bpm_regressao": 88.08,
+    "sub": 6,
+    "residuo_grade_ms": 12.7,
+    "aleatorio_ms": 28.4,
+    "max_ms": 46.0,
+    "concentracao": 0.679,
+    "n_ataques": 44
+   }
+  }
+ },
+ "recorte": {
+  "compassos": 8,
+  "inicio_s_mix": 21.081,
+  "fim_s_mix": 42.874,
+  "duracao_s": 21.793,
+  "bpm_efetivo": 88.1,
+  "arquivo_fonte": "inbox/lote2/l2-drums-47940/mix.mp3",
+  "regra": "início 4 ms antes do ataque do bumbo no 1º tempo; fim = início + 8 compassos exatos ao BPM medido do take",
+  "ganho_para_pico_0_7_dB": -1.5,
+  "razao_rms_ultimo_primeiro": 1.31,
+  "emenda": {
+   "abs_primeira": 0.0554,
+   "abs_ultima": 0.0052,
+   "salto_na_emenda": 0.0502,
+   "pico_dif_p99_9": 0.1296,
+   "razao_salto": 0.39,
+   "rms_20ms_ini": 0.2693,
+   "rms_20ms_fim": 0.0116
+  },
+  "primeiro_ataque_bumbo_ms": 4.0,
+  "clip_amostras_no_trecho": 0,
+  "clip_amostras_no_take": 0
+ },
+ "licencaFonte": {
+  "fonte": "API ccMixter (consulta com Referer da página) + página do upload",
+  "licencaApi": "Attribution (3.0)",
+  "licencaUrlApi": "http://creativecommons.org/licenses/by/3.0/",
+  "linksCCnaPagina": [
+   "http://creativecommons.org/licenses/by/3.0/",
+   "https://creativecommons.org/licenses/by-nc/4.0/"
+  ],
+  "fontesDeclaradas(sources)": [],
+  "autorApi": "boxboy333",
+  "bpmDeclaradoApi": 88,
+  "comparacao": "igual ao declarado na fila (CC BY 3.0)",
+  "ressalva": "rodapé do site cita CC BY-NC 4.0 (vale para textos/imagens do ccMixter, não para o upload; mesma leitura do Lote 1); sources vazio = sem samples de terceiros declarados; descrição do upload não declara baterista humano (mesmo caso dos loops do Lote 1)"
+ },
+ "observado": [
+  "durações e alinhamento dos stems",
+  "ataques de bumbo/caixa",
+  "níveis e emenda do trecho recomendado"
+ ],
+ "estimado": [
+  "BPM por regressão",
+  "compasso 4/4 e tempo 1 (energia do bumbo)"
+ ],
+ "naoConfirmado": [
+  "qualidade sonora, naturalidade do groove e se a bateria é humana (nada foi ouvido)"
+ ],
+ "qa": {
+  "veredito": "Aprovado para importação (AUTENTICADO) com ressalvas",
+  "status": "AUTENTICADO",
+  "motivos": [
+   "BPM 88,10 medido (declarado 88); deriva máxima das janelas de 16 s 13.0 ms: andamento estável",
+   "stems alinhados com a mix (desvio 0 ms)",
+   "trecho de 8 compassos (21,793 s) começa em ataque de bumbo (4 ms); emenda sem salto (0,39) e cauda de 0,012 RMS; pico 0,832; resíduo no trecho 12,7 ms (grade 1/6 de pulso)"
+  ],
+  "ressalvas": [
+   "MEDIDA LIMÍTROFE: o resíduo na grade de colcheia do take inteiro é 44,4 ms (acima de ~40 ms), mas cai para 24,0 ms (1/4) e 15,7 ms (1/6) nas grades mais finas e a deriva é só 13 ms: o andamento é estável, o que varia é a microtemporização (reggae com hits fora da colcheia)",
+   "padrão pouco repetitivo (correlação entre compassos 0,05-0,44; a de 4 compassos, 0,15-0,22, com cauda audível no último ms): por isso o recorte recomendado é o de 8 compassos",
+   "último/primeiro compasso 1,31 em RMS (leve crescendo)",
+   "normalizar: -1,5 dB levam o pico a 0,7",
+   "nada foi ouvido"
+  ],
+  "revisorIndependente": "recomendada (prioridade pelo resíduo limítrofe)"
+ }
+}

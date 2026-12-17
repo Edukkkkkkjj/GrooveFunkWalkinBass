@@ -52,6 +52,27 @@
 - Aprender › "Próximos níveis" agora é o texto pedido (níveis 1 a 6 com aula; lista simples dos níveis 7 a 10). O detalhe "já no app" por nível (`inApp` em `PLANNED`) continua nos dados, sem aparecer na tela.
 - Testes: 131 passando; typecheck e build ok. Validado no navegador: Winter Fusion sem faixa de salvos e com etiqueta no cabeçalho e no card; importação com etiqueta e seletor.
 
+## Lote 2 (garimpo, análise e QA)
+- Feito pelo playback-scout em 17/12, a pedido do usuário; **a QA foi feita pelo mesmo agente que baixou** (contra a regra "ninguém aprova o próprio trabalho"): todo "aprovado" abaixo é provisório e precisa de revisão independente e de ouvido. Nada foi ouvido. Nada foi importado (`library/playbacks/`, `catalog.json` e `licenses.json` intactos; os 9 itens do Lote 1 da fila são idênticos ao HEAD). Fila: `library/metadata/pipeline_queue.json` (itens `l2-*`); análises: `library/metadata/analyses/l2-*.json`; mixagens sem baixo de QA: `library/inbox/lote2/<id>/<id>-sem-baixo.mp3`.
+- Baixados: 12 (teto 15; só 2 novos). Novos: `l2-ccmixter-29684` (bossa instrumental, CC BY 3.0) e `l2-loc-67444` (jubileu a cappella de 1923, domínio público pelo texto de direitos do espelho do archive.org; o loc.gov devolve 403 Cloudflare e não foi contornado).
+- Descartados/registrados: Golden Gate Quartet (MFP: PDM de uploader em LP comercial; OTRR: BY-NC-ND), Melody Boys (CC0 posta por quem digitalizou o LP), Commons Spiritual Four 1943 (PD-USGov errado; a nota cobre só a composição) e Edison/NPS (só aviso geral do site), `63222` (piano gospel: 43% das notas abaixo de E3, a mão esquerda faz o baixo), `62203` e `26682` (CANDIDATO: só com separação por IA, adiada), `41488` (155 BPM, não é carência), `59313` (voz), Fisk/Booker 1920 (CANDIDATO, não baixados).
+- **Negro spiritual: nada utilizável.** O único achado com direitos da gravação explícitos (Bethel Jubilee Quartet, 1923) não tem pulso travável. **Gospel e soul limpos: sem faixa nova** (continuam só Just Foolish e Winter Fusion do Lote 1; `62203` seria a única via, por IA).
+
+| id | tipo | veredito | BPM medido (resíduo) | observações |
+|---|---|---|---|---|
+| l2-ccmixter-58293 Singer Bait | playback funk-blues | Aprovado | 120,0 (3,6 ms) | baixo removido sem remanescente tonal (-17,8 dB); tom C |
+| l2-ccmixter-45470 Sh8z | playback shuffle | Aprovado, ressalvas | 120,0 (12,1 ms, solto) | stems entram em 6,0 s (baixo, piano) e 68,0 s (guitarra); só bateria 48 s de 161 s |
+| l2-ccmixter-45546 FunkyJazzy | playback funk-jazz | Aprovado, ressalva forte | 90,0 (4,5 ms) | Wurlitzer a 2,7 dB do baixo em 67% dos segundos (nota casa 39%): OUVIR |
+| l2-ccmixter-29684 Auld Lang Syne (Bossa) | playback bossa | Aprovado, ressalva forte | 130,0 (3,8 ms) | violão de nylon com graves a 2,4 dB do baixo (nota casa 25%): OUVIR |
+| l2-ccmixter-30491 balada | playback soul | REPROVADO_QA | 68,0 (3,3 ms) | Rhodes casa a nota do baixo em 76% dos pulsos, guitarra 62%: mesmo defeito do 64107 |
+| l2-drums-47938 House | loop | Aprovado | 120,14 (17,2 ms; trecho 4,1) | 4 compassos: mix.mp3 11,997-19,988 s, ganho -2,2 dB |
+| l2-drums-47940 Reggae | loop | Aprovado, ressalvas | 88,10 (44,4 ms na grade de colcheia; 15,7 ms em 1/6) | 8 compassos: mix.mp3 21,081-42,874 s, ganho -1,5 dB; padrão pouco repetitivo |
+| l2-ia-rhythmace-080/090/100/120 | loops 1 compasso | REPROVADO_LICENCA | 79,79 / 89,77 / 99,74 / 119,69 | tecnicamente íntegros; CC0 só no campo do uploader, autoria não confirmada (o blog linka o item, sem licença) |
+| l2-loc-67444 Bethel Jubilee Quartet | a cappella 1923 | REPROVADO_BPM | sem pulso (resíduo ≈ acaso) | ruído de disco; baixo vocal |
+
+- Para a estação 6 (importação), se aprovada por revisão independente: (1) ouvir 45546, 29684, 45470 e 47940 antes; (2) cortar o sem-baixo conforme `qa.cortes` de cada análise (stems de 45546 e 29684 têm 2,054 s e 1,654 s a mais no início que a mix); (3) loops: cortar os trechos acima da mix.mp3 e normalizar a pico 0,7; (4) decidir se o motor ganha camada de bateria antes de importar loops; (5) os 4 Rhythm Ace só voltam se o license-auditor aceitar a corroboração (80/90/100 BPM cobrem andamentos que o acervo não tem).
+- Alerta ao Lote 1: o `ccmixter-30769` (aprovado e importado, mesmo autor e kit do 30491) mostrou o mesmo padrão no teste de casamento de nota por pulso (dois stems com 72% e 83% de coincidência com o stem de baixo provável, `_6`); a identificação dos stems lá é por dedução. Vale reouvir antes de confiar nele.
+
 ## Rodada de 17/12 (destaque, Níveis 5-6, Biblioteca pessoal) — feita, SEM commit ainda
 - "Estilo recomendado": `Project.rec` guarda o preset aplicado ao abrir (`fromBasePreset`); Levada virou botões e a sugestão (levada e linha) ganha borda vermelha fina e etiqueta. A etiqueta continua depois de o aluno trocar. Importadas recomendam levada simples + fundamental (gênero desconhecido). Projetos salvos antes desta versão não têm `rec` e não mostram etiqueta.
 - Nível 5 · Groove (5.1 a 5.6: tempo forte/fraco, antecipação, ghost notes, espaço, articulação, construção de grooves) e Nível 6 · Walking (6.1 a 6.7: conceito, fundamental no 1, notas do acorde, aproximação, cromatismo e cerco, ii–V–I, blues de 12 compassos). Em `src/learn/level5.ts` e `level6.ts`; as linhas de walking são calculadas das cifras (`walkBar`). `Sound.soft` (nota fantasma) e `Sound.staccato` são novos e tocam via `engine.playRhythm` (`vel`, `ratio`).

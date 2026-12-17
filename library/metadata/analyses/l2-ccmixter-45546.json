@@ -1,0 +1,1650 @@
+{
+ "file": "l2-ccmixter-45546-sem-baixo.mp3",
+ "durationSec": 242.96,
+ "bpm": 90.0,
+ "constantTempo": true,
+ "tempoResidualMs": 4,
+ "bpmConfidence": "alta (grade de bateria, concentração 0.98)",
+ "beatJitter": 0.0,
+ "firstBeatSec": 0.293,
+ "beats": [
+  0.293,
+  0.96,
+  1.626,
+  2.293,
+  2.96,
+  3.626,
+  4.293,
+  4.96,
+  5.626,
+  6.293,
+  6.96,
+  7.626,
+  8.293,
+  8.96,
+  9.626,
+  10.293,
+  10.96,
+  11.626,
+  12.293,
+  12.96,
+  13.626,
+  14.293,
+  14.96,
+  15.626,
+  16.293,
+  16.96,
+  17.626,
+  18.293,
+  18.96,
+  19.626,
+  20.293,
+  20.96,
+  21.626,
+  22.293,
+  22.96,
+  23.626,
+  24.293,
+  24.96,
+  25.626,
+  26.293,
+  26.96,
+  27.626,
+  28.293,
+  28.96,
+  29.626,
+  30.293,
+  30.96,
+  31.626,
+  32.293,
+  32.96,
+  33.626,
+  34.293,
+  34.96,
+  35.626,
+  36.293,
+  36.96,
+  37.626,
+  38.293,
+  38.96,
+  39.626,
+  40.293,
+  40.96,
+  41.626,
+  42.293,
+  42.96,
+  43.626,
+  44.293,
+  44.96,
+  45.626,
+  46.293,
+  46.96,
+  47.626,
+  48.293,
+  48.96,
+  49.626,
+  50.293,
+  50.96,
+  51.626,
+  52.293,
+  52.96,
+  53.626,
+  54.293,
+  54.96,
+  55.626,
+  56.293,
+  56.96,
+  57.626,
+  58.293,
+  58.96,
+  59.626,
+  60.293,
+  60.96,
+  61.626,
+  62.293,
+  62.96,
+  63.626,
+  64.293,
+  64.96,
+  65.626,
+  66.293,
+  66.96,
+  67.626,
+  68.293,
+  68.96,
+  69.626,
+  70.293,
+  70.96,
+  71.626,
+  72.293,
+  72.96,
+  73.626,
+  74.293,
+  74.96,
+  75.626,
+  76.293,
+  76.96,
+  77.626,
+  78.293,
+  78.96,
+  79.626,
+  80.293,
+  80.96,
+  81.626,
+  82.293,
+  82.96,
+  83.626,
+  84.293,
+  84.96,
+  85.626,
+  86.293,
+  86.96,
+  87.626,
+  88.293,
+  88.96,
+  89.626,
+  90.293,
+  90.96,
+  91.626,
+  92.293,
+  92.96,
+  93.626,
+  94.293,
+  94.96,
+  95.626,
+  96.293,
+  96.96,
+  97.626,
+  98.293,
+  98.96,
+  99.626,
+  100.293,
+  100.96,
+  101.626,
+  102.293,
+  102.96,
+  103.626,
+  104.293,
+  104.96,
+  105.626,
+  106.293,
+  106.96,
+  107.626,
+  108.293,
+  108.96,
+  109.626,
+  110.293,
+  110.96,
+  111.626,
+  112.293,
+  112.96,
+  113.626,
+  114.293,
+  114.96,
+  115.626,
+  116.293,
+  116.96,
+  117.626,
+  118.293,
+  118.96,
+  119.626,
+  120.293,
+  120.96,
+  121.626,
+  122.293,
+  122.96,
+  123.626,
+  124.293,
+  124.96,
+  125.626,
+  126.293,
+  126.96,
+  127.626,
+  128.293,
+  128.96,
+  129.626,
+  130.293,
+  130.96,
+  131.626,
+  132.293,
+  132.96,
+  133.626,
+  134.293,
+  134.96,
+  135.626,
+  136.293,
+  136.96,
+  137.626,
+  138.293,
+  138.96,
+  139.626,
+  140.293,
+  140.96,
+  141.626,
+  142.293,
+  142.96,
+  143.626,
+  144.293,
+  144.96,
+  145.626,
+  146.293,
+  146.96,
+  147.626,
+  148.293,
+  148.96,
+  149.626,
+  150.293,
+  150.96,
+  151.626,
+  152.293,
+  152.96,
+  153.626,
+  154.293,
+  154.96,
+  155.626,
+  156.293,
+  156.96,
+  157.626,
+  158.293,
+  158.96,
+  159.626,
+  160.293,
+  160.96,
+  161.626,
+  162.293,
+  162.96,
+  163.626,
+  164.293,
+  164.96,
+  165.626,
+  166.293,
+  166.96,
+  167.626,
+  168.293,
+  168.96,
+  169.626,
+  170.293,
+  170.96,
+  171.626,
+  172.293,
+  172.96,
+  173.626,
+  174.293,
+  174.96,
+  175.626,
+  176.293,
+  176.96,
+  177.626,
+  178.293,
+  178.96,
+  179.626,
+  180.293,
+  180.96,
+  181.626,
+  182.293,
+  182.96,
+  183.626,
+  184.293,
+  184.96,
+  185.626,
+  186.293,
+  186.96,
+  187.626,
+  188.293,
+  188.96,
+  189.626,
+  190.293,
+  190.96,
+  191.626,
+  192.293,
+  192.96,
+  193.626,
+  194.293,
+  194.96,
+  195.626,
+  196.293,
+  196.96,
+  197.626,
+  198.293,
+  198.96,
+  199.626,
+  200.293,
+  200.96,
+  201.626,
+  202.293,
+  202.96,
+  203.626,
+  204.293,
+  204.96,
+  205.626,
+  206.293,
+  206.96,
+  207.626,
+  208.293,
+  208.96,
+  209.626,
+  210.293,
+  210.96,
+  211.626,
+  212.293,
+  212.96,
+  213.626,
+  214.293,
+  214.96,
+  215.626,
+  216.293,
+  216.96,
+  217.626,
+  218.293,
+  218.96,
+  219.626,
+  220.293,
+  220.96,
+  221.626,
+  222.293,
+  222.96,
+  223.626,
+  224.293,
+  224.96,
+  225.626,
+  226.293,
+  226.96,
+  227.626,
+  228.293,
+  228.96,
+  229.626,
+  230.293,
+  230.96,
+  231.626,
+  232.293,
+  232.96,
+  233.626,
+  234.293,
+  234.96,
+  235.626,
+  236.293,
+  236.96,
+  237.626,
+  238.293,
+  238.96,
+  239.626,
+  240.293,
+  240.96,
+  241.626,
+  242.293,
+  242.96
+ ],
+ "key": "D",
+ "keyConfidence": 0.73,
+ "keyAlternatives": [
+  "Bm",
+  "F#m"
+ ],
+ "bars": 91,
+ "chords": [
+  {
+   "bar": 1,
+   "time": 0.29,
+   "symbol": "B",
+   "confidence": "alta",
+   "alternatives": [
+    "Bmaj7",
+    "Abm7",
+    "B7"
+   ]
+  },
+  {
+   "bar": 2,
+   "time": 2.96,
+   "symbol": "G",
+   "confidence": "alta",
+   "alternatives": [
+    "Gmaj7",
+    "Em7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 3,
+   "time": 5.63,
+   "symbol": "E7",
+   "confidence": "alta",
+   "alternatives": [
+    "E",
+    "Abm7",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 4,
+   "time": 8.29,
+   "symbol": "F#",
+   "confidence": "alta",
+   "alternatives": [
+    "F#maj7",
+    "Ebm7",
+    "F#7"
+   ]
+  },
+  {
+   "bar": 5,
+   "time": 10.96,
+   "symbol": "B",
+   "confidence": "média",
+   "alternatives": [
+    "Abm7",
+    "Bmaj7",
+    "B7"
+   ]
+  },
+  {
+   "bar": 6,
+   "time": 13.63,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 7,
+   "time": 16.29,
+   "symbol": "E7",
+   "confidence": "média",
+   "alternatives": [
+    "Em7",
+    "E",
+    "Bm"
+   ]
+  },
+  {
+   "bar": 8,
+   "time": 18.96,
+   "symbol": "F#",
+   "confidence": "média",
+   "alternatives": [
+    "Bmaj7",
+    "F#maj7",
+    "Ebm7"
+   ]
+  },
+  {
+   "bar": 9,
+   "time": 21.63,
+   "symbol": "F#m",
+   "confidence": "alta",
+   "alternatives": [
+    "Dmaj7",
+    "F#m7",
+    "D"
+   ]
+  },
+  {
+   "bar": 10,
+   "time": 24.29,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 11,
+   "time": 26.96,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gmaj7",
+    "Em7",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 12,
+   "time": 29.63,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "C",
+    "Cmaj7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 13,
+   "time": 32.29,
+   "symbol": "F#m",
+   "confidence": "baixa",
+   "alternatives": [
+    "Dmaj7",
+    "F#m7",
+    "D"
+   ]
+  },
+  {
+   "bar": 14,
+   "time": 34.96,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "F#m7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 15,
+   "time": 37.63,
+   "symbol": "G",
+   "confidence": "alta",
+   "alternatives": [
+    "Gmaj7",
+    "Em7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 16,
+   "time": 40.29,
+   "symbol": "Em7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "Cmaj7",
+    "C"
+   ]
+  },
+  {
+   "bar": 17,
+   "time": 42.96,
+   "symbol": "Dbm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bm",
+    "B",
+    "E"
+   ]
+  },
+  {
+   "bar": 18,
+   "time": 45.63,
+   "symbol": "G",
+   "confidence": "alta",
+   "alternatives": [
+    "Bm7",
+    "Gmaj7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 19,
+   "time": 48.29,
+   "symbol": "E7",
+   "confidence": "média",
+   "alternatives": [
+    "Abm7",
+    "E",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 20,
+   "time": 50.96,
+   "symbol": "F#",
+   "confidence": "média",
+   "alternatives": [
+    "F#maj7",
+    "F#7",
+    "Ebm7"
+   ]
+  },
+  {
+   "bar": 21,
+   "time": 53.63,
+   "symbol": "Abm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "B",
+    "Bmaj7",
+    "B7"
+   ]
+  },
+  {
+   "bar": 22,
+   "time": 56.29,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 23,
+   "time": 58.96,
+   "symbol": "Bm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "E7",
+    "Bm",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 24,
+   "time": 61.63,
+   "symbol": "F#",
+   "confidence": "média",
+   "alternatives": [
+    "F#maj7",
+    "F#m",
+    "Ebm7"
+   ]
+  },
+  {
+   "bar": 25,
+   "time": 64.29,
+   "symbol": "F#m",
+   "confidence": "alta",
+   "alternatives": [
+    "Dmaj7",
+    "F#",
+    "F#m7"
+   ]
+  },
+  {
+   "bar": 26,
+   "time": 66.96,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 27,
+   "time": 69.63,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Em7",
+    "Gmaj7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 28,
+   "time": 72.29,
+   "symbol": "C",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cmaj7",
+    "Em7",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 29,
+   "time": 74.96,
+   "symbol": "F#m",
+   "confidence": "média",
+   "alternatives": [
+    "Dmaj7",
+    "F#m7",
+    "F#"
+   ]
+  },
+  {
+   "bar": 30,
+   "time": 77.63,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "F#m7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 31,
+   "time": 80.29,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gm",
+    "A7",
+    "Gmaj7"
+   ]
+  },
+  {
+   "bar": 32,
+   "time": 82.96,
+   "symbol": "Em7",
+   "confidence": "baixa",
+   "alternatives": [
+    "C",
+    "Cmaj7",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 33,
+   "time": 85.63,
+   "symbol": "B",
+   "confidence": "média",
+   "alternatives": [
+    "Abm7",
+    "Bmaj7",
+    "B7"
+   ]
+  },
+  {
+   "bar": 34,
+   "time": 88.29,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gm",
+    "Gmaj7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 35,
+   "time": 90.96,
+   "symbol": "E7",
+   "confidence": "média",
+   "alternatives": [
+    "E",
+    "Bm",
+    "Emaj7"
+   ]
+  },
+  {
+   "bar": 36,
+   "time": 93.63,
+   "symbol": "F#",
+   "confidence": "alta",
+   "alternatives": [
+    "F#maj7",
+    "F#7",
+    "Ebm7"
+   ]
+  },
+  {
+   "bar": 37,
+   "time": 96.29,
+   "symbol": "Abm7",
+   "confidence": "média",
+   "alternatives": [
+    "Dbm7",
+    "Abm",
+    "Emaj7"
+   ]
+  },
+  {
+   "bar": 38,
+   "time": 98.96,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 39,
+   "time": 101.63,
+   "symbol": "E7",
+   "confidence": "média",
+   "alternatives": [
+    "Em7",
+    "Bm",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 40,
+   "time": 104.29,
+   "symbol": "F#",
+   "confidence": "média",
+   "alternatives": [
+    "F#m",
+    "Bm",
+    "F#maj7"
+   ]
+  },
+  {
+   "bar": 41,
+   "time": 106.96,
+   "symbol": "F#m",
+   "confidence": "alta",
+   "alternatives": [
+    "Dmaj7",
+    "F#m7",
+    "F#"
+   ]
+  },
+  {
+   "bar": 42,
+   "time": 109.63,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "A7",
+    "F#m7"
+   ]
+  },
+  {
+   "bar": 43,
+   "time": 112.29,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "A7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 44,
+   "time": 114.96,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "C",
+    "Cmaj7",
+    "C7"
+   ]
+  },
+  {
+   "bar": 45,
+   "time": 117.63,
+   "symbol": "F#m",
+   "confidence": "média",
+   "alternatives": [
+    "Dmaj7",
+    "F#m7",
+    "F#"
+   ]
+  },
+  {
+   "bar": 46,
+   "time": 120.29,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "F#m7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 47,
+   "time": 122.96,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Bm7",
+    "Gmaj7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 48,
+   "time": 125.63,
+   "symbol": "Em7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Cmaj7",
+    "C"
+   ]
+  },
+  {
+   "bar": 49,
+   "time": 128.29,
+   "symbol": "B",
+   "confidence": "baixa",
+   "alternatives": [
+    "Abm7",
+    "Dbm7",
+    "Bm"
+   ]
+  },
+  {
+   "bar": 50,
+   "time": 130.96,
+   "symbol": "G",
+   "confidence": "alta",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 51,
+   "time": 133.63,
+   "symbol": "E7",
+   "confidence": "média",
+   "alternatives": [
+    "F#m7",
+    "Em7",
+    "D"
+   ]
+  },
+  {
+   "bar": 52,
+   "time": 136.29,
+   "symbol": "F#",
+   "confidence": "média",
+   "alternatives": [
+    "F#7",
+    "F#maj7",
+    "F#m"
+   ]
+  },
+  {
+   "bar": 53,
+   "time": 138.96,
+   "symbol": "B",
+   "confidence": "baixa",
+   "alternatives": [
+    "Abm7",
+    "Bmaj7",
+    "B7"
+   ]
+  },
+  {
+   "bar": 54,
+   "time": 141.63,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 55,
+   "time": 144.29,
+   "symbol": "E7",
+   "confidence": "média",
+   "alternatives": [
+    "E",
+    "Bm7",
+    "Bm"
+   ]
+  },
+  {
+   "bar": 56,
+   "time": 146.96,
+   "symbol": "F#",
+   "confidence": "alta",
+   "alternatives": [
+    "F#maj7",
+    "F#7",
+    "Ebm7"
+   ]
+  },
+  {
+   "bar": 57,
+   "time": 149.63,
+   "symbol": "F#m",
+   "confidence": "média",
+   "alternatives": [
+    "Dmaj7",
+    "F#",
+    "F#m7"
+   ]
+  },
+  {
+   "bar": 58,
+   "time": 152.29,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 59,
+   "time": 154.96,
+   "symbol": "G",
+   "confidence": "alta",
+   "alternatives": [
+    "Em7",
+    "Gmaj7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 60,
+   "time": 157.63,
+   "symbol": "C",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cmaj7",
+    "Am7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 61,
+   "time": 160.29,
+   "symbol": "F#m",
+   "confidence": "média",
+   "alternatives": [
+    "Dmaj7",
+    "F#",
+    "F#m7"
+   ]
+  },
+  {
+   "bar": 62,
+   "time": 162.96,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "A7",
+    "F#m7"
+   ]
+  },
+  {
+   "bar": 63,
+   "time": 165.63,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gm",
+    "Em7",
+    "Gmaj7"
+   ]
+  },
+  {
+   "bar": 64,
+   "time": 168.29,
+   "symbol": "C",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "Em7",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 65,
+   "time": 170.96,
+   "symbol": "Abm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "B",
+    "Emaj7",
+    "Bm"
+   ]
+  },
+  {
+   "bar": 66,
+   "time": 173.63,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 67,
+   "time": 176.29,
+   "symbol": "E7",
+   "confidence": "alta",
+   "alternatives": [
+    "E",
+    "Em7",
+    "Bm"
+   ]
+  },
+  {
+   "bar": 68,
+   "time": 178.96,
+   "symbol": "F#",
+   "confidence": "alta",
+   "alternatives": [
+    "F#maj7",
+    "Ebm7",
+    "F#7"
+   ]
+  },
+  {
+   "bar": 69,
+   "time": 181.63,
+   "symbol": "Abm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Dbm7",
+    "Abm",
+    "Emaj7"
+   ]
+  },
+  {
+   "bar": 70,
+   "time": 184.29,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Gm"
+   ]
+  },
+  {
+   "bar": 71,
+   "time": 186.96,
+   "symbol": "E7",
+   "confidence": "alta",
+   "alternatives": [
+    "Em7",
+    "Bm7",
+    "Bm"
+   ]
+  },
+  {
+   "bar": 72,
+   "time": 189.63,
+   "symbol": "F#",
+   "confidence": "média",
+   "alternatives": [
+    "F#m",
+    "F#maj7",
+    "F#7"
+   ]
+  },
+  {
+   "bar": 73,
+   "time": 192.29,
+   "symbol": "F#m",
+   "confidence": "alta",
+   "alternatives": [
+    "Dmaj7",
+    "F#m7",
+    "F#"
+   ]
+  },
+  {
+   "bar": 74,
+   "time": 194.96,
+   "symbol": "A",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "A7",
+    "F#m7"
+   ]
+  },
+  {
+   "bar": 75,
+   "time": 197.63,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Em7",
+    "Gmaj7",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 76,
+   "time": 200.29,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "C",
+    "Cmaj7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 77,
+   "time": 202.96,
+   "symbol": "F#m",
+   "confidence": "baixa",
+   "alternatives": [
+    "Dmaj7",
+    "F#",
+    "F#m7"
+   ]
+  },
+  {
+   "bar": 78,
+   "time": 205.63,
+   "symbol": "A",
+   "confidence": "baixa",
+   "alternatives": [
+    "Dmaj7",
+    "Amaj7",
+    "D"
+   ]
+  },
+  {
+   "bar": 79,
+   "time": 208.29,
+   "symbol": "G",
+   "confidence": "alta",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 80,
+   "time": 210.96,
+   "symbol": "Em7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "G",
+    "C"
+   ]
+  },
+  {
+   "bar": 81,
+   "time": 213.63,
+   "symbol": "B",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bm",
+    "Abm7",
+    "B7"
+   ]
+  },
+  {
+   "bar": 82,
+   "time": 216.29,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gm",
+    "Gmaj7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 83,
+   "time": 218.96,
+   "symbol": "E7",
+   "confidence": "média",
+   "alternatives": [
+    "D",
+    "Bm7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 84,
+   "time": 221.63,
+   "symbol": "F#",
+   "confidence": "média",
+   "alternatives": [
+    "F#maj7",
+    "F#7",
+    "Ebm7"
+   ]
+  },
+  {
+   "bar": 85,
+   "time": 224.29,
+   "symbol": "Abm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bm",
+    "B",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 86,
+   "time": 226.96,
+   "symbol": "G",
+   "confidence": "média",
+   "alternatives": [
+    "Gmaj7",
+    "G7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 87,
+   "time": 229.63,
+   "symbol": "E7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bm7",
+    "Emaj7",
+    "E"
+   ]
+  },
+  {
+   "bar": 88,
+   "time": 232.29,
+   "symbol": "Ebm7",
+   "confidence": "média",
+   "alternatives": [
+    "Abm7",
+    "Ab7",
+    "Ebm"
+   ]
+  },
+  {
+   "bar": 89,
+   "time": 234.96,
+   "symbol": "F#m",
+   "confidence": "baixa",
+   "alternatives": [
+    "Dmaj7",
+    "F#m7",
+    "Ebm7"
+   ]
+  },
+  {
+   "bar": 90,
+   "time": 237.63,
+   "symbol": "Dmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "F#m",
+    "F#",
+    "Ebm7"
+   ]
+  },
+  {
+   "bar": 91,
+   "time": 240.29,
+   "symbol": "Dmaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Bbmaj7",
+    "Dm",
+    "D"
+   ]
+  }
+ ],
+ "tempo1": {
+  "primeiro_pulso_s": 0.293,
+  "pulso_do_tempo1": 0,
+  "tempo1_s": 0.293,
+  "energia_bumbo_por_pulso": [
+   0.37,
+   0.15,
+   0.33,
+   0.15
+  ],
+  "confianca": "baixa"
+ },
+ "lowEnergyRatio": null,
+ "tempoMedido": {
+  "bpm_regressao": 90.0,
+  "bpm_declarado": 90,
+  "grade": "1/4 de pulso",
+  "concentracao": 0.976,
+  "residuo_grade_ms": 4.5,
+  "residuo_aleatorio_esperado_ms": 41.7,
+  "razao_residuo_aleatorio": 0.11,
+  "max_ms": 33.9,
+  "deriva_janelas_16s_ms": [
+   0.2,
+   -0.2,
+   -0.8,
+   0.5,
+   0.6,
+   0.3,
+   -0.3,
+   -0.6,
+   0.1,
+   1.2,
+   -1.2,
+   -1.0,
+   -0.1,
+   1.4,
+   -0.1
+  ],
+  "deriva_max_ms": 1.4,
+  "n_ataques": 652,
+  "bpm_librosa_na_mix": 89.9,
+  "onde_medido": "stem de bateria alinhado (ataques de bateria, grade fixa por regressão)"
+ },
+ "alinhamento": {
+  "duracao_mix_s": 242.965,
+  "duracao_stems_s": {
+   "bass": 254.328,
+   "clavi": 257.254,
+   "drums": 255.269,
+   "organ": 256.313,
+   "wurli": 254.328
+  },
+  "deslocamento_stem_vs_mix_ms (tempo_no_stem = t_mix - valor)": {
+   "bass": -2054.3,
+   "clavi": -2054.3,
+   "drums": -2054.3,
+   "organ": -2054.3,
+   "wurli": -2054.3
+  },
+  "detalhe": {
+   "bass": {
+    "lag_ms": -2054.3,
+    "n_janelas": 8,
+    "dispersao_ms": 0.0,
+    "corr_mediana": 0.69
+   },
+   "clavi": {
+    "lag_ms": -2054.3,
+    "n_janelas": 8,
+    "dispersao_ms": 0.0,
+    "corr_mediana": 0.14
+   },
+   "drums": {
+    "lag_ms": -2054.3,
+    "n_janelas": 8,
+    "dispersao_ms": 0.0,
+    "corr_mediana": 0.29
+   },
+   "organ": {
+    "lag_ms": -2054.3,
+    "n_janelas": 8,
+    "dispersao_ms": 0.0,
+    "corr_mediana": 0.26
+   },
+   "wurli": {
+    "lag_ms": -2054.3,
+    "n_janelas": 8,
+    "dispersao_ms": 0.0,
+    "corr_mediana": 0.74
+   }
+  },
+  "ajuste_soma_dos_stems_na_mix": {
+   "ganhos": {
+    "bass": 1.21,
+    "clavi": 2.25,
+    "drums": 1.91,
+    "organ": 2.33,
+    "wurli": 2.33
+   },
+   "R2": 0.995
+  },
+  "atividade_por_stem_s": {
+   "por_stem_s": {
+    "bass": 238,
+    "clavi": 94,
+    "drums": 237,
+    "organ": 166,
+    "wurli": 238
+   },
+   "segundos_analisados": 242,
+   "so_bateria_no_sem_baixo_s": 0,
+   "silencio_no_sem_baixo_s": 4
+  }
+ },
+ "baixo": {
+  "espectro_40_200": {
+   "frac_40_200_mix": 0.653,
+   "frac_40_200_sem_baixo": 0.481,
+   "frac_40_200_stem_baixo": 0.89,
+   "coerencia_30_250_mix_vs_baixo": 0.503,
+   "coerencia_30_250_sem_baixo_vs_baixo": 0.003,
+   "rms_40_200_mix_dB": -22.3,
+   "rms_40_200_por_stem_dB": {
+    "bass": -26.4,
+    "clavi": -57.7,
+    "drums": -37.1,
+    "organ": -49.0,
+    "wurli": -35.0
+   },
+   "rms_40_200_sem_baixo_dB": -26.0,
+   "rms_40_200_stem_baixo_dB": -26.4
+  },
+  "tonais_sem_baixo_vs_baixo_na_mix": {
+   "mix": -22.3,
+   "baixo_na_mix": -24.8,
+   "bateria_na_mix": -31.5,
+   "tonais_sem_baixo": -27.5,
+   "tonais_menos_baixo_dB": -2.7,
+   "pct_segundos_tonais_ate_6dB_do_baixo": 66.8,
+   "por_stem": {
+    "bass": -24.8,
+    "clavi": -50.6,
+    "drums": -31.5,
+    "organ": -41.7,
+    "wurli": -27.7
+   }
+  },
+  "registro_grave_por_stem_CQT_C1_B2": {
+   "bass": {
+    "low_share_C1_B2": 0.565,
+    "nota_mais_grave_tipica": null
+   },
+   "clavi": {
+    "low_share_C1_B2": 0.338,
+    "share_ate_E3": 0.422,
+    "n_quadros_graves": 15,
+    "pct_quadros_graves": 0.005,
+    "cos_com_baixo_nos_quadros_graves": 0.6
+   },
+   "organ": {
+    "low_share_C1_B2": 0.149,
+    "share_ate_E3": 0.287,
+    "n_quadros_graves": 150,
+    "pct_quadros_graves": 0.055,
+    "cos_com_baixo_nos_quadros_graves": 0.54
+   },
+   "wurli": {
+    "low_share_C1_B2": 0.089,
+    "share_ate_E3": 0.292,
+    "n_quadros_graves": 800,
+    "pct_quadros_graves": 0.292,
+    "cos_com_baixo_nos_quadros_graves": 0.71
+   }
+  },
+  "casamento_classe_de_altura_com_o_baixo_por_pulso": {
+   "clavi": {
+    "pulso1": 0.32,
+    "pulso2": 0.32,
+    "pulso3": 0.17,
+    "pulso4": 0.0,
+    "todos": 0.23
+   },
+   "organ": {
+    "pulso1": 0.33,
+    "pulso2": 0.24,
+    "pulso3": 0.42,
+    "pulso4": 0.22,
+    "todos": 0.32
+   },
+   "wurli": {
+    "pulso1": 0.36,
+    "pulso2": 0.29,
+    "pulso3": 0.49,
+    "pulso4": 0.44,
+    "todos": 0.39
+   }
+  },
+  "coerencia_30_250_pos_mp3": {
+   "mix_vs_baixo": 0.503,
+   "sem_baixo_vs_baixo": 0.003
+  },
+  "leitura": "coerência ~0 só prova que a subtração do stem funcionou; a presença de linha grave em OUTRO instrumento é medida pelo nível 40-200 Hz dos stems tonais contra o baixo e pelo casamento de nota por pulso"
+ },
+ "semBaixo": {
+  "arquivo": "inbox/lote2/l2-ccmixter-45546/l2-ccmixter-45546-sem-baixo.mp3",
+  "pico_antes_norm": 0.905,
+  "escala_aplicada": 1.0,
+  "duracao_s": 242.96,
+  "sha256": "f5364bb45e4aa91a854c24f82e778dbf18b9ee2a3a902a55c19165a02b168ee2",
+  "tamanhoBytes": 5827744,
+  "decodifica_sem_erro": true,
+  "receita": "soma dos stems exceto o baixo, cada um deslocado pelo offset acima e com o ganho do ajuste por mínimos quadrados à mix; pico reescalado para 0,95 se necessário; MP3 VBR q2"
+ },
+ "observado": [
+  "duração dos arquivos",
+  "decodificação completa (ffmpeg)",
+  "instantes dos ataques da bateria",
+  "deslocamento dos stems contra a mix (correlação cruzada)",
+  "níveis 40-200 Hz por stem",
+  "casamento de classe de altura por pulso"
+ ],
+ "estimado": [
+  "BPM por regressão na grade",
+  "tom e acordes (CQT/cromagrama da mixagem sem baixo)",
+  "tempo 1 do compasso (energia do bumbo)",
+  "fórmula de compasso 4/4 (assumida; grade de 1/4 de pulso)"
+ ],
+ "naoConfirmado": [
+  "qualidade sonora e adequação musical (nada foi ouvido)",
+  "acordes (maioria com confiança baixa/média)",
+  "se algum instrumento tonal dobra a linha do baixo (só indício numérico)"
+ ],
+ "licencaFonte": {
+  "fonte": "API ccMixter (consulta com Referer da página) + página do upload",
+  "licencaApi": "Attribution (3.0)",
+  "licencaUrlApi": "http://creativecommons.org/licenses/by/3.0/",
+  "linksCCnaPagina": [
+   "http://creativecommons.org/licenses/by/3.0/",
+   "https://creativecommons.org/licenses/by-nc/4.0/"
+  ],
+  "fontesDeclaradas(sources)": [],
+  "autorApi": "doxent",
+  "bpmDeclaradoApi": 90,
+  "comparacao": "igual ao declarado na fila (CC BY 3.0)",
+  "ressalva": "o rodapé do site cita CC BY-NC 4.0, que vale para textos/imagens do ccMixter, não para o upload; mesma leitura aceita no Lote 1; sources vazio = sem samples de terceiros declarados"
+ },
+ "qa": {
+  "veredito": "Aprovado para importação (AUTENTICADO) com ressalva forte de baixo remanescente",
+  "status": "AUTENTICADO",
+  "motivos": [
+   "BPM 90,0 medido na bateria; resíduo 4.5 ms contra 41.7 ms ao acaso (razão 0.11), deriva 1.4 ms: travado",
+   "soma dos 5 stems reproduz a mix (R2 0,995); stems alinhados entre si (mesmo deslocamento nos 5)"
+  ],
+  "ressalvas": [
+   "RISCO DE BAIXO REMANESCENTE: o Wurlitzer tem 29% dos quadros no registro grave e fica 2,7 dB abaixo do baixo na faixa 40-200 Hz em 67% dos segundos (a queda do 40-200 Hz com a remoção do baixo é só 3,7 dB); o casamento de nota com o baixo é de 39% (comping de acordes, sem o padrão de dobra visto no 30491, 76%)",
+   "confirmar de ouvido; se o Wurlitzer fizer linha de baixo, reprovar como o ccmixter-64107 do Lote 1",
+   "tempo 1 incerto (confiança baixa)",
+   "nada foi ouvido"
+  ],
+  "cortes": "stems têm 2,054 s a mais no começo do que a mix: cortar 2,054 s do início dos 5 stems (já feito em 45546-sem-baixo.mp3); stems terminam em 254-257 s, mix em 243 s",
+  "revisorIndependente": "recomendada (prioridade)"
+ }
+}

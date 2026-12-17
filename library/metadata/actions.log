@@ -28,3 +28,21 @@
 2026-12-17T01:22:09 IMPORTADO loop drums-bossanova (+15.6 dB)
 2026-12-17T01:22:09 IMPORTADO loop drums-bigband (+10.5 dB)
 2026-12-17T01:22:09 catálogo: 10 gravações, 4 loops de bateria
+2026-12-17T04:58:00 LOTE2 estações 1-3: pesquisa ccMixter/archive.org/Commons (Freesound ignorado: login)
+2026-12-17T04:58:10 LOTE2 REPROVADO_LICENCA l2-ccmixter-45560, l2-ccmixter-68358, l2-ccmixter-56674 (CC BY-NC; não baixados)
+2026-12-17T04:58:20 LOTE2 BAIXADO l2-ccmixter-58293 Singer Bait (CC BY 3.0, 28,6+7,9 MB) -> library/inbox/lote2/
+2026-12-17T04:58:30 LOTE2 BAIXADO l2-ccmixter-45546 FunkyJazzy Project 4 (CC BY 3.0, 39,2+5,8 MB)
+2026-12-17T04:58:40 LOTE2 BAIXADO l2-ccmixter-30491 Slow vintage ballad kit (CC BY 3.0, mix+5 stems)
+2026-12-17T04:58:50 LOTE2 BAIXADO l2-ccmixter-45470 Sh8z (CC BY 3.0, mix+4 stems FLAC)
+2026-12-17T04:59:00 LOTE2 BAIXADO loops l2-drums-47940 (reggae 88) e l2-drums-47938 (house 120) (CC BY 3.0)
+2026-12-17T04:59:10 LOTE2 BAIXADO 4 loops l2-ia-rhythmace-080/090/100/120 (CC0 no metadata archive.org; drum machine)
+2026-12-17T04:59:20 LOTE2 CANDIDATO nao baixado l2-ccmixter-59313, l2-ccmixter-41488; fila: 10 baixados, 163,8 MB total; ccMixter exige Referer da página (como playback_scout.py)
+2026-12-17T02:43:09 LOTE2 E1-E3 BAIXADO l2-ccmixter-29684 Auld Lang Syne (Bossa), unreal_dm (CC BY 3.0; API+pagina, sources vazio; mix + 9 stems, ZIP testzip ok); bossa instrumental
+2026-12-17T02:43:19 LOTE2 E1-E3 BAIXADO l2-loc-67444 Bethel Jubilee Quartet 1923 (PDM; texto de direitos 17 USC 1401 no espelho archive.org; loc.gov 403 Cloudflare nao contornado)
+2026-12-17T02:43:29 LOTE2 E1 DESCARTE l2-ia-melodyboys, l2-ia-goldengate-mfp, l2-ia-otrr-goldengate, l2-commons-spiritualfour, l2-commons-edison-pharaohs-army: REPROVADO_LICENCA (ver pipeline_queue.json)
+2026-12-17T02:43:39 LOTE2 E1 DESCARTE l2-ccmixter-63222 (piano gospel: mao esquerda faz o baixo, MIDI), l2-ccmixter-62203 e l2-ccmixter-26682 (CANDIDATO, so com separacao por IA), l2-ia-fisk-booker-1920, l2-ia-cc0-instrumental-gospel-hinos (CANDIDATO, nao baixados)
+2026-12-17T02:43:49 LOTE2 E4 ANALISE feita para os 12 baixados: integridade ffmpeg ok em todos os arquivos, ZIPs testzip ok, stems extraidos em subpastas, sem-baixo temporarios gerados em library/inbox/lote2/<id>/ (5 playbacks); analises em library/metadata/analyses/l2-*.json
+2026-12-17T02:43:59 LOTE2 E4 DESLOCAMENTOS stems vs mix: 30491 -6826,7 ms; 45546 -2054,3 ms; 29684 -1654,3 ms (perc assumido, Guitar_rt -1669,7); 58293 +13,7 ms; 45470 baixo/piano +6000 ms, guitarra +68000 ms
+2026-12-17T02:44:09 LOTE2 E5 QA (mesmo agente que baixou, a pedido do usuario; recomendada revisao independente): AUTENTICADO l2-ccmixter-58293, l2-ccmixter-45470, l2-ccmixter-45546 (ressalva forte baixo), l2-ccmixter-29684 (ressalva forte baixo), l2-drums-47938, l2-drums-47940 (ressalvas)
+2026-12-17T02:44:19 LOTE2 E5 QA REPROVADO_QA l2-ccmixter-30491 (Rhodes casa a nota do baixo em 76% dos pulsos); REPROVADO_BPM l2-loc-67444 (sem pulso travavel); REPROVADO_LICENCA l2-ia-rhythmace-080/090/100/120 (autoria/CC0 nao verificavel; tecnicamente integros)
+2026-12-17T02:44:29 LOTE2 FECHAMENTO: 12 baixados (teto 15), 6 aprovados provisorios, 6 reprovados; nada importado para library/playbacks, catalog.json e licenses.json intactos; Lote 1 igual ao HEAD

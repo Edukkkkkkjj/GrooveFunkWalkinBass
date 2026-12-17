@@ -1,0 +1,224 @@
+{
+ "dur": 7.991,
+ "sr": 44100,
+ "canais": 2,
+ "bpm_decl": 120,
+ "compassos": 4,
+ "n_ataques": 14,
+ "residuo_grade_ms": 4.1,
+ "max_ms": 13.9,
+ "bpm_regressao": 120.14,
+ "pico": 0.906,
+ "rms": 0.0601,
+ "clip": 0,
+ "borda_ini": 0.0505,
+ "borda_fim": 0.0077,
+ "corr_compassos": [
+  0.37,
+  0.33,
+  0.39
+ ],
+ "sha": "c56787d834f0",
+ "sha_queue": "c56787d834f0",
+ "id": "l2-drums-47938",
+ "titulo": "House Music Multitrack Drums",
+ "tempoMedidoTake": {
+  "bpm_regressao": 120.14,
+  "bpm_declarado": 120,
+  "grade_escolhida": "1/2 de pulso (kick+caixa, melhor concentração)",
+  "concentracao": 0.842,
+  "residuo_grade_ms": 17.2,
+  "residuo_aleatorio_esperado_ms": 62.4,
+  "max_ms": 122.9,
+  "deriva_janelas_16s_ms": [
+   -5.3,
+   7.2,
+   2.6,
+   -3.9,
+   -3.3,
+   7.7,
+   -12.1
+  ],
+  "deriva_max_ms": 12.1,
+  "so_bumbo": {
+   "bpm_regressao": 120.14,
+   "residuo_grade_ms": 15.8,
+   "concentracao": 0.869,
+   "deriva_max_ms": 10.3,
+   "n_ataques": 215
+  },
+  "n_ataques": 423
+ },
+ "compassosNoTake": 56,
+ "compasso1_s": 0.041,
+ "duracoes_s": {
+  "mix": 112.262,
+  "kick": 112.262,
+  "snare": 112.262,
+  "overheads": 112.262
+ },
+ "deslocamento_stems_vs_mix_ms": {
+  "kick": 0.0,
+  "snare": 0.0,
+  "overheads": 0.0
+ },
+ "segmentos_testados": {
+  "4": {
+   "inicio_s_mix": 11.997,
+   "fim_s_mix": 19.988,
+   "duracao_s": 7.991,
+   "compassos": 4,
+   "bpm_efetivo": 120.14,
+   "pico": 0.906,
+   "rms": 0.0601,
+   "ganho_para_pico_0_7_dB": -2.2,
+   "primeiro_ataque_bumbo_ms": 4.1,
+   "bumbo_nos_ultimos_15ms_rel": 0.018,
+   "emenda": {
+    "abs_primeira": 0.0505,
+    "abs_ultima": 0.0077,
+    "salto_na_emenda": 0.0582,
+    "pico_dif_p99_9": 0.1588,
+    "razao_salto": 0.37,
+    "rms_20ms_ini": 0.1725,
+    "rms_20ms_fim": 0.0035
+   },
+   "razao_rms_ultimo_primeiro": 1.23,
+   "rms_por_compasso": [
+    0.0507,
+    0.056,
+    0.0573,
+    0.0624
+   ],
+   "corr_compassos": [
+    0.37,
+    0.33,
+    0.39
+   ],
+   "grade_no_segmento": {
+    "bpm_regressao": 119.28,
+    "sub": 2,
+    "residuo_grade_ms": 4.1,
+    "aleatorio_ms": 62.9,
+    "max_ms": 13.9,
+    "concentracao": 0.99,
+    "n_ataques": 14
+   }
+  },
+  "8": {
+   "inicio_s_mix": 23.999,
+   "fim_s_mix": 39.98,
+   "duracao_s": 15.981,
+   "compassos": 8,
+   "bpm_efetivo": 120.14,
+   "pico": 0.995,
+   "rms": 0.0712,
+   "ganho_para_pico_0_7_dB": -3.1,
+   "primeiro_ataque_bumbo_ms": 3.9,
+   "bumbo_nos_ultimos_15ms_rel": 0.013,
+   "emenda": {
+    "abs_primeira": 0.0105,
+    "abs_ultima": 0.0019,
+    "salto_na_emenda": 0.0124,
+    "pico_dif_p99_9": 0.1506,
+    "razao_salto": 0.08,
+    "rms_20ms_ini": 0.2145,
+    "rms_20ms_fim": 0.003
+   },
+   "razao_rms_ultimo_primeiro": 1.0,
+   "rms_por_compasso": [
+    0.0626,
+    0.061,
+    0.0887,
+    0.0621,
+    0.0614,
+    0.0604,
+    0.0808,
+    0.0626
+   ],
+   "corr_compassos": [
+    0.77,
+    0.17,
+    0.18,
+    0.48,
+    0.59,
+    0.44,
+    0.16
+   ],
+   "grade_no_segmento": {
+    "bpm_regressao": 120.18,
+    "sub": 2,
+    "residuo_grade_ms": 10.9,
+    "aleatorio_ms": 62.4,
+    "max_ms": 105.7,
+    "concentracao": 0.923,
+    "n_ataques": 35
+   }
+  }
+ },
+ "recorte": {
+  "compassos": 4,
+  "inicio_s_mix": 11.997,
+  "fim_s_mix": 19.988,
+  "duracao_s": 7.991,
+  "bpm_efetivo": 120.14,
+  "arquivo_fonte": "inbox/lote2/l2-drums-47938/mix.mp3",
+  "regra": "início 4 ms antes do ataque do bumbo no 1º tempo; fim = início + 4 compassos exatos ao BPM medido do take",
+  "ganho_para_pico_0_7_dB": -2.2,
+  "razao_rms_ultimo_primeiro": 1.23,
+  "emenda": {
+   "abs_primeira": 0.0505,
+   "abs_ultima": 0.0077,
+   "salto_na_emenda": 0.0582,
+   "pico_dif_p99_9": 0.1588,
+   "razao_salto": 0.37,
+   "rms_20ms_ini": 0.1725,
+   "rms_20ms_fim": 0.0035
+  },
+  "primeiro_ataque_bumbo_ms": 4.1,
+  "clip_amostras_no_trecho": 0,
+  "clip_amostras_no_take": 0
+ },
+ "licencaFonte": {
+  "fonte": "API ccMixter (consulta com Referer da página) + página do upload",
+  "licencaApi": "Attribution (3.0)",
+  "licencaUrlApi": "http://creativecommons.org/licenses/by/3.0/",
+  "linksCCnaPagina": [
+   "http://creativecommons.org/licenses/by/3.0/",
+   "https://creativecommons.org/licenses/by-nc/4.0/"
+  ],
+  "fontesDeclaradas(sources)": [],
+  "autorApi": "boxboy333",
+  "bpmDeclaradoApi": 120,
+  "comparacao": "igual ao declarado na fila (CC BY 3.0)",
+  "ressalva": "rodapé do site cita CC BY-NC 4.0 (vale para textos/imagens do ccMixter, não para o upload; mesma leitura do Lote 1); sources vazio = sem samples de terceiros declarados; descrição do upload não declara baterista humano (mesmo caso dos loops do Lote 1)"
+ },
+ "observado": [
+  "durações e alinhamento dos stems",
+  "ataques de bumbo/caixa",
+  "níveis e emenda do trecho recomendado"
+ ],
+ "estimado": [
+  "BPM por regressão",
+  "compasso 4/4 e tempo 1 (energia do bumbo)"
+ ],
+ "naoConfirmado": [
+  "qualidade sonora, naturalidade do groove e se a bateria é humana (nada foi ouvido)"
+ ],
+ "qa": {
+  "veredito": "Aprovado para importação (AUTENTICADO)",
+  "status": "AUTENTICADO",
+  "motivos": [
+   "BPM 120,14 medido (declarado 120); take de 56 compassos sem deriva (janelas de 16 s: máx 12.1 ms); resíduo 17.2 ms na grade de colcheia do take, 4.1 ms no trecho",
+   "stems (bumbo, caixa, overheads) alinhados com a mix (desvio 0 ms)",
+   "trecho de 4 compassos (7,991 s) começa em ataque de bumbo (4 ms); emenda sem salto (salto/p99,9 = 0,37) e pico 0,906 sem clipping; último/primeiro compasso 1,23 em RMS"
+  ],
+  "ressalvas": [
+   "groove ao vivo: compassos pouco repetitivos (correlação entre compassos 0,33-0,39); a versão de 8 compassos (23,999-39,980 s) tem 2 compassos com RMS maior (fills) e pico 0,995",
+   "stems \"dry\" têm só bumbo, caixa e overheads: usar a mix.mp3 para cortar",
+   "normalizar: ganho -2,2 dB leva o pico a 0,7 (padrão do Lote 1)",
+   "nada foi ouvido; \"House\" é palpite do título"
+  ],
+  "revisorIndependente": "recomendada"
+ }
+}

@@ -14,7 +14,8 @@
   ],
   "campos": "id, genero, titulo, autor, pageUrl, fileUrl, licenca, licencaUrl, atribuicao, arquivo, bpm, residuoTempoMs, tom, compasso, baixoPresente, acordes[{bar,symbol,confidence}], status, motivo, historico[{estacao,agente,data,resultado}]",
   "regra": "nenhum agente aprova o próprio trabalho; cada estação lê só o seu status",
-  "lote1_fechado": "2026-12-17"
+  "lote1_fechado": "2026-12-17",
+  "lote2_iniciado": "2026-12-17"
  },
  "lote": 1,
  "itens": [
@@ -639,6 +640,1334 @@
    ],
    "sha256_origem": "e20619bb0d2b01ec9a7bea6ed5fb0a5bcc5c291064321cd9382644f3856fcfdd",
    "ganhoNormalizacaoDb": 10.5
+  },
+  {
+   "id": "l2-ccmixter-58293",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "funk",
+   "titulo": "Singer Bait (funk blues in C)",
+   "autor": "admiralbob77",
+   "pageUrl": "https://ccmixter.org/files/admiralbob77/58293",
+   "fileUrl": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Singer_Bait_(funk_blues_in_C).zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=58293",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "Singer Bait (funk blues in C) — admiralbob77 — CC BY 3.0 — https://ccmixter.org/files/admiralbob77/58293",
+   "arquivo": "inbox/lote2/l2-ccmixter-58293/singer_bait_stems.zip",
+   "sha256": "f29e3614dd825893acab6953f626cf4ef33027c28b70bc4bfd7beeb8a17b6c19",
+   "tamanhoBytes": 28640169,
+   "arquivosExtras": [
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-58293/singer_bait_mix.mp3",
+     "sha256": "eead4cb15ea59a89fb1c8e4853178baed89b5e4680f48ae006759716183302d8",
+     "tamanhoBytes": 7922459
+    }
+   ],
+   "bpm": 120.0,
+   "bpmNota": "declarado pela fonte (upload_extra.bpm=120; tag bpm_120_125); não medido",
+   "baixoPresente": "sim (stem removível; sem-baixo gerado; tonais 17,8 dB abaixo do baixo)",
+   "observacoes": "FONTE DECLARA: 'A backing track for anyone who can get funky with the blues (in C)', tags backing_track, key_of_c, bass, drums, organ, telecaster. ZIP traz stems bass, drums, organ, CleanGuitar, GuitarSolo (mp3, ~7,5 MB cada, duração da mix 3:18). Mix inclui baixo; baixo REMOVÍVEL pelo stem bass.mp3 (somar drums+organ+CleanGuitar, GuitarSolo opcional). Constância do andamento não verificada. Gênero funk-blues pela descrição do autor.",
+   "status": "AUTENTICADO",
+   "motivo": "Licença: API ccMixter (license_name 'Attribution (3.0)', license_url creativecommons.org/licenses/by/3.0/) e página (link CC BY 3.0; rodapé BY-NC 4.0 do site vale só para texto/imagens, como no Lote 1). Consulta sources=58293 retornou [] (sem fontes/samples de terceiros declarados). | E4: BPM 120,0 medido no stem de bateria (declarado 120): resíduo 3,6 ms contra 31,2 ms ao acaso (razão 0,12), deriva máx. 2,3 ms; stems alinhados (13,7 ms uniformes); soma dos stems explica a mix (R2 0,963); tom C (0,86); sem-baixo: 40-200 Hz cai 6 dB, tonais 17,8 dB abaixo do baixo; todos os 9 decodificam sem erro, ZIP testzip ok. | E5: Aprovado: andamento travado e baixo removido sem remanescente tonal relevante (indício numérico).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: backing track com stem de baixo separado (funk/blues em C, 120 BPM declarado, 3:18). Upload do autor, tag backing_track."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC BY 3.0 confirmado na API e na página; sources vazio. Licença do ZIP = do upload (mesmo upload_id)."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: ZIP de stems (28,6 MB, testzip OK, 5 stems) + mix mp3 (7,9 MB). Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BPM 120,0 medido no stem de bateria (declarado 120): resíduo 3,6 ms contra 31,2 ms ao acaso (razão 0,12), deriva máx. 2,3 ms; stems alinhados (13,7 ms uniformes); soma dos stems explica a mix (R2 0,963); tom C (0,86); sem-baixo: 40-200 Hz cai 6 dB, tonais 17,8 dB abaixo do baixo; todos os 9 decodificam sem erro, ZIP testzip ok."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Aprovado (provisório) para importação. Ressalvas: 3,7% da mix não explicada pelos stems; acordes de confiança baixa; nada ouvido. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ccmixter-58293.json",
+   "bpmDeclarado": 120,
+   "residuoTempoMs": 3.6,
+   "tom": "C",
+   "compasso": "4/4 (assumido)",
+   "semBaixo": {
+    "arquivo": "inbox/lote2/l2-ccmixter-58293/l2-ccmixter-58293-sem-baixo.mp3",
+    "sha256": "8a2a80a87f6eb2c7ab258ec20195f95074e4235920ce23705111f79bb6248a8a",
+    "tamanhoBytes": 4688936,
+    "observacao": "arquivo temporário de QA (mixagem sem o stem de baixo, alinhada à mix); não é item importado"
+   }
+  },
+  {
+   "id": "l2-ccmixter-45546",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "funk",
+   "titulo": "FunkyJazzy Project 4 Backing Track",
+   "autor": "doxent",
+   "pageUrl": "https://ccmixter.org/files/doxent/45546",
+   "fileUrl": "https://ccmixter.org/content/doxent/doxent_-_FunkyJazzy_Project_4_Backing_Track.zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=45546",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "FunkyJazzy Project 4 Backing Track — doxent — CC BY 3.0 — https://ccmixter.org/files/doxent/45546",
+   "arquivo": "inbox/lote2/l2-ccmixter-45546/funkyjazzy_stems.zip",
+   "sha256": "bd13554ccd361025048c75e5c6d455fd86cbbe1d6515e05713553f604c8afea0",
+   "tamanhoBytes": 39211686,
+   "arquivosExtras": [
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-45546/funkyjazzy_mix.mp3",
+     "sha256": "e6eb6c7093a234543735df503db125fe9fef2d0974c876c31ad0870852aa45cb",
+     "tamanhoBytes": 5835381
+    }
+   ],
+   "bpm": 90.0,
+   "bpmNota": "declarado pela fonte (upload_extra.bpm=90; tag bpm_090_095); não medido",
+   "baixoPresente": "sim (stem removível; sem-baixo gerado; REMANESCENTE provável no Wurlitzer: -2,7 dB do baixo)",
+   "observacoes": "FONTE DECLARA: tags wurlitzer, clavinet, drums, piano, electric_piano, jazzy, funky, organ, hammond, instrumental, backing_track. ZIP (testzip OK) contém bass.flac, clavi.flac, drums.flac, organ.flac, wurli.flac (FLAC, total ~43 MB descompactado). Mix 4:03 inclui baixo; REMOVÍVEL pelo stem bass.flac. Existe um remix de NiGiD (id 45560) com 'baixo alternativo' sob CC BY-NC: NÃO usar; usar apenas o upload original de doxent (CC BY). Descrição do autor vazia; sem declaração sobre samples, mas sources do 45546 = [] e é a obra-fonte do remix.",
+   "status": "AUTENTICADO",
+   "motivo": "Licença: API ccMixter (license_name 'Attribution (3.0)', license_url creativecommons.org/licenses/by/3.0/) e página (link CC BY 3.0; rodapé BY-NC 4.0 do site vale só para texto/imagens, como no Lote 1). Consulta sources=45546 retornou [] (sem fontes/samples de terceiros declarados). | E4: BPM 90,0 medido na bateria (declarado 90): resíduo 4,5 ms contra 41,7 ms ao acaso (razão 0,11), deriva máx. 1,4 ms; 5 stems alinhados entre si, todos com 2,054 s a mais no início que a mix; soma dos stems = mix (R2 0,995); tom D (0,73); sem-baixo: 40-200 Hz cai só 3,7 dB; Wurlitzer a 2,7 dB do baixo em 67% dos segundos, mas casamento de nota com o baixo só 39%. | E5: Aprovado com ressalva forte: andamento travado; baixo parcialmente remanescente (indício numérico, não prova).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: jazz-funk com stems (bass, clavi, drums, organ, wurli) em FLAC; 90 BPM declarado, 4:03."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC BY 3.0 confirmado na API e na página (doxent, Doxent Zsigmond). Atenção: remix de NiGiD (45560) é BY-NC e foi descartado; este upload é o original."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: ZIP de stems FLAC (39,2 MB, testzip OK, 5 stems) + mix mp3 (5,8 MB). Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BPM 90,0 medido na bateria (declarado 90): resíduo 4,5 ms contra 41,7 ms ao acaso (razão 0,11), deriva máx. 1,4 ms; 5 stems alinhados entre si, todos com 2,054 s a mais no início que a mix; soma dos stems = mix (R2 0,995); tom D (0,73); sem-baixo: 40-200 Hz cai só 3,7 dB; Wurlitzer a 2,7 dB do baixo em 67% dos segundos, mas casamento de nota com o baixo só 39%."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Aprovado (provisório) com RESSALVA FORTE de baixo remanescente no Wurlitzer: ouvir antes de importar; se o Wurlitzer fizer linha de baixo, reprovar como o 64107. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ccmixter-45546.json",
+   "bpmDeclarado": 90,
+   "residuoTempoMs": 4.5,
+   "tom": "D (confiança 0,73)",
+   "compasso": "4/4 (assumido)",
+   "semBaixo": {
+    "arquivo": "inbox/lote2/l2-ccmixter-45546/l2-ccmixter-45546-sem-baixo.mp3",
+    "sha256": "f5364bb45e4aa91a854c24f82e778dbf18b9ee2a3a902a55c19165a02b168ee2",
+    "tamanhoBytes": 5827744,
+    "observacao": "arquivo temporário de QA (mixagem sem o stem de baixo, alinhada à mix); não é item importado"
+   }
+  },
+  {
+   "id": "l2-ccmixter-30491",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "soul-rnb",
+   "titulo": "Slow vintage ballad songwriting kit",
+   "autor": "admiralbob77",
+   "pageUrl": "https://ccmixter.org/files/admiralbob77/30491",
+   "fileUrl": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Slow_vintage_ballad_songwriting_kit.mp3",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=30491",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "Slow vintage ballad songwriting kit — admiralbob77 — CC BY 3.0 — https://ccmixter.org/files/admiralbob77/30491",
+   "arquivo": "inbox/lote2/l2-ccmixter-30491/mix.mp3",
+   "sha256": "392e6a9085603809b236f1b6b3c2d008574326efd8dfbe16a1bf608205431544",
+   "tamanhoBytes": 4929592,
+   "arquivosExtras": [
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-30491/stem_bass.mp3",
+     "sha256": "416ba1d64555bc207ce12c025cb31f5ab6362a440e7345e7f9fe4b316d485c1d",
+     "tamanhoBytes": 5100610
+    },
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-30491/stem_guitar.mp3",
+     "sha256": "0f274ac0eba8bd89e6da0a05eb348175de03c2872590999cc4d07eb9d7e7ba1f",
+     "tamanhoBytes": 5004688
+    },
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-30491/stem_lead_guitar.mp3",
+     "sha256": "56ae4f276f28e95f018fb229f28cd3e6ed85e9f307e79f3af969c178c51d0408",
+     "tamanhoBytes": 4181518
+    },
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-30491/stem_drums.mp3",
+     "sha256": "6f81443a1e257325eb1bd79da4708e985e272a160913a5f292578d9da2ad1361",
+     "tamanhoBytes": 5031020
+    },
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-30491/stem_rhodes.mp3",
+     "sha256": "2102a7ded1b3e370d9ecea20186206ebccaacfc24f418f0a93944947c2dc2ba2",
+     "tamanhoBytes": 5100610
+    }
+   ],
+   "bpm": 68.0,
+   "bpmNota": "declarado pela fonte (upload_extra.bpm=68; tag bpm_065_070); não medido",
+   "baixoPresente": "sim (stem removível; REMANESCENTE medido: Rhodes e guitarra dobram o baixo)",
+   "observacoes": "FONTE DECLARA: kit de composição para vocalistas, 'Sort of in the style of Dobie Gray, Peter Frampton', Key of D; tags backing_track, bass, drums, electric guitar, rhodes, slow. Stems baixados: bass, guitar, lead guitar, drums, rhodes (MIDI do rhodes não baixado). Mix 3:25 com baixo; REMOVÍVEL pelo stem bass. Gênero soul-rnb é INFERÊNCIA FRACA (balada vintage rock/soul); durações dos stems diferem (2:54 a 3:32) e podem estar desalinhados como no 30769 do Lote 1 - alinhar na Estação 3 real. Mesmo autor do 30769 (Lote 1).",
+   "status": "REPROVADO_QA",
+   "motivo": "Licença: API ccMixter (license_name 'Attribution (3.0)', license_url creativecommons.org/licenses/by/3.0/) e página (link CC BY 3.0; rodapé BY-NC 4.0 do site vale só para texto/imagens, como no Lote 1). Consulta sources=30491 retornou [] (sem fontes/samples de terceiros declarados). | E4: BPM 68,0 medido na bateria (declarado 68; o detector da biblioteca daria 136): resíduo 3,3 ms contra 55,1 ms ao acaso (razão 0,06), deriva 1,2 ms; todos os stems começam 6,827 s antes da mix (alinhados entre si; durações 174-212 s contra 205,5 s); tom D (0,85) confere com \"Key of D\"; sem-baixo: 40-200 Hz cai só 2 dB, tonais a 2,9 dB do baixo em 77% dos segundos; Rhodes casa a classe de altura do baixo em 76% dos pulsos e guitarra em 62%. | E5: Reprovado: baixo remanescente medido em Rhodes e guitarra; andamento é bom.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: balada lenta (68 BPM declarado, tom D) com stem de baixo separado; cobre andamento lento."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC BY 3.0 confirmado na API e na página; sources vazio."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: mix + 5 stems mp3 (≈30 MB). Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BPM 68,0 medido na bateria (declarado 68; o detector da biblioteca daria 136): resíduo 3,3 ms contra 55,1 ms ao acaso (razão 0,06), deriva 1,2 ms; todos os stems começam 6,827 s antes da mix (alinhados entre si; durações 174-212 s contra 205,5 s); tom D (0,85) confere com \"Key of D\"; sem-baixo: 40-200 Hz cai só 2 dB, tonais a 2,9 dB do baixo em 77% dos segundos; Rhodes casa a classe de altura do baixo em 76% dos pulsos e guitarra em 62%."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Reprovado: Rhodes e guitarra dobram a linha do baixo (mesmo defeito do ccmixter-64107 do Lote 1). QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ccmixter-30491.json",
+   "bpmDeclarado": 68,
+   "residuoTempoMs": 3.3,
+   "tom": "D (confiança 0,85)",
+   "compasso": "4/4 (assumido)",
+   "semBaixo": {
+    "arquivo": "inbox/lote2/l2-ccmixter-30491/l2-ccmixter-30491-sem-baixo.mp3",
+    "sha256": "7e5d51c2f3d9f660e3b615abe0cad80b54741d8e4cf9cc39ffced014a6b71159",
+    "tamanhoBytes": 4554229,
+    "observacao": "arquivo temporário de QA (mixagem sem o stem de baixo, alinhada à mix); não é item importado"
+   }
+  },
+  {
+   "id": "l2-ccmixter-45470",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "jazz",
+   "titulo": "Sh8z",
+   "autor": "fluffy",
+   "pageUrl": "https://ccmixter.org/files/fluffy/45470",
+   "fileUrl": "https://ccmixter.org/content/fluffy/fluffy_-_Sh8z.mp3",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=45470",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "Sh8z — fluffy — CC BY 3.0 — https://ccmixter.org/files/fluffy/45470",
+   "arquivo": "inbox/lote2/l2-ccmixter-45470/mix.mp3",
+   "sha256": "60007f173f3ef37c9b7ee38fc8e16375eac97336b781cf44ab3388d0cb029e8d",
+   "tamanhoBytes": 2577259,
+   "arquivosExtras": [
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-45470/stem_bass.flac",
+     "sha256": "73de6970d4707bc7afa966112b7ff2633bb2fa1d6f13dd544cfeaae84ca711a1",
+     "tamanhoBytes": 7336548
+    },
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-45470/stem_drums.flac",
+     "sha256": "34871c6e6583ef23614c2956e4f5345513d9d0017ebfe00ece4dfb21ea8d8a92",
+     "tamanhoBytes": 15458894
+    },
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-45470/stem_piano.flac",
+     "sha256": "f486c16c054cc5f60ac9adf9ee4c12f62452c4a1d4a8438ddf3d58afaa0276f8",
+     "tamanhoBytes": 6132532
+    },
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-45470/stem_guitar.flac",
+     "sha256": "b1c578fdf571a7769675d666e6d95a7684fdbc7b08aa810f43b30fed65daced1",
+     "tamanhoBytes": 3090556
+    }
+   ],
+   "bpm": 120.0,
+   "bpmNota": "declarado pela fonte (upload_extra.bpm=120; tag bpm_120_125); não medido",
+   "baixoPresente": "sim (stem removível; sem-baixo gerado; tonais 18,5 dB abaixo do baixo)",
+   "observacoes": "FONTE DECLARA: 'commissioned to do a jazz piece as a backing track for an investor pitch', tags jazz, backing_track, music_for_film, commercial, acappella (stems de voz existem). Baixados só bass (2:33), drums (2:42), piano (2:00), guitar (0:59), mix 2:42. NÃO baixados: marimba (0:04) e 3 stems de voz (0:04/0:36/0:06). Stems de piano e guitarra são parciais (2:00 e 0:59 dentro de 2:42): base sem baixo teria trechos só com bateria; avaliar na Estação 3 real. Mix com baixo, REMOVÍVEL pelo stem bass.flac (nome do arquivo é fluffy_-_Sh8z.flac). Constância do andamento não verificada.",
+   "status": "AUTENTICADO",
+   "motivo": "Licença: API ccMixter (license_name 'Attribution (3.0)', license_url creativecommons.org/licenses/by/3.0/) e página (link CC BY 3.0; rodapé BY-NC 4.0 do site vale só para texto/imagens, como no Lote 1). Consulta sources=45470 retornou [] (sem fontes/samples de terceiros declarados). | E4: BPM 120,0 medido na bateria (shuffle, grade de 1/6 de pulso; declarado 120): resíduo 12,1 ms contra 20,8 ms ao acaso (razão 0,58), deriva máx. 4,8 ms = groove solto, andamento estável; stems fora de sincronia entre si: baixo e piano começam em 6,000 s da mix, guitarra em 68,000 s (correlação global); com a guitarra a soma dos stems explica a mix (R2 0,982); sem baixo só a bateria soa 48 s de 161 s (30%); tom/acordes não confiáveis (Em, 0,45). | E5: Aprovado: andamento estável e baixo removido (tonais 18,5 dB abaixo do baixo).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: jazz com stems FLAC separados (bass, drums, piano, guitar); 120 BPM declarado, 2:42."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC BY 3.0 confirmado na API e na página; sources vazio. Encomenda comercial, mas o upload é CC BY pelo autor."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: mix mp3 + 4 stems FLAC (≈35 MB). Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BPM 120,0 medido na bateria (shuffle, grade de 1/6 de pulso; declarado 120): resíduo 12,1 ms contra 20,8 ms ao acaso (razão 0,58), deriva máx. 4,8 ms = groove solto, andamento estável; stems fora de sincronia entre si: baixo e piano começam em 6,000 s da mix, guitarra em 68,000 s (correlação global); com a guitarra a soma dos stems explica a mix (R2 0,982); sem baixo só a bateria soa 48 s de 161 s (30%); tom/acordes não confiáveis (Em, 0,45)."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Aprovado (provisório) com ressalvas: guitarra com 44% da energia abaixo de E3 (confirmar de ouvido); tom incerto; nada ouvido. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ccmixter-45470.json",
+   "bpmDeclarado": 120,
+   "residuoTempoMs": 12.1,
+   "tom": "Em (confiança 0,45; incerto)",
+   "compasso": "4/4 (shuffle, assumido)",
+   "semBaixo": {
+    "arquivo": "inbox/lote2/l2-ccmixter-45470/l2-ccmixter-45470-sem-baixo.mp3",
+    "sha256": "8ed11f3252a739dcd4742ad433b3cb45280ea659f22a489542698e80c35f5712",
+    "tamanhoBytes": 3839402,
+    "observacao": "arquivo temporário de QA (mixagem sem o stem de baixo, alinhada à mix); não é item importado"
+   }
+  },
+  {
+   "id": "l2-drums-47940",
+   "lote": 2,
+   "tipo": "loop-bateria",
+   "genero": "groove-reto",
+   "titulo": "Reggae Stuff Multitrack Drums",
+   "autor": "boxboy333",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/47940",
+   "fileUrl": "https://ccmixter.org/content/boxboy333/boxboy333_-_Reggae_Stuff_Multitrack_Drums.zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=47940",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "Reggae Stuff Multitrack Drums — boxboy333 — CC BY 3.0 — https://ccmixter.org/files/boxboy333/47940",
+   "arquivo": "inbox/lote2/l2-drums-47940/stems_dry.zip",
+   "sha256": "dc28df6fe95b005fd04f777136dbb0e00a1692eeee74f5b89495e446f1ffd821",
+   "tamanhoBytes": 6017969,
+   "arquivosExtras": [
+    {
+     "arquivo": "inbox/lote2/l2-drums-47940/mix.mp3",
+     "sha256": "7f223e1122ae7a559f75240e715d5639959cb9d82bf461f742bbd83d467c4275",
+     "tamanhoBytes": 2633933
+    }
+   ],
+   "bpm": 88.1,
+   "bpmNota": "declarado pela fonte (upload_extra.bpm=88); não medido; constância não verificada",
+   "baixoPresente": "nao",
+   "observacoes": "FONTE DECLARA tags drums, live, acoustic, multitrack, stems, reggae; ZIP 'Stems Dry' com Kick, Snare, Overheads (mp3) + mix mp3. Descrição vazia: sem declaração textual de baterista humano (mesmo caso dos loops do Lote 1; confirmar de ouvido). Estilo inferido do título/tag. Mesmo autor e padrão dos 4 loops já importados no Lote 1: preencher faixa de andamento 88/120 BPM. Take completo ainda precisa ser cortado em loop de compassos inteiros.",
+   "status": "AUTENTICADO",
+   "motivo": "Licença: API ccMixter (license_name 'Attribution (3.0)', license_url creativecommons.org/licenses/by/3.0/) e página (link CC BY 3.0; rodapé BY-NC 4.0 do site vale só para texto/imagens, como no Lote 1). Consulta sources=47940 retornou [] (sem fontes/samples de terceiros declarados). | E4: BPM 88,10 medido em bumbo+caixa (declarado 88): resíduo 44,4 ms na grade de colcheia do take (acima de ~40 ms) mas 24,0 ms (1/4) e 15,7 ms (1/6), deriva máx. 13 ms = andamento estável com microtemporização solta; stems alinhados (0 ms); trecho recomendado: 8 compassos, mix.mp3 de 21,081 a 42,874 s (21,793 s), começa 4 ms antes do ataque do bumbo; emenda sem salto (0,39), pico 0,832, último/primeiro compasso 1,31; ganho para pico 0,7: -1,5 dB. | E5: Aprovado com ressalvas: andamento estável, corte de 8 compassos limpo.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: loop de bateria acústica multitrack (88 BPM declarado) para cobrir andamento ainda ausente."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC BY 3.0 confirmado na API e na página; sources vazio."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: ZIP stems dry + mix mp3. Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BPM 88,10 medido em bumbo+caixa (declarado 88): resíduo 44,4 ms na grade de colcheia do take (acima de ~40 ms) mas 24,0 ms (1/4) e 15,7 ms (1/6), deriva máx. 13 ms = andamento estável com microtemporização solta; stems alinhados (0 ms); trecho recomendado: 8 compassos, mix.mp3 de 21,081 a 42,874 s (21,793 s), começa 4 ms antes do ataque do bumbo; emenda sem salto (0,39), pico 0,832, último/primeiro compasso 1,31; ganho para pico 0,7: -1,5 dB."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Aprovado (provisório) com ressalvas: resíduo limítrofe na grade de colcheia; padrão pouco repetitivo (corr. 0,05-0,44); nada ouvido; priorizar revisão independente. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-drums-47940.json",
+   "bpmDeclarado": 88,
+   "residuoTempoMs": 12.7,
+   "compassos": 8,
+   "duracaoSec": 21.793,
+   "recorte": {
+    "compassos": 8,
+    "inicio_s_mix": 21.081,
+    "fim_s_mix": 42.874,
+    "duracao_s": 21.793,
+    "bpm_efetivo": 88.1,
+    "arquivo_fonte": "inbox/lote2/l2-drums-47940/mix.mp3",
+    "regra": "início 4 ms antes do ataque do bumbo no 1º tempo; fim = início + 8 compassos exatos ao BPM medido do take",
+    "ganho_para_pico_0_7_dB": -1.5,
+    "razao_rms_ultimo_primeiro": 1.31,
+    "emenda": {
+     "abs_primeira": 0.0554,
+     "abs_ultima": 0.0052,
+     "salto_na_emenda": 0.0502,
+     "pico_dif_p99_9": 0.1296,
+     "razao_salto": 0.39,
+     "rms_20ms_ini": 0.2693,
+     "rms_20ms_fim": 0.0116
+    },
+    "primeiro_ataque_bumbo_ms": 4.0,
+    "clip_amostras_no_trecho": 0,
+    "clip_amostras_no_take": 0
+   },
+   "ganhoNormalizacaoDb": -1.5
+  },
+  {
+   "id": "l2-drums-47938",
+   "lote": 2,
+   "tipo": "loop-bateria",
+   "genero": "groove-reto",
+   "titulo": "House Music Multitrack Drums",
+   "autor": "boxboy333",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/47938",
+   "fileUrl": "https://ccmixter.org/content/boxboy333/boxboy333_-_House_Music_Multitrack_Drums.zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=47938",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "House Music Multitrack Drums — boxboy333 — CC BY 3.0 — https://ccmixter.org/files/boxboy333/47938",
+   "arquivo": "inbox/lote2/l2-drums-47938/stems_dry.zip",
+   "sha256": "c56787d834f0767dd817a05b4ce643321de7e7d780aa6cb7cb3bc08e4babf3cb",
+   "tamanhoBytes": 5456852,
+   "arquivosExtras": [
+    {
+     "arquivo": "inbox/lote2/l2-drums-47938/mix.mp3",
+     "sha256": "a5ad4bea536dcbbb9cac4c4c28c8069137c0203f9b5d647ce5f5e644d0f0f1e6",
+     "tamanhoBytes": 2328583
+    }
+   ],
+   "bpm": 120.14,
+   "bpmNota": "declarado pela fonte (upload_extra.bpm=120); não medido; constância não verificada",
+   "baixoPresente": "nao",
+   "observacoes": "FONTE DECLARA tags drums, live, acoustic, multitrack, stems, house; ZIP 'Stems Dry' com Kick, Snare, Overheads (mp3) + mix mp3. Descrição vazia: sem declaração textual de baterista humano (mesmo caso dos loops do Lote 1; confirmar de ouvido). Estilo inferido do título/tag. Mesmo autor e padrão dos 4 loops já importados no Lote 1: preencher faixa de andamento 88/120 BPM. Take completo ainda precisa ser cortado em loop de compassos inteiros.",
+   "status": "AUTENTICADO",
+   "motivo": "Licença: API ccMixter (license_name 'Attribution (3.0)', license_url creativecommons.org/licenses/by/3.0/) e página (link CC BY 3.0; rodapé BY-NC 4.0 do site vale só para texto/imagens, como no Lote 1). Consulta sources=47938 retornou [] (sem fontes/samples de terceiros declarados). | E4: BPM 120,14 medido em bumbo+caixa (declarado 120): resíduo 17,2 ms na grade de colcheia do take (razão 0,28), deriva máx. 12,1 ms; 56 compassos; stems alinhados com a mix (0 ms); trecho recomendado: 4 compassos, mix.mp3 de 11,997 a 19,988 s (7,991 s), começa 4 ms antes do ataque do bumbo; emenda sem salto (0,37), pico 0,906, sem clipping, último/primeiro compasso 1,23; ganho para pico 0,7: -2,2 dB. | E5: Aprovado: andamento estável e corte limpo.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: loop de bateria acústica multitrack (120 BPM declarado) para cobrir andamento ainda ausente."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC BY 3.0 confirmado na API e na página; sources vazio."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: ZIP stems dry + mix mp3. Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BPM 120,14 medido em bumbo+caixa (declarado 120): resíduo 17,2 ms na grade de colcheia do take (razão 0,28), deriva máx. 12,1 ms; 56 compassos; stems alinhados com a mix (0 ms); trecho recomendado: 4 compassos, mix.mp3 de 11,997 a 19,988 s (7,991 s), começa 4 ms antes do ataque do bumbo; emenda sem salto (0,37), pico 0,906, sem clipping, último/primeiro compasso 1,23; ganho para pico 0,7: -2,2 dB."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Aprovado (provisório) para importação como loop de 4 compassos. Ressalvas: groove ao vivo pouco repetitivo (corr. 0,33-0,39); \"house\" é palpite do título; nada ouvido. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-drums-47938.json",
+   "bpmDeclarado": 120,
+   "residuoTempoMs": 4.1,
+   "compassos": 4,
+   "duracaoSec": 7.991,
+   "recorte": {
+    "compassos": 4,
+    "inicio_s_mix": 11.997,
+    "fim_s_mix": 19.988,
+    "duracao_s": 7.991,
+    "bpm_efetivo": 120.14,
+    "arquivo_fonte": "inbox/lote2/l2-drums-47938/mix.mp3",
+    "regra": "início 4 ms antes do ataque do bumbo no 1º tempo; fim = início + 4 compassos exatos ao BPM medido do take",
+    "ganho_para_pico_0_7_dB": -2.2,
+    "razao_rms_ultimo_primeiro": 1.23,
+    "emenda": {
+     "abs_primeira": 0.0505,
+     "abs_ultima": 0.0077,
+     "salto_na_emenda": 0.0582,
+     "pico_dif_p99_9": 0.1588,
+     "razao_salto": 0.37,
+     "rms_20ms_ini": 0.1725,
+     "rms_20ms_fim": 0.0035
+    },
+    "primeiro_ataque_bumbo_ms": 4.1,
+    "clip_amostras_no_trecho": 0,
+    "clip_amostras_no_take": 0
+   },
+   "ganhoNormalizacaoDb": -2.2
+  },
+  {
+   "id": "l2-ia-rhythmace-080",
+   "lote": 2,
+   "tipo": "loop-bateria",
+   "genero": "groove-reto",
+   "titulo": "Rhythm Ace drum loop 080RhythmAce001",
+   "autor": "sounds of pure destruction",
+   "pageUrl": "https://archive.org/details/RhythmAceDrumLoops",
+   "fileUrl": "https://archive.org/download/RhythmAceDrumLoops/080RhythmAce001.wav",
+   "apiUrl": "https://archive.org/metadata/RhythmAceDrumLoops",
+   "licenca": "CC0 1.0",
+   "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "atribuicao": "rhythm ace drum loops — sounds of pure destruction — CC0 1.0 (dedicação ao domínio público) — https://archive.org/details/RhythmAceDrumLoops",
+   "arquivo": "inbox/lote2/l2-ia-rhythmace-080/080RhythmAce001.wav",
+   "sha256": "ed556184d73df3f6375ef426d1e9414fa30bb917cf27d1a5ddf94c386530ed27",
+   "tamanhoBytes": 530776,
+   "bpm": 79.79,
+   "bpmNota": "declarado apenas pelo prefixo do nome do arquivo; coerente aritmeticamente: WAV de 3.008 s = 4 tempos a 080 BPM (1 compasso 4/4 se a premissa vale); não medido, não ouvido",
+   "baixoPresente": "nao",
+   "observacoes": "FONTE DECLARA: 'loop collection', licenseurl CC0 1.0 no metadata do item (creator 'sounds of pure destruction', uploader diferente: moldrey@hotmail.de; autoria da gravação não verificável além disso; existe item duplicado AceToneRhythmAceDrumLoopsForDownload). Drum machine Ace Tone Rhythm Ace (pelo título), NÃO bateria acústica; percussão eletrônica limpa, 44,1 kHz estéreo 16 bit (verificado por wave). Padrão rítmico/gênero do arquivo desconhecido (sem nomes de estilo); 145 loops no item de 80 a 140 BPM; baixado só o 001 de cada andamento escolhido (80/90/100/120). Loop de 1 compasso: curto, repetir para usar. Verificar CC0 da fonte antes de importar (risco: uploader pode não ser o autor).",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "Licença: metadata archive.org do item mostra licenseurl http://creativecommons.org/publicdomain/zero/1.0/ (CC0). Ressalva de autoria acima. | E4: Tecnicamente íntegro: WAV PCM 16 bit 44,1 kHz estéreo (L=R), 3.0078 s = 1 compasso de 4 tempos a 79.79 BPM se repetido sem corte (prefixo 80, -0,26%); 16 slots na grade com resíduo 3.7 ms; pico 0.989 sem clipping; início e fim com amplitude ~0; padrão e estilo desconhecidos. | E5: Reprovado: autoria/licença não verificável (CC0 só no metadata do upload).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: loop de drum machine 080 BPM (prefixo do arquivo), CC0 no item archive.org."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC0 lido no metadata da fonte; autoria/uploader não confirmados além do campo creator. Auditoria independente pendente."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: WAV 530776 bytes. Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Tecnicamente íntegro: WAV PCM 16 bit 44,1 kHz estéreo (L=R), 3.0078 s = 1 compasso de 4 tempos a 79.79 BPM se repetido sem corte (prefixo 80, -0,26%); 16 slots na grade com resíduo 3.7 ms; pico 0.989 sem clipping; início e fim com amplitude ~0; padrão e estilo desconhecidos."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Reprovado: autoria/licença não verificável. CC0 só no campo licenseurl preenchido por quem enviou (uploader moldrey@hotmail.de; criador \"sounds of pure destruction\", pseudônimo de blog sem nome pessoal); o post do blog de 20/01/2012 linka o item duplicado (mesmos arquivos, mesmo md5) mas não declara licença. Pode ser reaberto se o license-auditor aceitar a corroboração do blog. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ia-rhythmace-080.json",
+   "bpmDeclarado": 80,
+   "residuoTempoMs": 3.7,
+   "compassos": 1,
+   "duracaoSec": 3.0078
+  },
+  {
+   "id": "l2-ia-rhythmace-090",
+   "lote": 2,
+   "tipo": "loop-bateria",
+   "genero": "groove-reto",
+   "titulo": "Rhythm Ace drum loop 090RhythmAce001",
+   "autor": "sounds of pure destruction",
+   "pageUrl": "https://archive.org/details/RhythmAceDrumLoops",
+   "fileUrl": "https://archive.org/download/RhythmAceDrumLoops/090RhythmAce001.wav",
+   "apiUrl": "https://archive.org/metadata/RhythmAceDrumLoops",
+   "licenca": "CC0 1.0",
+   "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "atribuicao": "rhythm ace drum loops — sounds of pure destruction — CC0 1.0 (dedicação ao domínio público) — https://archive.org/details/RhythmAceDrumLoops",
+   "arquivo": "inbox/lote2/l2-ia-rhythmace-090/090RhythmAce001.wav",
+   "sha256": "c3c958822ce65a9dbf97e946800314dea15123675394c16dd5e3d868a1bb088e",
+   "tamanhoBytes": 471820,
+   "bpm": 89.77,
+   "bpmNota": "declarado apenas pelo prefixo do nome do arquivo; coerente aritmeticamente: WAV de 2.674 s = 4 tempos a 090 BPM (1 compasso 4/4 se a premissa vale); não medido, não ouvido",
+   "baixoPresente": "nao",
+   "observacoes": "FONTE DECLARA: 'loop collection', licenseurl CC0 1.0 no metadata do item (creator 'sounds of pure destruction', uploader diferente: moldrey@hotmail.de; autoria da gravação não verificável além disso; existe item duplicado AceToneRhythmAceDrumLoopsForDownload). Drum machine Ace Tone Rhythm Ace (pelo título), NÃO bateria acústica; percussão eletrônica limpa, 44,1 kHz estéreo 16 bit (verificado por wave). Padrão rítmico/gênero do arquivo desconhecido (sem nomes de estilo); 145 loops no item de 80 a 140 BPM; baixado só o 001 de cada andamento escolhido (80/90/100/120). Loop de 1 compasso: curto, repetir para usar. Verificar CC0 da fonte antes de importar (risco: uploader pode não ser o autor).",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "Licença: metadata archive.org do item mostra licenseurl http://creativecommons.org/publicdomain/zero/1.0/ (CC0). Ressalva de autoria acima. | E4: Tecnicamente íntegro: WAV PCM 16 bit 44,1 kHz estéreo (L=R), 2.6736 s = 1 compasso de 4 tempos a 89.77 BPM se repetido sem corte (prefixo 90, -0,26%); 16 slots na grade com resíduo 2.8 ms; pico 0.989 sem clipping; início e fim com amplitude ~0; padrão e estilo desconhecidos. | E5: Reprovado: autoria/licença não verificável (CC0 só no metadata do upload).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: loop de drum machine 090 BPM (prefixo do arquivo), CC0 no item archive.org."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC0 lido no metadata da fonte; autoria/uploader não confirmados além do campo creator. Auditoria independente pendente."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: WAV 471820 bytes. Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Tecnicamente íntegro: WAV PCM 16 bit 44,1 kHz estéreo (L=R), 2.6736 s = 1 compasso de 4 tempos a 89.77 BPM se repetido sem corte (prefixo 90, -0,26%); 16 slots na grade com resíduo 2.8 ms; pico 0.989 sem clipping; início e fim com amplitude ~0; padrão e estilo desconhecidos."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Reprovado: autoria/licença não verificável. CC0 só no campo licenseurl preenchido por quem enviou (uploader moldrey@hotmail.de; criador \"sounds of pure destruction\", pseudônimo de blog sem nome pessoal); o post do blog de 20/01/2012 linka o item duplicado (mesmos arquivos, mesmo md5) mas não declara licença. Pode ser reaberto se o license-auditor aceitar a corroboração do blog. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ia-rhythmace-090.json",
+   "bpmDeclarado": 90,
+   "residuoTempoMs": 2.8,
+   "compassos": 1,
+   "duracaoSec": 2.6736
+  },
+  {
+   "id": "l2-ia-rhythmace-100",
+   "lote": 2,
+   "tipo": "loop-bateria",
+   "genero": "groove-reto",
+   "titulo": "Rhythm Ace drum loop 100RhythmAce001",
+   "autor": "sounds of pure destruction",
+   "pageUrl": "https://archive.org/details/RhythmAceDrumLoops",
+   "fileUrl": "https://archive.org/download/RhythmAceDrumLoops/100RhythmAce001.wav",
+   "apiUrl": "https://archive.org/metadata/RhythmAceDrumLoops",
+   "licenca": "CC0 1.0",
+   "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "atribuicao": "rhythm ace drum loops — sounds of pure destruction — CC0 1.0 (dedicação ao domínio público) — https://archive.org/details/RhythmAceDrumLoops",
+   "arquivo": "inbox/lote2/l2-ia-rhythmace-100/100RhythmAce001.wav",
+   "sha256": "0373838385dad30e0548a533ea4cfd7c302eca66f0eecc7005ddbbc0b850d039",
+   "tamanhoBytes": 424654,
+   "bpm": 99.74,
+   "bpmNota": "declarado apenas pelo prefixo do nome do arquivo; coerente aritmeticamente: WAV de 2.406 s = 4 tempos a 100 BPM (1 compasso 4/4 se a premissa vale); não medido, não ouvido",
+   "baixoPresente": "nao",
+   "observacoes": "FONTE DECLARA: 'loop collection', licenseurl CC0 1.0 no metadata do item (creator 'sounds of pure destruction', uploader diferente: moldrey@hotmail.de; autoria da gravação não verificável além disso; existe item duplicado AceToneRhythmAceDrumLoopsForDownload). Drum machine Ace Tone Rhythm Ace (pelo título), NÃO bateria acústica; percussão eletrônica limpa, 44,1 kHz estéreo 16 bit (verificado por wave). Padrão rítmico/gênero do arquivo desconhecido (sem nomes de estilo); 145 loops no item de 80 a 140 BPM; baixado só o 001 de cada andamento escolhido (80/90/100/120). Loop de 1 compasso: curto, repetir para usar. Verificar CC0 da fonte antes de importar (risco: uploader pode não ser o autor).",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "Licença: metadata archive.org do item mostra licenseurl http://creativecommons.org/publicdomain/zero/1.0/ (CC0). Ressalva de autoria acima. | E4: Tecnicamente íntegro: WAV PCM 16 bit 44,1 kHz estéreo (L=R), 2.4063 s = 1 compasso de 4 tempos a 99.74 BPM se repetido sem corte (prefixo 100, -0,26%); 16 slots na grade com resíduo 3.2 ms; pico 0.854 sem clipping; início e fim com amplitude ~0; padrão e estilo desconhecidos. | E5: Reprovado: autoria/licença não verificável (CC0 só no metadata do upload).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: loop de drum machine 100 BPM (prefixo do arquivo), CC0 no item archive.org."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC0 lido no metadata da fonte; autoria/uploader não confirmados além do campo creator. Auditoria independente pendente."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: WAV 424654 bytes. Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Tecnicamente íntegro: WAV PCM 16 bit 44,1 kHz estéreo (L=R), 2.4063 s = 1 compasso de 4 tempos a 99.74 BPM se repetido sem corte (prefixo 100, -0,26%); 16 slots na grade com resíduo 3.2 ms; pico 0.854 sem clipping; início e fim com amplitude ~0; padrão e estilo desconhecidos."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Reprovado: autoria/licença não verificável. CC0 só no campo licenseurl preenchido por quem enviou (uploader moldrey@hotmail.de; criador \"sounds of pure destruction\", pseudônimo de blog sem nome pessoal); o post do blog de 20/01/2012 linka o item duplicado (mesmos arquivos, mesmo md5) mas não declara licença. Pode ser reaberto se o license-auditor aceitar a corroboração do blog. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ia-rhythmace-100.json",
+   "bpmDeclarado": 100,
+   "residuoTempoMs": 3.2,
+   "compassos": 1,
+   "duracaoSec": 2.4063
+  },
+  {
+   "id": "l2-ia-rhythmace-120",
+   "lote": 2,
+   "tipo": "loop-bateria",
+   "genero": "groove-reto",
+   "titulo": "Rhythm Ace drum loop 120RhythmAce001",
+   "autor": "sounds of pure destruction",
+   "pageUrl": "https://archive.org/details/RhythmAceDrumLoops",
+   "fileUrl": "https://archive.org/download/RhythmAceDrumLoops/120RhythmAce001.wav",
+   "apiUrl": "https://archive.org/metadata/RhythmAceDrumLoops",
+   "licenca": "CC0 1.0",
+   "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "atribuicao": "rhythm ace drum loops — sounds of pure destruction — CC0 1.0 (dedicação ao domínio público) — https://archive.org/details/RhythmAceDrumLoops",
+   "arquivo": "inbox/lote2/l2-ia-rhythmace-120/120RhythmAce001.wav",
+   "sha256": "322c125f420b10bf4c43ba199e1c5a32d4fc88cea2d7261878217c8c254b0037",
+   "tamanhoBytes": 353918,
+   "bpm": 119.69,
+   "bpmNota": "declarado apenas pelo prefixo do nome do arquivo; coerente aritmeticamente: WAV de 2.005 s = 4 tempos a 120 BPM (1 compasso 4/4 se a premissa vale); não medido, não ouvido",
+   "baixoPresente": "nao",
+   "observacoes": "FONTE DECLARA: 'loop collection', licenseurl CC0 1.0 no metadata do item (creator 'sounds of pure destruction', uploader diferente: moldrey@hotmail.de; autoria da gravação não verificável além disso; existe item duplicado AceToneRhythmAceDrumLoopsForDownload). Drum machine Ace Tone Rhythm Ace (pelo título), NÃO bateria acústica; percussão eletrônica limpa, 44,1 kHz estéreo 16 bit (verificado por wave). Padrão rítmico/gênero do arquivo desconhecido (sem nomes de estilo); 145 loops no item de 80 a 140 BPM; baixado só o 001 de cada andamento escolhido (80/90/100/120). Loop de 1 compasso: curto, repetir para usar. Verificar CC0 da fonte antes de importar (risco: uploader pode não ser o autor).",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "Licença: metadata archive.org do item mostra licenseurl http://creativecommons.org/publicdomain/zero/1.0/ (CC0). Ressalva de autoria acima. | E4: Tecnicamente íntegro: WAV PCM 16 bit 44,1 kHz estéreo (L=R), 2.0052 s = 1 compasso de 4 tempos a 119.69 BPM se repetido sem corte (prefixo 120, -0,26%); 16 slots na grade com resíduo 2.7 ms; pico 0.546 sem clipping; início e fim com amplitude ~0; padrão e estilo desconhecidos. | E5: Reprovado: autoria/licença não verificável (CC0 só no metadata do upload).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: loop de drum machine 120 BPM (prefixo do arquivo), CC0 no item archive.org."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC0 lido no metadata da fonte; autoria/uploader não confirmados além do campo creator. Auditoria independente pendente."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: WAV 353918 bytes. Não analisado, não ouvido. SHA-256 e tamanho registrados."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Tecnicamente íntegro: WAV PCM 16 bit 44,1 kHz estéreo (L=R), 2.0052 s = 1 compasso de 4 tempos a 119.69 BPM se repetido sem corte (prefixo 120, -0,26%); 16 slots na grade com resíduo 2.7 ms; pico 0.546 sem clipping; início e fim com amplitude ~0; padrão e estilo desconhecidos."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Reprovado: autoria/licença não verificável. CC0 só no campo licenseurl preenchido por quem enviou (uploader moldrey@hotmail.de; criador \"sounds of pure destruction\", pseudônimo de blog sem nome pessoal); o post do blog de 20/01/2012 linka o item duplicado (mesmos arquivos, mesmo md5) mas não declara licença. Pode ser reaberto se o license-auditor aceitar a corroboração do blog. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ia-rhythmace-120.json",
+   "bpmDeclarado": 120,
+   "residuoTempoMs": 2.7,
+   "compassos": 1,
+   "duracaoSec": 2.0052
+  },
+  {
+   "id": "l2-ccmixter-45560",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "funk",
+   "titulo": "FunkyJazzy Project 4 Backing Track (baixo alternativo, remix)",
+   "autor": "NiGiD",
+   "pageUrl": "https://ccmixter.org/files/NiGiD/45560",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=45560",
+   "licenca": "CC BY-NC 3.0",
+   "licencaUrl": "http://creativecommons.org/licenses/by-nc/3.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "NÃO BAIXADO.",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "REPROVADO_LICENCA: API e página mostram Attribution Noncommercial 3.0 (remix com baixo alternativo do 45546 de doxent, que é CC BY). Não baixado; usar o original CC BY.",
+   "historico": [
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "REPROVADO_LICENCA: API e página mostram Attribution Noncommercial 3.0 (remix com baixo alternativo do 45546 de doxent, que é CC BY). Não baixado; usar o original CC BY."
+    }
+   ]
+  },
+  {
+   "id": "l2-ccmixter-68358",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "jazz",
+   "titulo": "Bossa Sole",
+   "autor": "Javolenus",
+   "pageUrl": "https://ccmixter.org/files/Javolenus/68358",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=68358",
+   "licenca": "CC BY-NC 4.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "NÃO BAIXADO.",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "REPROVADO_LICENCA: Attribution Noncommercial (4.0) na API (tag non_commercial). Era o único bossa/instrumental achado; não baixado.",
+   "historico": [
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "REPROVADO_LICENCA: Attribution Noncommercial (4.0) na API (tag non_commercial). Era o único bossa/instrumental achado; não baixado."
+    }
+   ]
+  },
+  {
+   "id": "l2-ccmixter-56674",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "groove-reto",
+   "titulo": "Gold Digger",
+   "autor": "NiGiD",
+   "pageUrl": "https://ccmixter.org/files/NiGiD/56674",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=56674",
+   "licenca": "CC BY-NC 3.0",
+   "licencaUrl": "http://creativecommons.org/licenses/by-nc/3.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "NÃO BAIXADO.",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "REPROVADO_LICENCA: Attribution Noncommercial (3.0), stems ghost_notes/groove, 88 BPM. Não baixado.",
+   "historico": [
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "REPROVADO_LICENCA: Attribution Noncommercial (3.0), stems ghost_notes/groove, 88 BPM. Não baixado."
+    }
+   ]
+  },
+  {
+   "id": "l2-ccmixter-59313",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "jazz",
+   "titulo": "Monuments",
+   "autor": "admiralbob77",
+   "pageUrl": "https://ccmixter.org/files/admiralbob77/59313",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=59313",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "NÃO BAIXADO.",
+   "status": "CANDIDATO",
+   "motivo": "CANDIDATO não baixado: licença CC BY 3.0 na API, mas é REMIX (sources=[45111], acapella de male_vocals/jazz de outro autor, que não foi auditado) com voz e 104 BPM; ZIP de 18 MB com stems incl. baixo. Precisa de auditoria da fonte 45111 antes de qualquer download; descartado nesta rodada por ter voz e depender de terceiros.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CANDIDATO não baixado: licença CC BY 3.0 na API, mas é REMIX (sources=[45111], acapella de male_vocals/jazz de outro autor, que não foi auditado) com voz e 104 BPM; ZIP de 18 MB com stems incl. baixo. Precisa de auditoria da fonte 45111 antes de qualquer download; descartado nesta rodada por ter voz e depender de terceiros."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Rodada 2: fonte 45111 (Mr_Yesterday) consta na API como Attribution (3.0); item continua CANDIDATO e não baixado: tem voz masculina e stems com baixo, não é carência."
+    }
+   ]
+  },
+  {
+   "id": "l2-ccmixter-41488",
+   "lote": 2,
+   "tipo": "loop-bateria",
+   "genero": "groove-reto",
+   "titulo": "Chill Groove Multitrack Drums",
+   "autor": "boxboy333",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/41488",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=41488",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": 155,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "NÃO BAIXADO. | E1 (rodada 2): API informa 155 BPM; o acervo já tem loops de 130 a 156 BPM, então este NÃO preenche carência; não baixado.",
+   "status": "CANDIDATO",
+   "motivo": "CANDIDATO não baixado: CC BY 3.0 na API, mas os stems do ZIP chamam-se 'Surprise Tempo-001/002/003' (indício de tempo variável) e a faixa declara 155 BPM, faixa já coberta. Baixar só se faltar loop; checar constância antes.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CANDIDATO não baixado: CC BY 3.0 na API, mas os stems do ZIP chamam-se 'Surprise Tempo-001/002/003' (indício de tempo variável) e a faixa declara 155 BPM, faixa já coberta. Baixar só se faltar loop; checar constância antes."
+    },
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Rodada 2: continua CANDIDATO e não baixado: 155 BPM duplica a faixa 150-156 já coberta; não fica por obrigação de preencher cota."
+    }
+   ]
+  },
+  {
+   "id": "l2-ccmixter-29684",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "bossa",
+   "titulo": "Auld Lang Syne (Bossa)",
+   "autor": "unreal_dm",
+   "pageUrl": "https://ccmixter.org/files/unreal_dm/29684",
+   "fileUrl": "https://ccmixter.org/content/unreal_dm/unreal_dm_-_Auld_Lang_Syne_(Bossa).zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&dataview=default&ids=29684",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "Auld Lang Syne (Bossa) — unreal_dm — CC BY 3.0 — https://ccmixter.org/files/unreal_dm/29684",
+   "arquivo": "inbox/lote2/l2-ccmixter-29684/stems.zip",
+   "sha256": "c2d576952e185a121a986591a808791abaf12ae758cea9d5d8954620ed98811d",
+   "tamanhoBytes": 21357169,
+   "arquivosExtras": [
+    {
+     "arquivo": "inbox/lote2/l2-ccmixter-29684/mix.mp3",
+     "sha256": "3166529e19d69711d63470e02524188bea7035658792ba805b2c28e352a78a05",
+     "tamanhoBytes": 5335840
+    }
+   ],
+   "bpm": 130.0,
+   "bpmNota": "declarado pela fonte (upload_extra.bpm=130); medido na E4",
+   "baixoPresente": "sim (stem removível; sem-baixo gerado; REMANESCENTE provável no violão de nylon: -2,4 dB do baixo)",
+   "observacoes": "FONTE DECLARA: \"Bossa-type version of Auld Lang Syne in F. Preview is a rough mix of all the files.\"; tags bass, bossa_nova, drums, guitar, piano, zip. ZIP com 9 stems mp3 (drums, bass, piano, nylon, perc, strings, Guitar_rt, Lead 1, Lead 2) e mix 2:22. Instrumental, sem voz declarada; melodia tradicional (domínio público); arranjo/gravação do autor, sources vazio. Achado na carência \"bossa nova melódica/instrumental\" (os ccMixter anteriores eram NC). NÃO ouvido.",
+   "status": "AUTENTICADO",
+   "motivo": "Licença: API ccMixter (license_name \"Attribution (3.0)\", license_url creativecommons.org/licenses/by/3.0/) e página (link CC BY 3.0; rodapé BY-NC 4.0 do site vale só para texto/imagens, como no Lote 1). sources=29684 retornou [] (sem samples de terceiros). | E4: BPM 130,0 medido na bateria (declarado 130): resíduo 3,8 ms contra 57,7 ms ao acaso (razão 0,07), deriva máx. 5,7 ms; stems alinhados entre si (todos -1654,3 ms da mix, perc assumido igual e Guitar_rt -1669,7 ms); soma dos stems explica 88,5% da mix; tom F (0,92) confere com \"in F\"; sem-baixo: 40-200 Hz cai 5 dB; violão de nylon a 5 dB do baixo, casamento de nota 25%. | E5: Aprovado com ressalva forte: andamento travado; baixo parcialmente remanescente (indício numérico, não prova).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato: bossa nova instrumental em Fá, 130 BPM declarado, 9 stems incluindo baixo separado; cobre a lacuna de bossa melódica."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC BY 3.0 confirmado na API (com Referer) e na página; sources vazio."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: mix.mp3 + stems.zip (21,4 MB, testzip ok). Não ouvido."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BPM 130,0 medido na bateria (declarado 130): resíduo 3,8 ms contra 57,7 ms ao acaso (razão 0,07), deriva máx. 5,7 ms; stems alinhados entre si (todos -1654,3 ms da mix, perc assumido igual e Guitar_rt -1669,7 ms); soma dos stems explica 88,5% da mix; tom F (0,92) confere com \"in F\"; sem-baixo: 40-200 Hz cai 5 dB; violão de nylon a 5 dB do baixo, casamento de nota 25%."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Aprovado (provisório) com RESSALVA FORTE: violão de nylon deixa notas graves (polegar); ouvir antes de importar. Nada ouvido. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-ccmixter-29684.json",
+   "bpmDeclarado": 130,
+   "residuoTempoMs": 3.8,
+   "tom": "F (confiança 0,92)",
+   "compasso": "4/4 (assumido)",
+   "semBaixo": {
+    "arquivo": "inbox/lote2/l2-ccmixter-29684/l2-ccmixter-29684-sem-baixo.mp3",
+    "sha256": "58feab66e780344af404ab8331e3aa624d53a716b70afacb268dfd0693d40985",
+    "tamanhoBytes": 3232365,
+    "observacao": "arquivo temporário de QA (mixagem sem o stem de baixo, alinhada à mix); não é item importado"
+   }
+  },
+  {
+   "id": "l2-loc-67444",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "negro-spiritual",
+   "titulo": "Ain't it a shame to work on Sunday",
+   "autor": "Bethel Jubilee Quartet (Wiseman, T. H.; Allen, H. S.; Eubanks, J. C.; Brogdon, A. C.)",
+   "pageUrl": "https://archive.org/details/loc-jukebox-67444-ain-t-it-a-shame-to-work-on-sunday",
+   "fileUrl": "https://archive.org/download/loc-jukebox-67444-ain-t-it-a-shame-to-work-on-sunday/jukebox-67444_ain-t-it-a-shame-to-work-on-sunday.mp3",
+   "apiUrl": "https://archive.org/metadata/loc-jukebox-67444-ain-t-it-a-shame-to-work-on-sunday",
+   "licenca": "Domínio público (PDM 1.0; 17 USC 1401, gravação de 1923)",
+   "licencaUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "atribuicao": "Bethel Jubilee Quartet — Ain't it a shame to work on Sunday (1923) — Library of Congress National Jukebox — domínio público — https://archive.org/details/loc-jukebox-67444-ain-t-it-a-shame-to-work-on-sunday",
+   "arquivo": "inbox/lote2/l2-loc-67444/jukebox-67444.mp3",
+   "sha256": "c5b285e68299917767a1396e69fbd2dcc5d7e2bf6842b4dac5eb65e713c19a2f",
+   "tamanhoBytes": 2732033,
+   "bpm": null,
+   "bpmNota": "sem andamento constante: ajuste global 131,5 BPM (grade de colcheia, concentração 0,26) mas janelas de 30 s variam de 122 a 194 BPM",
+   "baixoPresente": "sim (voz de baixo do quarteto; sem instrumentos)",
+   "observacoes": "Gravação acústica de 1923 (quarteto a cappella no estilo jubileu), espelho do LoC National Jukebox no archive.org (uploader indexinglibrarian@gmail.com). Texto de direitos no metadata: \"Public domain. Sound recording first published 1923; statutory protection ended per Music Modernization Act, 17 U.S.C. sec. 1401\". A página oficial loc.gov devolve 403 com desafio Cloudflare (não contornado). Único achado de negro spiritual/quarteto com base legal explícita para a gravação; Golden Gate Quartet NÃO baixado (comercial, protegido). NÃO ouvido.",
+   "status": "REPROVADO_BPM",
+   "motivo": "Licença: metadata do espelho (licenseurl PDM 1.0; rights e possible-copyright-status citando 17 USC 1401, 1923). Ressalva: evidência é o espelho de terceiro, não o loc.gov. | E4: Sem pulso travável: concentração da grade 0,18-0,26 (bateria sequenciada: 0,97-0,99); resíduo 34,6 ms contra 40,2 ms ao acaso (e 45,0 contra 57,0 no melhor ajuste global a ~131 BPM): ≈ acaso; estimativas por janela de 30 s oscilam (122, 185, 131-134, 194, 78 BPM); 19% da energia acima de 4 kHz (ruído de disco), 0,8% abaixo de 150 Hz; decodifica sem erro. | E5: Reprovado: andamento não travável (resíduo ≈ aleatório).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Candidato único de negro spiritual com direitos da gravação explícitos; jubileu/quarteto de 1923, mais rítmico que os Fisk/Booker de 1920."
+    },
+    {
+     "estacao": 2,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "PDM + texto de direitos com base legal lidos no metadata do archive.org; loc.gov inacessível (403 Cloudflare, não contornado). Auditoria independente pendente."
+    },
+    {
+     "estacao": 3,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BAIXADO para quarentena: mp3 de 2,7 MB (170,7 s). Não ouvido."
+    },
+    {
+     "estacao": 4,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Sem pulso travável: concentração da grade 0,18-0,26 (bateria sequenciada: 0,97-0,99); resíduo 34,6 ms contra 40,2 ms ao acaso (e 45,0 contra 57,0 no melhor ajuste global a ~131 BPM): ≈ acaso; estimativas por janela de 30 s oscilam (122, 185, 131-134, 194, 78 BPM); 19% da energia acima de 4 kHz (ruído de disco), 0,8% abaixo de 150 Hz; decodifica sem erro."
+    },
+    {
+     "estacao": 5,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Reprovado: a cappella sem instrumento rítmico e sem andamento constante; inadequada como playback para praticar. QA feita pelo mesmo agente que baixou, a pedido do usuário; recomendada revisão independente."
+    }
+   ],
+   "analiseArquivo": "analyses/l2-loc-67444.json",
+   "residuoTempoMs": null,
+   "tom": null,
+   "compasso": null
+  },
+  {
+   "id": "l2-ia-melodyboys",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "gospel",
+   "titulo": "The Melody Boys Quartet Sing Sacred Selections",
+   "autor": "The Melody Boys Quartet (Farmersburg, Indiana)",
+   "pageUrl": "https://archive.org/details/the-melody-boys-quartet-sing-sacred-selections",
+   "apiUrl": null,
+   "licenca": "CC0 declarada pelo uploader",
+   "licencaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "LP de 3 lados em FLAC/WAV/MP3, quarteto gospel com baixo vocal. Não baixado.",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "CC0 aplicada por quem digitalizou o LP (uploader amp0525@gmail.com), não pelo detentor dos direitos; LP comercial de quarteto gospel (Melody Records, LP-MB 102); autoria/licença não verificável.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "CC0 aplicada por quem digitalizou o LP (uploader amp0525@gmail.com), não pelo detentor dos direitos; LP comercial de quarteto gospel (Melody Records, LP-MB 102); autoria/licença não verificável."
+    }
+   ]
+  },
+  {
+   "id": "l2-ia-goldengate-mfp",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "negro-spiritual",
+   "titulo": "The GOLDEN GATE QUARTETT - MFP 1 M 048-12924 - Side B",
+   "autor": "Golden Gate Quartett",
+   "pageUrl": "https://archive.org/details/08-the-golden-gate-quartett-mfp-1-m-048-12924-side-b",
+   "apiUrl": null,
+   "licenca": "PDM aplicada pelo uploader",
+   "licencaUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "Referência estética pedida; NÃO baixado.",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "PDM aplicada pelo uploader a um LP comercial (MFP) do Golden Gate Quartet: sem base legal e sem declaração da fonte; gravação quase certamente protegida.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "PDM aplicada pelo uploader a um LP comercial (MFP) do Golden Gate Quartet: sem base legal e sem declaração da fonte; gravação quase certamente protegida."
+    }
+   ]
+  },
+  {
+   "id": "l2-ia-otrr-goldengate",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "negro-spiritual",
+   "titulo": "Golden Gate Quartet Sings (OTRR)",
+   "autor": "Old Time Radio Researchers Group",
+   "pageUrl": "https://archive.org/details/OTRR_Certified_Golden_Gate_Quartet_Sings",
+   "apiUrl": null,
+   "licenca": "CC BY-NC-ND 4.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "Programa de rádio antigo com o Golden Gate Quartet. NÃO baixado.",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "BY-NC-ND: uso comercial e derivados (mudar andamento/tom) proibidos.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "BY-NC-ND: uso comercial e derivados (mudar andamento/tom) proibidos."
+    }
+   ]
+  },
+  {
+   "id": "l2-commons-spiritualfour",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "negro-spiritual",
+   "titulo": "The Spiritual Four Quartet - John the Revelator (1943)",
+   "autor": "Cochran Field Singers (coleta de Willis Laurence James, Library of Congress AFC)",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_Spiritual_Four_Quartet_-_John_the_Revelator.ogg",
+   "apiUrl": null,
+   "licenca": "Public domain (tag PD-USGov no Commons)",
+   "licencaUrl": null,
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "Quarteto de spiritual (John the Revelator), gravação de campo; ogg 1,7 MB. NÃO baixado.",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "Base de PD-USGov incorreta: gravação de campo de 1943 feita por colecionador, e a nota do AFC no Commons diz que só as obras musicais subjacentes parecem estar em domínio público (composição e fonograma são direitos separados).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Base de PD-USGov incorreta: gravação de campo de 1943 feita por colecionador, e a nota do AFC no Commons diz que só as obras musicais subjacentes parecem estar em domínio público (composição e fonograma são direitos separados)."
+    }
+   ]
+  },
+  {
+   "id": "l2-commons-edison-pharaohs-army",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "negro-spiritual",
+   "titulo": "Colored quartet - Pharaoh's army got drowned (Edison, 1921)",
+   "autor": "banda desconhecida (Thomas Edison, NPS)",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Colored_quartet.pharaoh's_army_got_drowned_EDIS-SRP-0198-12.oga",
+   "apiUrl": null,
+   "licenca": "Public domain (PD-USGov-NPS)",
+   "licencaUrl": null,
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "Spiritual de quarteto em disco Edison. NÃO baixado.",
+   "status": "REPROVADO_LICENCA",
+   "motivo": "Única base é o aviso geral do site do NPS (\"considered in the public domain\"), não uma declaração sobre este arquivo; intérpretes desconhecidos; acústico de 1921 (0,78 MB).",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Única base é o aviso geral do site do NPS (\"considered in the public domain\"), não uma declaração sobre este arquivo; intérpretes desconhecidos; acústico de 1921 (0,78 MB)."
+    }
+   ]
+  },
+  {
+   "id": "l2-ccmixter-63222",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "gospel",
+   "titulo": "Lift Every Voice and Sing (piano)",
+   "autor": "casimps1",
+   "pageUrl": "https://ccmixter.org/files/casimps1/63222",
+   "apiUrl": null,
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "sim (mão esquerda do piano)",
+   "observacoes": "Tag gospel/instrumental; a canção é de domínio público; sem baixo separado. NÃO baixado.",
+   "status": "REPROVADO_QA",
+   "motivo": "Piano solo gospel em 6/8, 58 BPM, Sol: o MIDI (9 KB, lido em Python) mostra 43% das notas abaixo de E3 (398 de 911; nota mais grave D1): a mão esquerda faz a linha de baixo; não é playback sem baixo. Não baixado o áudio.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Piano solo gospel em 6/8, 58 BPM, Sol: o MIDI (9 KB, lido em Python) mostra 43% das notas abaixo de E3 (398 de 911; nota mais grave D1): a mão esquerda faz a linha de baixo; não é playback sem baixo. Não baixado o áudio."
+    }
+   ]
+  },
+  {
+   "id": "l2-ccmixter-62203",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "soul-rnb",
+   "titulo": "Soul Searching",
+   "autor": "VJ_Memes (voz: Radioontheshelf)",
+   "pageUrl": "https://ccmixter.org/files/VJ_Memes/62203",
+   "apiUrl": null,
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "sim (stem de baixo, mas stems incompletos)",
+   "observacoes": "Soul a 80 BPM com Rhodes e metais; marcado como candidato de último recurso (separação por IA).",
+   "status": "CANDIDATO",
+   "motivo": "Remix com voz masculina (fonte 59500, Radioontheshelf, CC BY 3.0) e só 3 stems (Rhodes, Horns, Bass): sem stem de bateria/voz/guitarra não dá para montar mixagem sem baixo; ÚLTIMO RECURSO: só com separação por IA a partir da mix de 4:04 (80 BPM, soul), que é proibida nesta rodada. Não baixado.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Remix com voz masculina (fonte 59500, Radioontheshelf, CC BY 3.0) e só 3 stems (Rhodes, Horns, Bass): sem stem de bateria/voz/guitarra não dá para montar mixagem sem baixo; ÚLTIMO RECURSO: só com separação por IA a partir da mix de 4:04 (80 BPM, soul), que é proibida nesta rodada. Não baixado."
+    }
+   ]
+  },
+  {
+   "id": "l2-ccmixter-26682",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "bossa",
+   "titulo": "Rescue Me",
+   "autor": "copperhead (voz: Kaer_Trouz; sax: stefsax)",
+   "pageUrl": "https://ccmixter.org/files/copperhead/26682",
+   "apiUrl": null,
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "sim",
+   "observacoes": "Bossa nova cantada; só serviria com separação por IA (adiada).",
+   "status": "CANDIDATO",
+   "motivo": "Remix com voz feminina e 3 fontes de terceiros (16832, 7599, 7585), stems incompletos (loops de 5 a 11 s); 85 BPM bossa. Não baixado: tem voz e dependência de terceiros.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Remix com voz feminina e 3 fontes de terceiros (16832, 7599, 7585), stems incompletos (loops de 5 a 11 s); 85 BPM bossa. Não baixado: tem voz e dependência de terceiros."
+    }
+   ]
+  },
+  {
+   "id": "l2-ia-fisk-booker-1920",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "negro-spiritual",
+   "titulo": "Fisk University Jubilee Singers / Booker Male Quartet (Columbia, 1920-1924; LoC National Jukebox)",
+   "autor": "Fisk University Jubilee Singers; Booker Male Quartet",
+   "pageUrl": "https://archive.org/details/loc-jukebox-665209-i-ain-t-goin-to-study-war-no-more",
+   "apiUrl": null,
+   "licenca": "Domínio público (PDM 1.0; 17 USC 1401)",
+   "licencaUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "sim (voz de baixo)",
+   "observacoes": "Alternativas: 665209 \"I ain't goin' to study war no more\", 665218, 665131, 673477. NÃO baixados.",
+   "status": "CANDIDATO",
+   "motivo": "Mesma base de direitos do l2-loc-67444 (665209, 665218, 665131, 673477 e outras), estilo de concerto; não baixados porque o item de jubileu mais rítmico (Bethel, 1923) já reprovou por andamento não travável, e quartetos a cappella não têm pulso medível; deixam de ser carência atendível.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Mesma base de direitos do l2-loc-67444 (665209, 665218, 665131, 673477 e outras), estilo de concerto; não baixados porque o item de jubileu mais rítmico (Bethel, 1923) já reprovou por andamento não travável, e quartetos a cappella não têm pulso medível; deixam de ser carência atendível."
+    }
+   ]
+  },
+  {
+   "id": "l2-ia-cc0-instrumental-gospel-hinos",
+   "lote": 2,
+   "tipo": "playback",
+   "genero": "gospel",
+   "titulo": "Instrumental Gospel, Worship, Old Hymns (e similares cl0udn0te / Sad Sunflowers)",
+   "autor": "Sad Sunflowers; cl0udn0te",
+   "pageUrl": "https://archive.org/details/instrumental-gospel-worship-old-hymns",
+   "apiUrl": null,
+   "licenca": "CC0 declarada pelo uploader",
+   "licencaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "arquivo": null,
+   "sha256": null,
+   "tamanhoBytes": null,
+   "bpm": null,
+   "bpmNota": "não medido",
+   "baixoPresente": "desconhecido",
+   "observacoes": "Apenas visto na busca. NÃO baixado.",
+   "status": "CANDIDATO",
+   "motivo": "Itens com CC0 declarada pelo uploader, autoria não verificada e provável conteúdo gerado por IA/coletânea; não auditados nem baixados. Gospel e soul seguem SEM faixa limpa.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-17",
+     "resultado": "Itens com CC0 declarada pelo uploader, autoria não verificada e provável conteúdo gerado por IA/coletânea; não auditados nem baixados. Gospel e soul seguem SEM faixa limpa."
+    }
+   ]
   }
  ],
  "fontesIndisponiveis": [
