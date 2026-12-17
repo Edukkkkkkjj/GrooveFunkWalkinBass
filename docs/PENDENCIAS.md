@@ -21,6 +21,29 @@
 - Braço do cello e notas inseridas escrevem bemóis (Bb, Eb, Ab, Db, Gb) em tons com bemóis (`prefersFlats`).
 - Testes: 111 passando (`tests/library.test.ts`: acervo, mestres, tom, enarmonia).
 
+## Trilha completa: Níveis 7-10 e escada de solfejo (17/12) — COMMITADO (4 commits)
+
+**Criado por nível** (todos com áudio, pauta sem rolagem e quiz calculado, não escrito à mão):
+- **Nível 7 · Harmonia aplicada ao baixo** (7.1-7.6): inversões, notas de passagem, condução suave, baixos alternativos, fundamental x baixo tocado, tensões.
+- **Nível 8 · Vocabulário musical** (8.1-8.6): motivos, ostinatos, frases de ligação/fills, licks (do acervo `LICKS`), riffs, clichês e variação.
+- **Nível 9 · Estilos** (9.1-9.13): blues, jazz, soul, funk, R&B, bossa, rock/pop/disco, reggae + quadro; novas 9.9 samba (surdo, baixo, partido alto, batuque, chamada), 9.10 samba-reggae (3+3+2), 9.11 tribais/ostinatos (4/4 e 6/8), 9.12 baião/xote/maracatu, 9.13 gospel/R&B/spiritual e ijexá (6/8, 12/8, apoio no 2 e 4).
+- **Nível 10 · Criação e improvisação** (10.1-10.6): linhas próprias (regras verificadas pelo app), variar ritmos, antecipações, frases (aberta/fechada), improvisação guiada, identidade musical.
+
+**Escada de solfejo rítmico, dentro do Nível 2** (2.8-2.12, depois das aulas 2.1-2.4 de pulso, pausas e colcheias): entradas no contratempo (pausa de colcheia + nota de 1 tempo, em todos os tempos), ligaduras e síncopes + antecipações do 1 e do 3, semicolcheias/células sincopadas/pausas curtas, tercinas e colcheia reta x suingada, compassos 6/8 e 12/8. Todas têm: contagem escrita sob a pauta (1 forte em negrito), metrônomo com o 1 acentuado (em composto, um clique por grupo de 3), botão "Ouvir o solfejo antes" e andamento normal/75%/50%.
+
+**Motor:** `rhythm.ts` agora entende `t` (colcheia de tercina, contas exatas em 24 avos), `barInfo`, `solfege`, `entryName`; pauta mostra fórmula 6/8 e 12/8 e o "3" da tercina; `playRhythm` aceita pulso composto.
+
+**Aprender:** a seção agora diz que os níveis 1 a 10 têm aula e lista só o que falta: **afrobeat e fusion** (Nível 9).
+
+**Limites honestos**
+- Nada foi ouvido nem tocado por aluno iniciante; só testes automáticos (162) e conferência visual de amostras.
+- As células de samba, samba-reggae, baião/xote, maracatu e ijexá são MODELOS DE ESTUDO simplificados; precisam de revisão por um percussionista antes de serem tratadas como referência.
+- Swing e notas fantasma são aproximações no som de piano; "tocar atrás do tempo" não é demonstrado em áudio.
+- Contagem das semicolcheias: "1 i e a" (o "e" fica no meio do tempo, igual à colcheia), não "1 e u a" como no pedido; fácil de trocar em `syllable()`.
+- A nota do solfejo é sempre um Ré (percussão simulada), não a linha do baixo; a aplicação no violoncelo é guiada por texto e braço.
+- A aula 9.8 (quadro dos estilos) não inclui ainda as células brasileiras.
+- Nível 10 não tem widget de composição livre; "Minha linha" no Estúdio é o próximo passo.
+
 ## Ajustes após o teste visual (17/12) — feitos, SEM commit ainda
 - "Projetos salvos:" saiu do topo do Laboratório (aparecia em qualquer música/base). Os salvos ficam só em Biblioteca › Minhas músicas (abrir, renomear, apagar com confirmação) e na Home.
 - "Estilo recomendado" (borda vermelha + etiqueta) agora também aparece no cabeçalho da música aberta no Estúdio, nos cards das bases/mestres, nos playbacks gravados (sugestão pelo gênero do catálogo), em Minhas músicas e na tela de importação. Sempre mostra `levada · linha`; o motivo aparece como dica ao passar o mouse e, na importação, por escrito. Módulos 1-4 não têm sugestão.
