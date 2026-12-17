@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVEL2_SOLFEJO } from '../src/learn/solfejo';
+import { LEVEL9_RITMOS } from '../src/learn/ritmos';
 import { attacks, barInfo, entryName, parseRhythm, solfege, syllable } from '../src/learn/rhythm';
 import { examQuestions, Lesson } from '../src/learn/lessons';
 
@@ -26,7 +27,7 @@ describe('solfejo rítmico', () => {
     expect(entryName(attacks(parseRhythm('q q er q er'))[2].start)).toBe('no “e” do 3');
     expect(entryName(2.5, undefined)).toBe('no “e” do 3');
   });
-  it.each(LEVEL2_SOLFEJO.map(l => [l.id, l] as const))('aula %s: compassos fecham, toques batem e perguntas são válidas', (_id, l) => {
+  it.each([...LEVEL2_SOLFEJO, ...LEVEL9_RITMOS].map(l => [l.id, l] as const))('aula %s: compassos fecham, toques batem e perguntas são válidas', (_id, l) => {
     for (const { r, t } of T(l)) { const it = parseRhythm(r), b = barInfo(t).beats; for (let k = 0; k < Math.max(...it.map(i => i.bar)) + 1; k++) expect(it.filter(i => i.bar === k).reduce((a, i) => a + i.beats, 0), `${l.id} ${r}`).toBeCloseTo(b, 9); }
     for (const s of [...l.steps.map(s => s.tap), l.tapExam]) if (s?.rhythm) expect(s.beats, s.rhythm).toBe(attacks(parseRhythm(s.rhythm)).length);
     for (let seed = 1; seed <= 120; seed++) for (const q of examQuestions(l, seed)) { expect(q.options, q.prompt).toContain(q.answer); expect(new Set(q.options).size, q.prompt).toBe(q.options!.length); }

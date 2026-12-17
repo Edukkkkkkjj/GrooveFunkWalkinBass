@@ -9,6 +9,7 @@ import { LEVEL6 } from './level6';
 import { LEVEL7 } from './level7';
 import { LEVEL8 } from './level8';
 import { LEVEL9 } from './level9';
+import { LEVEL9_RITMOS } from './ritmos';
 import { LEVEL10 } from './level10';
 
 export const LEVELS: { level: number; title: string; lessons: Lesson[] }[] = [
@@ -20,7 +21,7 @@ export const LEVELS: { level: number; title: string; lessons: Lesson[] }[] = [
   { level: 6, title: 'Walking bass', lessons: LEVEL6 },
   { level: 7, title: 'Harmonia aplicada ao baixo', lessons: LEVEL7 },
   { level: 8, title: 'Vocabulário musical', lessons: LEVEL8 },
-  { level: 9, title: 'Estilos', lessons: LEVEL9 },
+  { level: 9, title: 'Estilos', lessons: [...LEVEL9, ...LEVEL9_RITMOS] },
   { level: 10, title: 'Criação e improvisação', lessons: LEVEL10 },
 ];
 export const ALL = LEVELS.flatMap(l => l.lessons);

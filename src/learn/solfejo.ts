@@ -12,9 +12,9 @@ export const tview = (rhythm: string, time?: Time, extra: StaffView = {}): Staff
 };
 export const tplay = (rhythm: string, time: Time | undefined, bpm: number, label = 'Ouvir com metrônomo') => ({ ...play(rhythm, barInfo(time).beats, bpm, label), ...(time ? { time } : {}) });
 const bars = (rhythm: string) => Math.max(...parseRhythm(rhythm).map(i => i.bar)) + 1;
-const nTaps = (rhythm: string) => attacks(parseRhythm(rhythm)).length;
-const tap = (rhythm: string, bpm: number, time?: Time) => ({ bpm, beats: nTaps(rhythm), rhythm, ...(time ? { time } : {}) });
-const say = (rhythm: string, time?: Time) => `Solfejo: ${solfege(rhythm, time, barInfo(time).beats)}`;
+export const nTaps = (rhythm: string) => attacks(parseRhythm(rhythm)).length;
+export const tap = (rhythm: string, bpm: number, time?: Time) => ({ bpm, beats: nTaps(rhythm), rhythm, ...(time ? { time } : {}) });
+export const say = (rhythm: string, time?: Time) => `Solfejo: ${solfege(rhythm, time, barInfo(time).beats)}`;
 
 /** Ouvir e escolher entre compassos escritos (com fórmula de compasso própria). */
 export function whichT(r: () => number, pool: string[], time?: Time, bpm = 72): Question {
