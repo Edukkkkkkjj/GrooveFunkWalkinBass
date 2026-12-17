@@ -112,7 +112,7 @@ const L3: Lesson = {
 const L4: Lesson = {
   id: '1.4', title: 'Nomes das notas e cordas soltas', goal: 'ler as quatro cordas soltas do cello na clave de fá.',
   steps: [
-    { kind: 'ideia', text: 'São sete nomes que se repetem: Dó, Ré, Mi, Fá, Sol, Lá, Si, e depois Dó outra vez. Nas cifras usam-se letras: C, D, E, F, G, A, B.', staff: { clef: 'fa', notes: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3'], labels: true }, sounds: [{ label: 'Ouvir os sete nomes', notes: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'] }] },
+    { kind: 'ideia', text: 'São sete nomes que se repetem: Dó, Ré, Mi, Fá, Sol, Lá, Si, e depois Dó outra vez. Nas cifras usam-se letras: C, D, E, F, G, A, B.', staff: { clef: 'fa', notes: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3'], labels: true }, sounds: [{ label: 'Ouvir os sete nomes', notes: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3'] }] },
     { kind: 'veja', text: 'Comece pelas cordas soltas. A corda Lá é a nota da 5ª linha.', staff: { clef: 'fa', cifra: true, notes: ['A3'], labels: true }, board: ['A3'], sounds: [{ label: 'Lá', notes: ['A3'] }] },
     { kind: 'veja', text: 'A corda Ré é a nota da 3ª linha, a do meio.', staff: { clef: 'fa', cifra: true, notes: ['D3', 'A3'], labels: true }, board: ['D3'], sounds: [{ label: 'Ré', notes: ['D3'] }] },
     { kind: 'veja', text: 'A corda Sol é a nota da 1ª linha, a de baixo.', staff: { clef: 'fa', cifra: true, notes: ['G2', 'D3', 'A3'], labels: true }, board: ['G2'], sounds: [{ label: 'Sol', notes: ['G2'] }] },

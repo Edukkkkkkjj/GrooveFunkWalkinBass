@@ -27,8 +27,10 @@ export function drums(style: Style, bars: number, m: Meter): DrumHit[] {
         continue;
       }
       if (style === 'bossa') {
-        hit(t, 'hat', 0.4); hit(t + beat / 2, 'hat', 0.3);
-        if (i % 2 === 0) hit(t, 'kick', 0.6); else { hit(t + beat / 2, 'kick', 0.45); hit(t, 'kick', 0.55); }
+        hit(t, 'hat', 0.38); hit(t + beat / 2, 'hat', 0.25);
+        if (i % 2 === 0) hit(t, 'kick', 0.6); else hit(t + beat / 2, 'kick', 0.5);
+        if (i === 0 || i === 3) hit(t, 'rim', 0.5);
+        if (i === 1) hit(t + beat / 2, 'rim', 0.48);
         continue;
       }
       const sub = style === 'funk' ? 4 : 2;
@@ -42,7 +44,7 @@ export function drums(style: Style, bars: number, m: Meter): DrumHit[] {
   return out;
 }
 
-/** Voicing médio (C3–B4) sem a fundamental grave, para não ocupar o registro do baixo. */
+/** Voicing médio (G3–F#4) sem a fundamental grave, para não ocupar o registro do baixo. */
 export function voicing(seg: Segment): number[] {
   const c = seg.chord;
   const degrees = c.degrees.length > 3 ? c.degrees.filter(d => d !== '5' && d !== '1') : c.degrees;

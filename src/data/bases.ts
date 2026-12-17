@@ -90,7 +90,7 @@ export interface Exercise { id: string; title: string; group: 'Mão esquerda' | 
 export const EXERCISES: Exercise[] = [
   { id: 'e1', group: 'Mão esquerda', title: '1-2-3-4 na primeira posição (corda Ré)', bpm: 60, step: 480, pattern: [52, 53, 54, 55], why: 'Independência dos dedos. Deixe os dedos anteriores apoiados.' },
   { id: 'e2', group: 'Mão esquerda', title: '4-3-2-1 nas quatro cordas', bpm: 56, step: 480, pattern: [41, 40, 39, 38, 48, 47, 46, 45, 55, 54, 53, 52, 62, 61, 60, 59], why: 'Precisão na descida e troca de corda.' },
-  { id: 'e3', group: 'Mão esquerda', title: 'Escala de Ré maior, uma oitava', bpm: 60, step: 480, pattern: [38, 40, 42, 43, 45, 47, 49, 50, 49, 47, 45, 43, 42, 40], why: 'Mapa do Módulo 1. Atenção às extensões (F#2 e C#3).' },
+  { id: 'e3', group: 'Mão esquerda', title: 'Escala de Ré maior, uma oitava', bpm: 60, step: 480, pattern: [38, 40, 42, 43, 45, 47, 49, 50, 50, 49, 47, 45, 43, 42, 40, 38], why: 'Mapa do Módulo 1. Atenção às extensões (F#2 e C#3).' },
   { id: 'e4', group: 'Mão esquerda', title: 'Arpejos D – G – A', bpm: 60, step: 480, pattern: [38, 42, 45, 50, 43, 47, 50, 55, 45, 49, 52, 57], why: 'Fundamental, terça e quinta de cada acorde do módulo.' },
   { id: 'e5', group: 'Mão direita (pizzicato)', title: 'Regularidade em cordas soltas', bpm: 70, step: 480, pattern: [50, 50, 50, 50], why: 'Mesmo timbre e volume em todos os ataques.' },
   { id: 'e6', group: 'Mão direita (pizzicato)', title: 'Alternância de cordas', bpm: 66, step: 240, pattern: [43, 50, 43, 50, 36, 43, 36, 43], why: 'O movimento vem do dedo e antebraço, sem agarrar o braço do instrumento.' },

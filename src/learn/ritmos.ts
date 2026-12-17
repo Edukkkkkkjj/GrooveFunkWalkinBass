@@ -48,27 +48,29 @@ export const LEVEL9_RITMOS: Lesson[] = [
     { name: 'peso no contratempo', rhythm: 'er e q. q.', weight: 'o compasso começa em silêncio e o peso cai depois do 1' },
   ], 'O SAMBA-REGGAE do Olodum usa surdos e repiques com acentos DESLOCADOS: o grupo 3+3+2 das oito colcheias (semínima pontuada, semínima pontuada, semínima) joga o peso longe dos tempos fortes.',
   'Em Dó (C2), toque o 3+3+2 apoiando mais a primeira de cada grupo. Conte as oito colcheias em voz alta: 1-2-3, 4-5-6, 7-8.', ['3+3+2: grupos de colcheias deslocados.', 'O acento foge do tempo forte.', 'Conte colcheias, não só tempos.']),
-  ritmo('9.11', 'Ritmos tribais e ostinatos', 'manter um ciclo percussivo sem correr nem atrasar, em 4/4 e em 6/8.', T44, 90, [
+  ritmo('9.11', 'Ritmos tribais e ostinatos', 'manter um ciclo percussivo sem correr nem atrasar, com acentos deslocados.', T44, 90, [
     { name: 'ostinato em 4/4', rhythm: 'e er e e er e e e', weight: 'ciclo de colcheias 3+3+2 com pausas' },
     { name: 'ciclo 3+3+2 simples', rhythm: 'q. q. q', weight: 'três notas por compasso, sempre fora do pulso' },
-  ], 'Um OSTINATO é uma célula repetida sem mudar. Nos tambores tribais ele cria transe: o que vale é a REPETIÇÃO exata, sem correr nem atrasar. Os acentos caem fora dos tempos fortes.',
+    { name: 'ciclo deslocado', rhythm: 'q e er q e e', weight: 'acentos deslocados antes do 3 e do 4' },
+  ], 'Um OSTINATO é uma célula repetida sem mudar. Nos tambores tribais ele cria transe: o que vale é a REPETIÇÃO exata, sem correr nem atrasar. Os acentos caem fora dos tempos fortes (para ostinato em 6/8, ouça também a aba Ritmos).',
   'Escolha uma corda solta e repita a célula por um minuto. Se acelerar, diminua o andamento; o relatório mostra a tendência.', ['Ostinato: repetir sem variar.', 'Acento fora do tempo forte.', 'Manter o pulso é mais importante que as notas.']),
-  ritmo('9.12', 'Baião, xote e maracatu', 'reconhecer três células brasileiras e o lugar do peso em cada uma.', T24, 100, [
+  ritmo('9.12', 'Baião, xote, maracatu e ijexá', 'reconhecer quatro células brasileiras em 2/4 e o lugar do peso em cada uma.', T24, 100, [
     { name: 'baião (zabumba)', rhythm: 'e. s e e', weight: 'toca no 1, no “a” do 1, no 2 e no “e” do 2' },
-    { name: 'xote', rhythm: 'q e e', weight: 'mais lento e quadrado: o 1, o 2 e o “e” do 2' },
+    { name: 'xote', rhythm: 'q e e', weight: 'mais lento e quadrado: o 1, o 2 e no “e” do 2' },
     { name: 'maracatu', rhythm: 'e s s e e', weight: 'colcheia, duas semicolcheias e duas colcheias' },
-  ], 'BAIÃO e XOTE vêm do Nordeste e partem da zabumba: grave no 1 e batida seca depois. O MARACATU (nação) tem alfaias fortes em colcheias e semicolcheias. O IJEXÁ (afoxé) é ternário, em 6/8: está na aula 9.13.',
-  'No baião, Dó (C2) no 1 e Sol (G2) no 2 com a nota curta; o xote pede o mesmo mais devagar e com nota longa no 2.', ['Baião: 1, “a” do 1, 2.', 'Xote: o mesmo mais calmo.', 'Maracatu: alfaia em colcheias e semicolcheias.']),
+    { name: 'ijexá (afoxé)', rhythm: 'e. s e. s', weight: 'balanço binário sincopado de origem afro-baiana em 2/4' },
+  ], 'BAIÃO e XOTE vêm do Nordeste e partem da zabumba: grave no 1 e batida seca depois. O MARACATU (nação) tem alfaias fortes em colcheias e semicolcheias. O IJEXÁ (afoxé) também é binário (2/4), com balanço sincopado leve e contínuo.',
+  'No baião, Dó (C2) no 1 e Sol (G2) no 2 com a nota curta; o xote pede o mesmo mais devagar; no ijexá, deixe o fraseado leve e contínuo.', ['Baião: 1, “a” do 1, 2.', 'Xote: o mesmo mais calmo.', 'Maracatu e ijexá: células binárias em 2/4 com acentos próprios.']),
   ritmo('9.13', 'Gospel, R&B e Negro Spiritual', 'tocar o balanço de 6/8 e 12/8 e o apoio no 2 e 4 do groove vocal.', T68, 54, [
     { name: 'balada em 6/8', rhythm: 'q. q. | q. e e e', weight: 'dois tempos de três colcheias, com a última fraseada' },
     { name: 'balanço em 6/8', rhythm: 'q e q e | q. q.', weight: 'o 1 e o 2 com a colcheia que balança' },
-    { name: 'ijexá', rhythm: 'q. e e e | e e e e e e', weight: 'ternário com colcheias contínuas' },
-  ], 'Gospel e Negro Spiritual usam compassos em 6/8 e 12/8: três colcheias por tempo, como uma respiração. O R&B vocal apoia o 2 e o 4 (palmas). O baixo segura o chão e deixa a voz falar.',
-  'Dó (C2) no 1 e Sol (G2) no 2 (6/8), notas longas com o arco. No groove em 4/4, só o 2 e o 4: peso mínimo, nota redonda.', ['6/8 e 12/8: três colcheias por tempo.', 'Voz e palmas apoiam o 2 e o 4.', 'Baixo firme, notas longas, pouco espaço.']),
-  ritmo('9.14', 'Afrobeat e fusion', 'entrar num ostinato de afrobeat e reconhecer a fusão de semicolcheias pontuadas.', T44, 100, [
+    { name: 'condução em 6/8', rhythm: 'q. e e e | e e e e e e', weight: 'compasso binário composto com colcheias contínuas' },
+  ], 'Gospel e Negro Spiritual usam compassos compostos em 6/8 (binário composto) e 12/8 (quaternário composto): três colcheias por tempo, como uma respiração. O R&B vocal apoia o 2 e o 4 (palmas). O baixo segura o chão e deixa a voz falar.',
+  'Dó (C2) no 1 e Sol (G2) no 2 (6/8), notas longas com o arco. No groove em 4/4, só o 2 e o 4: peso mínimo, nota redonda.', ['6/8 e 12/8: três colcheias por tempo (compasso composto).', 'Voz e palmas apoiam o 2 e o 4.', 'Baixo firme, notas longas, pouco espaço.']),
+  ritmo('9.14', 'Afrobeat e fusion', 'entrar num ostinato de afrobeat e reconhecer a figura de colcheia pontuada com semicolcheia.', T44, 100, [
     { name: 'ostinato de afrobeat', rhythm: 'e er e e e er e e', weight: 'colcheias com pausas deslocadas: o peso cai fora do tempo e a figura se repete sem variar' },
     { name: 'afrobeat com semicolcheias', rhythm: 'e s s e er e s s q', weight: 'o mesmo balanço com duas semicolcheias de enfeite em cada meio compasso' },
-    { name: 'fusão (pontuadas)', rhythm: 'e. s e. s e. s e. s', weight: 'colcheia pontuada e semicolcheia repetidas: cada ataque cai no 1, no “a”, no 2…' },
-  ], 'AFROBEAT é um ostinato de baixo e percussão que repete a mesma figura por muito tempo: o groove nasce da repetição, com acentos fora do tempo forte. A FUSION mistura essa base com funk e jazz usando semicolcheias pontuadas e muito controle.',
-  'Uma nota só (Dó, C2) e a figura inteira: repita 16 vezes sem mudar. Depois troque para a quinta (G2) no meio do compasso.', ['Afrobeat: ostinato repetido com acentos deslocados.', 'Fusão: semicolcheias pontuadas e controle.', 'A repetição exata é o que sustenta o groove.']),
+    { name: 'fusão (colcheia pontuada + semicolcheia)', rhythm: 'e. s e. s e. s e. s', weight: 'colcheia pontuada e semicolcheia repetidas: cada ataque cai no 1, no “a”, no 2…' },
+  ], 'AFROBEAT é um ostinato de baixo e percussão que repete a mesma figura por muito tempo: o groove nasce da repetição, com acentos fora do tempo forte. A FUSION mistura essa base com funk e jazz usando colcheias pontuadas com semicolcheias e muito controle.',
+  'Uma nota só (Dó, C2) e a figura inteira: repita 16 vezes sem mudar. Depois troque para a quinta (G2) no meio do compasso.', ['Afrobeat: ostinato repetido com acentos deslocados.', 'Fusão: colcheia pontuada + semicolcheia com controle.', 'A repetição exata é o que sustenta o groove.']),
 ];

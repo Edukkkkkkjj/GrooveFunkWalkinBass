@@ -24,6 +24,7 @@ const candidates = (symbol: string, next: string) => {
     badStart: [t, r, f, shift(goal, -1)],            // não começa na fundamental
     badOutside: [r, shift(r, 1), shift(r, 6), shift(goal, -1)], // notas 2 e 3 fora do acorde
     badEnd: [r, t, f, shift(goal, 5)],              // chegada longe do próximo acorde
+    badAll: [t, shift(r, 1), f, shift(goal, 5)],    // quebra as três regras ao mesmo tempo
   };
 };
 const fitsQ = (r: () => number): Question => {
@@ -44,7 +45,7 @@ const syncQ = (r: () => number): Question => {
     const trio = shuffle(r, RHYTHMS).slice(0, 3), counts = trio.map(syncopation), max = Math.max(...counts);
     if (counts.filter(c => c === max).length !== 1 || max === 0) continue;
     const i = counts.indexOf(max);
-    return { prompt: 'Qual destes ritmos tem MAIS notas fora do pulso (no “e”)?', choices: trio, options: ['A', 'B', 'C'], answer: 'ABC'[i], meter: 4, sounds: [play(trio[i], 4, 76, '▶ Ouvir o certo')], retry: `Conte as notas que começam no “e”: ${trio.map((t, k) => `${'ABC'[k]}=${counts[k]}`).join(', ')}.` };
+    return { prompt: 'Qual destes ritmos tem MAIS notas fora do pulso (no “e”)?', choices: trio, options: ['A', 'B', 'C'], answer: 'ABC'[i], meter: 4, retry: `Conte as notas que começam no “e”: ${trio.map((t, k) => `${'ABC'[k]}=${counts[k]}`).join(', ')}.` };
   }
   return which(r, RHYTHMS);
 };
@@ -82,7 +83,7 @@ const L1: Lesson = {
   steps: [
     { kind: 'ideia', text: 'Criar é combinar o que você sabe. Receita de uma volta: FUNDAMENTAL no tempo 1, NOTAS DO ACORDE nos tempos 2 e 3, e uma nota que CHEGA ao próximo acorde (meio tom ou um tom de distância).', staff: view(line([['C', walkBar('C', 'F', 'abaixo')], ['F', [tones('F')[0]]]])), sounds: [sound('Uma volta de C para F', line([['C', walkBar('C', 'F', 'abaixo')], ['F', [tones('F')[0]]]]), 76)] },
     { kind: 'veja', text: 'Uma mesma harmonia aceita muitas linhas. Estas três seguem a receita sobre C → F e soam diferentes.', staff: view(line([['C', walkBar('C', 'F', 'abaixo')]])), sounds: [sound('Volta 1', line([['C', walkBar('C', 'F', 'abaixo')], ['F', [tones('F')[0]]]]), 76), sound('Volta 2', line([['C', walkBar('C', 'F', 'acima')], ['F', [tones('F')[0]]]]), 76), sound('Volta 3', line([['C', walkBar('C', 'F', 'cerco')], ['F', [tones('F')[0]]]]), 76)] },
-    { kind: 'ouça', text: 'Ouça uma linha que QUEBRA a receita (começa pela terça, tem uma nota fora do acorde e chega longe do F). Ela não é “errada” sempre, mas perde a clareza.', staff: view(line([['C', candidates('C', 'F').badStart]])), sounds: [sound('Quebra a receita', line([['C', candidates('C', 'F').badStart], ['F', [tones('F')[0]]]]), 76)] },
+    { kind: 'ouça', text: 'Ouça uma linha que QUEBRA a receita (começa pela terça, tem uma nota fora do acorde e chega longe do F). Ela não é “errada” sempre, mas perde a clareza.', staff: view(line([['C', candidates('C', 'F').badAll]])), sounds: [sound('Quebra a receita', line([['C', candidates('C', 'F').badAll], ['F', [tones('F')[0]]]]), 76)] },
     { kind: 'experimente', text: 'Na volta de C para F, a chegada pode ser o Mi (meio tom abaixo do Fá). Clique nele (qualquer oitava).', find: { where: 'braço', note: shift(tones('F')[0], -1), anyOctave: true } },
   ],
   summary: ['Receita: fundamental, nota do acorde, nota do acorde, chegada.', 'A mesma harmonia aceita muitas linhas.', 'Quebrar regras é escolha, não descuido.'],
@@ -107,7 +108,7 @@ const L3: Lesson = {
   id: '10.3', title: 'Antecipações na prática', goal: 'usar a antecipação para empurrar uma linha criada por você.',
   steps: [
     { kind: 'ideia', text: 'Você já conhece a antecipação (aula 5.2). Na criação, ela é uma ferramenta: antecipe SÓ os acordes que quiser destacar, geralmente os de chegada.', staff: rview('q q q er e~ | h q q', 4), sounds: [play('q q q er e~ | h q q', 4, 76, 'Com antecipação'), play('q q q qr | h q q', 4, 76, 'Sem')] },
-    { kind: 'veja', text: 'Na linha, a nota antecipada é a fundamental do acorde novo, tocada no “e” do 4 e sustentada. As outras notas ficam como estavam.', staff: view(line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0]]]])), sounds: [sound('Chegada no tempo 4', line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0]]]]), 76)] },
+    { kind: 'veja', text: 'Na escolha das notas, a antecipação usa a fundamental do acorde novo (Fá) chegando antes do compasso seguinte. Abaixo, o Fá já aparece no fim do compasso de C (no ritmo real, entra no “e” do 4 ligado ao tempo 1).', staff: view(line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0]]]])), sounds: [sound('Chegada antecipada de Fá', line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0]]]]), 76)] },
     { kind: 'ouça', text: 'Use com moderação: se toda volta antecipa, ninguém sente o empurrão. Ouça uma volta com e outra sem.', staff: rview('q q q er e~ | h q q', 4), sounds: [play('q q q er e~ | h q q', 4, 84, 'Antecipa'), play('q q q q | h q q', 4, 84, 'Não antecipa')] },
     { kind: 'experimente', text: 'Toque a volta com antecipação.', staff: rview('q q q er e~ | h q q', 4), tap: { bpm: 60, beats: 6, rhythm: 'q q q er e~ | h q q' } },
   ],
@@ -152,7 +153,7 @@ const L6: Lesson = {
   steps: [
     { kind: 'ideia', text: 'Identidade é o conjunto de escolhas que você repete: quanto espaço deixa, onde antecipa, se prefere notas longas ou curtas, que estilo busca. Nenhum preset é lei: o app sugere um ponto de partida e você troca à vontade.', table: { head: ['Escolha', 'Pergunte-se'], rows: [['Espaço', 'Preciso tocar em todo tempo?'], ['Ritmo', 'Onde o “empurrão” entra?'], ['Notas', 'Fundamental sempre, ou terça e sétima para colorir?'], ['Articulação', 'Curta e seca ou longa e ligada?'], ['Estilo', 'O que a música está pedindo?']] } },
     { kind: 'veja', text: 'O app sugere uma linha inicial para cada estilo (etiqueta “Estilo recomendado”). É o caminho mais seguro, não o único.', table: { head: ['Estilo', 'Linha sugerida'], rows: (['simples', 'swing', 'funk', 'soul', 'bossa'] as const).map(s => [s, VERSIONS.find(v => v.id === defaultVersion(s))!.name]) } },
-    { kind: 'ouça', text: 'Mesma harmonia, três identidades: uma simples e firme, uma que caminha e uma com groove.', staff: view(line([['C', [tones('C')[0], tones('C')[0], tones('C')[0], tones('C')[0]]]])), sounds: [sound('Firme', line(['C', 'F', 'G', 'C'].map(c => [c, [tones(c)[0], tones(c)[0], tones(c)[0], tones(c)[0]]] as [string, string[]])), 88), sound('Caminha', line(['C', 'F', 'G', 'C'].map((c, i, l) => [c, walkBar(c, l[(i + 1) % 4], 'abaixo')] as [string, string[]])), 88)] },
+    { kind: 'ouça', text: 'Mesma harmonia, três identidades: uma simples e firme, uma que caminha e uma com salto de quinta e oitava (groove).', staff: view(line([['C', [tones('C')[0], tones('C')[0], tones('C')[0], tones('C')[0]]]])), sounds: [sound('Firme', line(['C', 'F', 'G', 'C'].map(c => [c, [tones(c)[0], tones(c)[0], tones(c)[0], tones(c)[0]]] as [string, string[]])), 88), sound('Caminha', line(['C', 'F', 'G', 'C'].map((c, i, l) => [c, walkBar(c, l[(i + 1) % 4], 'abaixo')] as [string, string[]])), 88), sound('Com groove (raiz, 5ª e 8ª)', line(['C', 'F', 'G', 'C'].map(c => [c, [tones(c)[0], tones(c)[2], shift(tones(c)[0], 12), tones(c)[2]]] as [string, string[]])), 88)] },
     { kind: 'experimente', text: 'Para fechar: toque o groove em camadas da aula 5.6 e depois, no Estúdio, abra “Minha linha” e escreva a sua.', staff: rview('q qr q er e | q qr q er e', 4), tap: { bpm: 66, beats: 6, rhythm: 'q qr q er e | q qr q er e' } },
   ],
   summary: ['Identidade = escolhas repetidas.', 'O app sugere, você decide.', 'Próximo passo: “Minha linha” no Estúdio.'],

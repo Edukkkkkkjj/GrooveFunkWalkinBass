@@ -144,7 +144,7 @@ const L5: Lesson = {
   steps: [
     { kind: 'ideia', text: 'Dois papéis diferentes: a FUNDAMENTAL dá o nome ao acorde (a letra antes da barra); o BAIXO TOCADO é a nota que o baixista realmente toca (depois da barra, ou a fundamental se não houver barra).', table: { head: ['Cifra', 'Fundamental (nome)', 'Baixo tocado'], rows: [['Cmaj7', 'Dó', 'Dó'], ['Cmaj7/E', 'Dó', 'Mi'], ['Dm7/C', 'Ré', 'Dó'], ['G7/B', 'Sol', 'Si']] } },
     { kind: 'ouça', text: 'Compare Cmaj7 com Cmaj7/E: o nome do acorde não mudou, mas a cor mudou porque a nota mais grave é outra.', staff: view(['Cmaj7', 'Cmaj7/E'].map(slashColumn)), sounds: [sound('Cmaj7 e Cmaj7/E', ['Cmaj7', 'Cmaj7/E'].map(slashColumn), 48)] },
-    { kind: 'veja', text: 'Um Dm7/C parece um C6 com outro nome, e o contrário: a mesma pilha de notas pode ter dois nomes, conforme quem está no baixo. O baixista escolhe a cor.', staff: view(['Dm7/C'].map(slashColumn)), sounds: [sound('Dm7/C', ['Dm7/C'].map(slashColumn), 48)] },
+    { kind: 'veja', text: 'Um Am7/C tem exatamente as mesmas quatro notas de um C6 (Dó, Mi, Sol, Lá): a mesma pilha de notas pode ter dois nomes, conforme quem está no baixo. O baixista escolhe a cor.', staff: view(['Am7/C', 'C6'].map(slashColumn)), sounds: [sound('Am7/C e C6', ['Am7/C', 'C6'].map(slashColumn), 48)] },
     { kind: 'experimente', text: 'Em G7/B, o baixo toca Si. Clique nele (qualquer oitava).', find: { where: 'braço', note: 'B2', anyOctave: true } },
   ],
   summary: ['Fundamental = nome do acorde.', 'Baixo tocado = nota depois da barra.', 'O baixo muda a cor do mesmo acorde.'],

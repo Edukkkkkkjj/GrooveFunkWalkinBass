@@ -2,14 +2,14 @@
 import { Meter, barTicks, beatTicks, secPerTick, swingTick, PPQ } from '../core/music';
 import { TimeMap, mediaToTick, tickToMedia } from '../core/transport';
 import { Scheduler } from '../core/scheduler';
-import { playPitched, playEPiano, playDrum, playClick, loadInstrument, SampleInst, midiHz } from './instruments';
+import { playPitched, playEPiano, playDrum, playClick, loadInstrument, loadDrums, SampleInst, midiHz } from './instruments';
 import type { Artic } from '../core/generator';
 
 export const CHANNELS = [
   { id: 'guia', name: 'Violoncelo-guia' },
   { id: 'baixo', name: 'Contrabaixo de referência' },
   { id: 'teclado', name: 'Piano / Piano elétrico' },
-  { id: 'bateria', name: 'Bateria (sintetizada)' },
+  { id: 'bateria', name: 'Bateria (samples reais)' },
   { id: 'gravacao', name: 'Gravação importada' },
   { id: 'metronomo', name: 'Metrônomo' },
 ] as const;
@@ -71,6 +71,7 @@ const LOOKAHEAD = 0.35;
 export class Engine {
   ctx: AudioContext | null = null;
   private gains = {} as Record<ChannelId, GainNode>;
+  private demoBus: GainNode | null = null;
   private bus: Record<ChannelId, GainNode> | null = null;
   private song: Song | null = null;
   private worker: Worker | null = null;
@@ -105,12 +106,16 @@ export class Engine {
         this.gains[c.id] = this.ctx.createGain();
         this.gains[c.id].connect(comp);
       }
+      this.demoBus = this.ctx.createGain();
+      this.demoBus.gain.value = 0.9;
+      this.demoBus.connect(comp);
       this.setMix(this.mix);
       this.connectMedia();
       // o Worker só acorda o agendador; o tempo vem sempre do ctx
       const src = 'let t;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),25)}';
       this.worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
       this.worker.onmessage = () => this.schedule();
+      void loadDrums(this.ctx, ['kick', 'snare', 'hat', 'ride', 'rim', 'tom']);
     }
     await this.ctx.resume();
   }
@@ -227,7 +232,7 @@ export class Engine {
       this.countGain = out;
       metronomeEvents(this.song.meter, countInBars * bar, 1).forEach(e => e.kind === 'click' && playClick(this.ctx!, out, e.level, start + e.tick * spt));
     }
-    if (this.media && this.recording) this.countTimer = window.setTimeout(() => { if (this.playing) { this.restartAt(from, 0); this.worker!.postMessage(1); } }, (lead - 0.08) * 1000);
+    if (this.media && this.recording) this.countTimer = window.setTimeout(() => { if (this.playing) { this.restartAt(from, 0); this.worker!.postMessage(1); } }, lead * 1000);
     else { this.restartAt(from, lead); this.worker!.postMessage(1); }
   }
 
@@ -302,7 +307,11 @@ export class Engine {
       const pass = ++this.lastPass;
       this.onPass?.(pass);
       const next = this.nextPass?.(pass);
-      if (next) this.song = next;
+      if (next) {
+        this.song = next;
+        media.playbackRate = next.bpm / rec.baseBpm;
+        this.mediaOffset = null;
+      }
       this.restartAt(this.loop.start, 0);
       return;
     }
@@ -346,7 +355,7 @@ export class Engine {
     if (instruments.length) await this.load(instruments);
     if (token !== this.demoToken) return null;
     this.demo = this.ctx!.createGain();
-    this.demo.connect(this.gains.guia);
+    this.demo.connect(this.demoBus!);
     return this.demo;
   }
 

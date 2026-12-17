@@ -25,7 +25,7 @@ export function HarmonicWheel({ tonic, active, resetKey }: { tonic: string; acti
 
   // a roda gira pelo caminho mais curto até a nova tônica
   const turn = useRef(0);
-  const delta = ((home * 30 - turn.current + 540) % 360) - 180;
+  const delta = ((((home * 30 - turn.current) % 360) + 540) % 360) - 180;
   turn.current += delta;
 
   // caminho já percorrido nesta audição; um novo "play" começa um caminho novo

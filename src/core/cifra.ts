@@ -34,10 +34,17 @@ export function importChords(text: string, meter: Meter): Imported {
       continue;
     }
     if (body.includes('|')) {
+      let prevBar: string[] = [];
       for (const part of body.split('|')) {
-        const chords = part.split(/\s+/).filter(t => parseChord(t));
-        if (chords.length) addBar(chords);
-        else if (part.includes('%') && events.length) bar++;
+        const rawTokens = part.split(/\s+/).filter(Boolean);
+        const chords: string[] = [];
+        for (const t of rawTokens) {
+          if (t === '%') continue;
+          if (parseChord(t)) chords.push(t);
+          else ignored.push(t);
+        }
+        if (chords.length) { addBar(chords); prevBar = chords; }
+        else if (part.includes('%') && prevBar.length) addBar(prevBar);
       }
     } else for (const t of tokens) parseChord(t) ? addBar([t]) : ignored.push(t);
   }
@@ -102,13 +109,13 @@ export const defaultVersion = (style: Style, simple = false): VersionId => (simp
  * Sugestão a partir dos acordes. A cifra não diz o gênero: só olhamos o que ela mostra (sétimas, ii–V, poucos acordes parados,
  * acordes por compasso) e dizemos o motivo, para o aluno discordar com fundamento. Na dúvida, levada simples com fundamental.
  */
-export function suggestStyle(events: ChordEvent[], meter: Meter, bpm: number, forced?: Style): StyleSuggestion {
+export function suggestStyle(events: ChordEvent[], meter: Meter, bpm: number, forced?: Style, totalBars?: number): StyleSuggestion {
   const bar = barTicks(meter);
   const parsed = events.map(e => ({ at: e.tick, chord: parseChord(e.symbol) })).filter((c): c is { at: number; chord: NonNullable<ReturnType<typeof parseChord>> } => !!c.chord);
   const simple = (why: string): StyleSuggestion => ({ style: 'simples', version: 'raiz', swing: 0.5, why });
   const make = (style: Style, why: string, dense: boolean): StyleSuggestion => ({ style, version: dense ? 'raiz' : defaultVersion(style), swing: style === 'swing' ? (bpm >= 160 ? 0.56 : bpm >= 140 ? 0.6 : 0.64) : 0.5, why });
   if (!parsed.length) return simple('Sem acordes ainda: levada simples.');
-  const bars = Math.max(1, Math.ceil((events[events.length - 1].tick + 1) / bar));
+  const bars = Math.max(1, totalBars ?? Math.ceil((events[events.length - 1].tick + 1) / bar));
   const dense = parsed.length / bars > 1.25; // mais de um acorde por compasso: walking de 4 notas por acorde não cabe
   if (forced) return make(forced, `Estilo escolhido por você na importação.`, dense && forced === 'swing');
   const has = (c: NonNullable<ReturnType<typeof parseChord>>, d: string) => (c.degrees as string[]).includes(d);

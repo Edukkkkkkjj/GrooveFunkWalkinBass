@@ -10,19 +10,22 @@ const beatsText = (n: number) => ({ 0.25: 'um quarto de tempo', 0.5: 'meio tempo
 /** Ouvir e escolher, entre três compassos escritos, o que soou. */
 export function which(r: () => number, pool: string[], meter = 4): Question {
   const choices = shuffle(r, pool).slice(0, 3);
-  const right = Math.floor(r() * 3);
+  const right = Math.floor(r() * choices.length);
+  const letters = 'ABC'.slice(0, choices.length).split('');
   return {
-    prompt: 'Qual destes compassos você ouviu?', choices, options: ['A', 'B', 'C'], answer: 'ABC'[right], meter,
+    prompt: 'Qual destes compassos você ouviu?', choices, options: letters, answer: letters[right], meter,
     sounds: [play(choices[right], meter, 72, '▶ Ouvir o ritmo')],
-    retry: `Era o ${'ABC'[right]}. Ouça de novo contando em voz alta e acompanhe com o dedo cada figura.`,
+    retry: `Era o ${letters[right]}. Ouça de novo contando em voz alta e acompanhe com o dedo cada figura.`,
   };
 }
 const duration = (r: () => number, figs: string[]): Question => {
-  const fig = pick(r, figs), n = parseRhythm(fig)[0].beats;
+  const fig = pick(r, figs), n = parseRhythm(fig)[0].beats, ans = beatsText(n);
+  const all = ['um quarto de tempo', 'meio tempo', '1 tempo', '1 tempo e meio', '2 tempos', '3 tempos', '4 tempos'];
+  const picked = new Set([ans, ...shuffle(r, all.filter(o => o !== ans)).slice(0, 3)]);
   return {
-    prompt: 'Quanto dura esta figura?', staff: one(fig), answer: beatsText(n),
-    options: ['um quarto de tempo', 'meio tempo', '1 tempo', '1 tempo e meio', '2 tempos', '3 tempos', '4 tempos'].filter(o => o === beatsText(n) || r() < 0.7).slice(0, 7),
-    retry: `Era ${beatsText(n)}. Lembre a escada: semibreve 4, mínima 2, semínima 1, colcheia meio, semicolcheia um quarto.`,
+    prompt: 'Quanto dura esta figura?', staff: one(fig), answer: ans,
+    options: all.filter(o => picked.has(o)),
+    retry: `Era ${ans}. Lembre a escada: semibreve 4, mínima 2, semínima 1, colcheia meio, semicolcheia um quarto.`,
   };
 };
 const figName = (r: () => number, figs: Fig[], rest = false): Question => {

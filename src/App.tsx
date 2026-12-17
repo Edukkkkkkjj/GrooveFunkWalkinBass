@@ -1,10 +1,10 @@
 import { Ritmos } from './ui/Ritmos';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Project } from './core/project';
 import { MODULE_1 } from './data/bases';
 import { Studio } from './ui/Studio';
 import { Agents, Import, Learn, Library, Settings, Technique, openBase } from './ui/pages';
-import { saveProject } from './ui/store';
+import { read, saveProject, write } from './ui/store';
 import { Activity, Home, Practice, Trail } from './learn/pages';
 
 const MAIN = ['Início', 'Aprender', 'Praticar', 'Laboratório'];
@@ -12,7 +12,12 @@ const MORE = ['Fases e conceitos', 'Técnica', 'Ritmos', 'Biblioteca', 'Importar
 
 export function App() {
   const [tab, setTab] = useState('Início');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => read<'dark' | 'light'>('theme', 'dark'));
   const [project, setProject] = useState<Project>(() => openBase(MODULE_1));
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    write('theme', theme);
+  }, [theme]);
   const [advanced, setAdvanced] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [lesson, setLesson] = useState<string | null>(null);
@@ -55,7 +60,10 @@ export function App() {
           <option value="">Mais…</option>
           {MORE.map(t => <option key={t}>{t}</option>)}
         </select>
-        {tab === 'Laboratório' && <label><input type="checkbox" checked={advanced} onChange={e => setAdvanced(e.target.checked)} /> visão avançada</label>}
+        {tab === 'Laboratório' && <label className="nav-check"><input type="checkbox" checked={advanced} onChange={e => setAdvanced(e.target.checked)} /> visão avançada</label>}
+        <button className="theme-toggle" title={theme === 'dark' ? 'Mudar para variação clara (edição crítica)' : 'Mudar para modo noturno (carvão)'} onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}>
+          {theme === 'dark' ? 'Edição clara' : 'Noturno'}
+        </button>
       </nav>
       <main>
         {tab === 'Início' && <Home go={go} start={id => { setLesson(id); setTab('Aprender'); }} />}

@@ -139,15 +139,16 @@ const L5: Lesson = {
   quiz: r => {
     const lick = pick(r, LICKS.filter(l => l.degrees.some(([d]) => d === '-'))), rhythm = lickRhythm(lick), n = lick.degrees.filter(([d]) => d !== '-').length, rests = lick.degrees.length - n;
     return r() < 0.5
-      ? { prompt: 'Quantas NOTAS (sem contar pausas) tem este riff?', options: [...new Set([n - 1, n, n + 1, n + 2].filter(x => x >= 1).map(String))], answer: String(n), staff: { rhythm, meter: 4, count: true }, sounds: [play(rhythm, 4, 84, '▶ Ouvir')], retry: `Eram ${n} notas e ${rests} pausa(s): conte as figuras sem o “r”.` }
-      : { prompt: 'Quantas PAUSAS tem este riff?', options: ['0', '1', '2', '3'], answer: String(rests), staff: { rhythm, meter: 4, count: true }, sounds: [play(rhythm, 4, 84, '▶ Ouvir')], retry: `Eram ${rests}: são as figuras com “r”.` };
+      ? { prompt: 'Quantas NOTAS (sem contar pausas) tem este riff?', options: [...new Set([n - 1, n, n + 1, n + 2].filter(x => x >= 1).map(String))], answer: String(n), staff: { rhythm, meter: 4, count: true }, sounds: [play(rhythm, 4, 84, '▶ Ouvir')], retry: `Eram ${n} notas e ${rests} pausa(s): conte apenas as notas (ignore os símbolos de pausa).` }
+      : { prompt: 'Quantas PAUSAS tem este riff?', options: ['0', '1', '2', '3'], answer: String(rests), staff: { rhythm, meter: 4, count: true }, sounds: [play(rhythm, 4, 84, '▶ Ouvir')], retry: `Eram ${rests}: conte os símbolos de silêncio na pauta.` };
   },
   tapExam: { bpm: 66, beats: lickRhythm(lickById('l5')).split(' ').filter(t => !t.endsWith('r')).length, maxMs: 90, rhythm: lickRhythm(lickById('l5')) },
 };
 
 // ---- clichês e variação
 export function cliche(startPc: string): { notes: string[]; symbols: string[] } {
-  const a = startPc === 'A' ? 'A2' : startPc === 'D' ? 'D3' : 'E2';
+  if (startPc === 'E') return { notes: ['E2', 'D#2', 'D2', 'C#2'], symbols: ['Em', 'Em(maj7)', 'Em7', 'Em6'] };
+  const a = startPc === 'A' ? 'A2' : 'D3';
   const notes = [a, shift(a, -1), shift(a, -2), shift(a, -3)];
   return { notes, symbols: [`${letter(a)}m`, `${letter(a)}m(maj7)`, `${letter(a)}m7`, `${letter(a)}m6`] };
 }

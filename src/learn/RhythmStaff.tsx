@@ -13,14 +13,15 @@ REST.t = REST.e; // pausa de colcheia de tercina
 const short = (i: Beat) => (i.fig === 'e' || i.fig === 's' || i.fig === 't') && !i.rest;
 const digits = (n: number) => String(n).split('').map(d => digit(+d)).join('');
 
-/** Colcheias e semicolcheias do mesmo tempo ganham uma barra comum. */
-function beamGroups(items: Beat[]) {
+/** Colcheias e semicolcheias do mesmo pulso ganham uma barra comum (grupos de 3 em compasso composto). */
+function beamGroups(items: Beat[], compound = false) {
   const groups: number[][] = [];
+  const unit = compound ? 1.5 : 1;
   items.forEach((it, i) => {
     if (!short(it)) return;
     const last = groups[groups.length - 1];
     const prev = last && items[last[last.length - 1]];
-    if (prev && last[last.length - 1] === i - 1 && prev.bar === it.bar && Math.floor(prev.start) === Math.floor(it.start)) last.push(i);
+    if (prev && last[last.length - 1] === i - 1 && prev.bar === it.bar && Math.floor((prev.start + 1e-6) / unit) === Math.floor((it.start + 1e-6) / unit)) last.push(i);
     else groups.push([i]);
   });
   return groups;
@@ -41,7 +42,7 @@ export function RhythmStaff({ view, active }: { view: StaffView; active?: number
   });
   const width = Math.max(560, x + 16);
   const shift = (width - x) / 2; // exemplo curto fica centralizado
-  const groups = beamGroups(items);
+  const groups = beamGroups(items, !!view.compound);
   const beamed = new Set(groups.filter(g => g.length > 1).flat());
 
   return (
@@ -66,7 +67,7 @@ export function RhythmStaff({ view, active }: { view: StaffView; active?: number
                 ? <text x={nx} y={it.fig === 'w' ? Y(6) : MID} style={music}>{REST[it.fig]}</text>
                 : <text x={nx} y={MID} style={music}>{HEAD[it.fig] ?? ''}</text>}
               {stem && <line x1={nx + 20} x2={nx + 20} y1={MID - 3} y2={TOP} className="stem" />}
-              {short(it) && !beamed.has(i) && <text x={nx + 20} y={TOP} style={music}>{it.fig === 'e' ? '' : ''}</text>}
+              {short(it) && !beamed.has(i) && <text x={nx + 20} y={TOP} style={music}>{it.fig === 's' ? '' : ''}</text>}
               {it.dot && <text x={nx + (it.fig === 'w' ? 38 : 29)} y={Y(5)} style={music}>{''}</text>}
               {view.count && meter && (() => { const syl = syllable(it.start, meter, view.compound), strong = /^\d+$/.test(syl); return <text x={nx + 11} y="214" textAnchor="middle" className={`${it.rest ? 'staff-label faded' : 'staff-label count'}${strong ? ' strong' : ' weak'}`}>{syl}</text>; })()}
               {view.names && <text x={nx + 11} y="236" textAnchor="middle" className="staff-label">{it.rest ? 'pausa' : FIG_NAME[it.fig]}{it.dot ? ' com ponto' : ''}</text>}

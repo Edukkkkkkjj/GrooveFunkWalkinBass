@@ -124,5 +124,41 @@
   "licenseEvidence": "API/página da fonte em 2026-12-17: licença \"Attribution (3.0)\" (http://creativecommons.org/licenses/by/3.0/), autor boxboy333; confere com o declarado.",
   "attribution": "\"Big Band Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47936), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
   "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "drums-house",
+  "author": "boxboy333",
+  "license": "CC BY 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+  "licenseEvidence": "API ccMixter (ids=47938) verificada em 2026-12-17: license_name \"Attribution (3.0)\", license_url \"http://creativecommons.org/licenses/by/3.0/\", user_name \"boxboy333\", sources vazio.",
+  "attribution": "\"House Music Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47938), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+  "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "drums-reggae",
+  "author": "boxboy333",
+  "license": "CC BY 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+  "licenseEvidence": "API ccMixter (ids=47940) verificada em 2026-12-17: license_name \"Attribution (3.0)\", license_url \"http://creativecommons.org/licenses/by/3.0/\", user_name \"boxboy333\", sources vazio.",
+  "attribution": "\"Reggae Stuff Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47940), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+  "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "kit-virtuosity-drums",
+  "author": "Austin McMahon / Versilian Studios / Karoryfer (Virtuosity Drums)",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/master/LICENSE",
+  "licenseEvidence": "Arquivo LICENSE na raiz de https://github.com/sfzinstruments/virtuosity_drums verificado em 2026-12-17: CC0 1.0 Universal (cópia local em library/instruments/LICENSE-Virtuosity-Drums.txt). Usado para one-shots de bateria acústica (kick, snare, rim, hat, hat_open, ride, crash, tom, htom) e percussão (agogo_hi, agogo_lo, conga, conga_mute, tumba, shaker, triangulo, triangulo_mute, cowbell, tamborim/timb13).",
+  "attribution": "Virtuosity Drums — Austin McMahon / Versilian Studios / Karoryfer — CC0 1.0 — https://github.com/sfzinstruments/virtuosity_drums",
+  "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "kit-vsco2-percussion",
+  "author": "Versilian Studios (VSCO 2 Community Edition)",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/LICENSE",
+  "licenseEvidence": "Arquivo LICENSE na raiz de https://github.com/sgossner/VSCO-2-CE verificado em 2026-12-17: CC0 1.0 Universal (cópia local em library/instruments/LICENSE-VSCO2-CE.txt). Usado para one-shots de percussão acústica (surdo/EthnicLargeMallet, surdo_mute/bdrum_muted, caixa/drum3_marching, pandeiro/Tamb1-Hit).",
+  "attribution": "VSCO 2 Community Edition (Percussion) — Versilian Studios — CC0 1.0 — https://github.com/sgossner/VSCO-2-CE",
+  "checkedAt": "2026-12-17"
  }
 ]

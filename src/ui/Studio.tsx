@@ -35,6 +35,8 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
   const [status, setStatus] = useState('');
   const [insertLen, setInsertLen] = useState(PPQ);
   const [insertAt, setInsertAt] = useState(0);
+  const initialBpm = useRef(project.bpm);
+  const blobUrlRef = useRef<string>('');
   const passRef = useRef({ compare, comparing, ramp, project });
   passRef.current = { compare, comparing, ramp, project };
 
@@ -44,22 +46,30 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
   const chords = useMemo(() => [...project.chords].sort((a, b) => a.tick - b.tick), [project.chords]);
   const song = useMemo(() => buildSong(project), [project]);
 
-  // gravação real (biblioteca ou arquivo local)
+  // gravação real (biblioteca ou arquivo local): só recria ObjectURL quando o arquivo muda
+  const [recUrl, setRecUrl] = useState<string | null>(null);
   useEffect(() => {
-    let url = '', dead = false;
+    let dead = false;
     const r = project.recording;
+    if (blobUrlRef.current) { URL.revokeObjectURL(blobUrlRef.current); blobUrlRef.current = ''; }
+    if (!r) { setRecUrl(null); engine.setRecording(null); return; }
+    if (r.source === 'biblioteca') { setRecUrl('/library/' + r.ref); return; }
     void (async () => {
-      if (!r) return engine.setRecording(null);
-      if (r.source === 'biblioteca') url = '/library/' + r.ref;
-      else {
-        const blob = await getAudio(r.ref);
-        if (!blob) return setStatus('Áudio importado não encontrado neste navegador; importe novamente.');
-        url = URL.createObjectURL(blob);
-      }
-      if (!dead) engine.setRecording({ url, baseBpm: r.baseBpm, offsetSec: r.offsetSec, beats: r.beats, shiftBeats: r.shiftBeats });
+      const blob = await getAudio(r.ref);
+      if (dead) return;
+      if (!blob) { setRecUrl(null); setStatus('Áudio importado não encontrado neste navegador; importe novamente.'); return; }
+      const url = URL.createObjectURL(blob);
+      blobUrlRef.current = url;
+      setRecUrl(url);
     })();
-    return () => { dead = true; };
-  }, [project.recording?.ref, project.recording?.baseBpm, project.recording?.offsetSec, project.recording?.shiftBeats]);
+    return () => { dead = true; if (blobUrlRef.current) { URL.revokeObjectURL(blobUrlRef.current); blobUrlRef.current = ''; } };
+  }, [project.recording?.source, project.recording?.ref]);
+
+  useEffect(() => {
+    const r = project.recording;
+    if (!r || !recUrl) return;
+    engine.setRecording({ url: recUrl, baseBpm: r.baseBpm, offsetSec: r.offsetSec, beats: r.beats, shiftBeats: r.shiftBeats });
+  }, [recUrl, project.recording?.baseBpm, project.recording?.offsetSec, project.recording?.shiftBeats]);
 
   useEffect(() => { engine.setSong(song); }, [song]);
   useEffect(() => { engine.setMix(mix); }, [mix]);
@@ -83,7 +93,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
       if (s.comparing && s.compare.length) change({ ...s.project, version: s.compare[pass % s.compare.length] as Project['version'] });
       else if (s.ramp) change({ ...s.project, bpm: Math.min(240, s.project.bpm + s.ramp) });
     };
-    return () => { engine.onPass = engine.nextPass = null; engine.onStop = null; engine.stop(); };
+    return () => { engine.onPass = engine.nextPass = null; engine.onStop = null; engine.stop(); engine.setMix(defaultMix()); };
   }, [change]);
 
   // UI lê a posição do relógio de áudio a cada quadro
@@ -207,8 +217,8 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
         <label><input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} /> Loop</label>
         <label><input type="checkbox" checked={countIn} onChange={e => setCountIn(e.target.checked)} /> Contagem</label>
         <label>BPM <BpmInput value={project.bpm} onCommit={bpm => change({ ...project, bpm })} /></label>
-        <button onClick={() => change({ ...project, bpm: Math.round((project.recording?.baseBpm ?? BASES.find(b => b.id === project.baseId)?.bpm ?? project.bpm) * 0.7) })}>Lento (70%)</button>
-        {(project.recording || BASES.some(b => b.id === project.baseId)) && <button onClick={() => change({ ...project, bpm: Math.round(project.recording?.baseBpm ?? BASES.find(b => b.id === project.baseId)!.bpm) })}>Original</button>}
+        <button onClick={() => change({ ...project, bpm: Math.round((project.recording?.baseBpm ?? BASES.find(b => b.id === project.baseId)?.bpm ?? initialBpm.current) * 0.7) })}>Lento (70%)</button>
+        {(project.recording || BASES.some(b => b.id === project.baseId) || project.bpm !== initialBpm.current) && <button onClick={() => change({ ...project, bpm: Math.round(project.recording?.baseBpm ?? BASES.find(b => b.id === project.baseId)?.bpm ?? initialBpm.current) })}>Original</button>}
         {!focus && <label title="Opcional: só use se as repetições anteriores saíram limpas">+BPM por volta <select value={ramp} onChange={e => setRamp(+e.target.value)}><option value={0}>não</option><option value={2}>2</option><option value={4}>4</option></select></label>}
         <label>Metrônomo <select value={project.subdivision} onChange={e => change({ ...project, subdivision: +e.target.value })}><option value={1}>pulso</option><option value={2}>colcheias (1 e 2 e)</option><option value={3}>tercinas</option><option value={4}>semicolcheias</option></select></label>
         <span className="pos">{now.label}</span>
@@ -392,17 +402,31 @@ function Recorder() {
   const [rec, setRec] = useState<MediaRecorder | null>(null);
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
+  const recRef = useRef<MediaRecorder | null>(null);
+  const urlRef = useRef('');
+  useEffect(() => () => {
+    const r = recRef.current;
+    if (r && r.state !== 'inactive') r.stop();
+    r?.stream.getTracks().forEach(t => t.stop());
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+  }, []);
   return (
     <div className="row wrap">
       <button onClick={async () => {
-        if (rec) { rec.stop(); setRec(null); return; }
+        if (rec) { rec.stop(); recRef.current = null; setRec(null); return; }
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
           const m = new MediaRecorder(stream);
           const chunks: Blob[] = [];
           m.ondataavailable = e => chunks.push(e.data);
-          m.onstop = () => { setUrl(URL.createObjectURL(new Blob(chunks, { type: m.mimeType }))); stream.getTracks().forEach(t => t.stop()); };
-          m.start(); setRec(m); setError('');
+          m.onstop = () => {
+            if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+            const nextUrl = URL.createObjectURL(new Blob(chunks, { type: m.mimeType }));
+            urlRef.current = nextUrl;
+            setUrl(nextUrl);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          m.start(); recRef.current = m; setRec(m); setError('');
         } catch { setError('Microfone indisponível ou sem permissão.'); }
       }}>{rec ? '⏺ Parar gravação' : '🎙 Gravar minha execução'}</button>
       {url && <audio controls src={url} />}

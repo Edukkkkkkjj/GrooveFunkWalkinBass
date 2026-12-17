@@ -40,7 +40,7 @@ describe('acervo de playbacks', () => {
     }
   });
   it('os itens do Lote 1 têm andamento constante (os antigos de Commons já avisam "andamento variável")', () => {
-    for (const l of catalog.drumLoops) expect(l.bars).toBe(4);
+    for (const l of catalog.drumLoops) expect([4, 8]).toContain(l.bars);
     const imported = new Set((queue.itens as { id: string; status: string }[]).filter(i => i.status === 'IMPORTADO').map(i => i.id));
     for (const it of catalog.items) if (imported.has(it.id)) expect(it.analysis.constantTempo, it.id).toBe(true);
   });

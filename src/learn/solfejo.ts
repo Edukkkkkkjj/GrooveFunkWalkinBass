@@ -24,9 +24,12 @@ export function whichT(r: () => number, pool: string[], time?: Time, bpm = 72): 
 }
 /** Em que contagem entra a primeira nota depois da pausa? */
 const entryQ = (r: () => number, pool: string[], time?: Time): Question => {
-  const rhythm = pick(r, pool), first = attacks(parseRhythm(rhythm))[0], answer = entryName(first.start, time);
-  const options = [...new Set(['no 1', 'no “e” do 1', 'no 2', 'no “e” do 2', 'no “e” do 3', 'no “e” do 4'])];
-  return { prompt: 'Em que ponto da contagem entra a primeira nota?', options: options.includes(answer) ? options : [...options.slice(0, 5), answer], answer, staff: tview(rhythm, time, { count: false }), time, sounds: [tplay(rhythm, time, 72, '▶ Ouvir')], retry: `A pausa vale ${first.start} ${first.start === 1 ? 'tempo' : 'tempos'} antes da primeira nota: ela entra ${answer}. ${say(rhythm, time)}.` };
+  const rhythm = pick(r, pool), items = parseRhythm(rhythm);
+  const restIdx = items.findIndex(x => x.rest);
+  const target = (restIdx >= 0 ? items.slice(restIdx + 1).find(x => !x.rest) : undefined) ?? attacks(items)[0];
+  const answer = entryName(target.start, time);
+  const options = [...new Set(['no “e” do 1', 'no “e” do 2', 'no “e” do 3', 'no “e” do 4'])];
+  return { prompt: 'Em que ponto da contagem entra a nota logo após a pausa de colcheia?', options: options.includes(answer) ? options : [...options, answer], answer, staff: tview(rhythm, time, { count: false }), time, sounds: [tplay(rhythm, time, 72, '▶ Ouvir')], retry: `A pausa de colcheia ocupa a primeira metade do tempo; a nota logo após ela entra ${answer}. ${say(rhythm, time)}.` };
 };
 
 const ENTRIES = ['er q q q er', 'q er q q er', 'q q er q er', 'q q q er e'];
@@ -50,7 +53,7 @@ const TIED = 'q q e e~ e e', ANT3 = 'q e e~ h', ANT1 = 'q q q e e~ | h q q', SQU
 const S2: Lesson = {
   id: '2.9', title: 'Solfejo: ligaduras e síncopes', goal: 'sentir por que duas colcheias ligadas não soam como uma semínima “quadrada”.',
   steps: [
-    { kind: 'ideia', text: `Duas colcheias LIGADAS (e~e) viram uma só nota de um tempo, mas que começa no “e” e atravessa o tempo seguinte. ${say(TIED)}.`, staff: tview(TIED), sounds: [tplay(TIED, undefined, 60, 'Com a ligadura'), tplay(SQUARE, undefined, 60, 'Semínimas quadradas')] },
+    { kind: 'ideia', text: `Duas colcheias LIGADAS viram uma só nota de um tempo, mas que começa no “e” e atravessa o tempo seguinte. ${say(TIED)}.`, staff: tview(TIED), sounds: [tplay(TIED, undefined, 60, 'Com a ligadura'), tplay(SQUARE, undefined, 60, 'Semínimas quadradas')] },
     { kind: 'veja', text: 'A ligadura é o arco que une as duas notas. A segunda não é tocada de novo: só se conta. O apoio do groove vai para o “e”, onde a nota começa.', staff: tview(TIED), tap: tap(TIED, 54) },
     { kind: 'ouça', text: `ANTECIPAÇÃO: o acorde do tempo 3 entra meio tempo antes, no “e” do 2. ${say(ANT3)}.`, staff: tview(ANT3), sounds: [tplay(ANT3, undefined, 60, 'Antecipa o 3'), tplay('q q h', undefined, 60, 'Sem antecipar')] },
     { kind: 'ouça', text: `O mesmo no fim do compasso: o acorde do 1 do compasso seguinte chega no “e” do 4. ${say(ANT1)}.`, staff: tview(ANT1), sounds: [tplay(ANT1, undefined, 60, 'Antecipa o 1')] },
@@ -73,7 +76,7 @@ const S3: Lesson = {
   steps: [
     { kind: 'ideia', text: `Na SEMICOLCHEIA cada tempo ganha quatro sílabas: “1 i e a” (o “e” continua no meio do tempo, como na colcheia). Quatro semicolcheias cabem num tempo. ${say('s s s s q q q')}.`, staff: tview('s s s s q q q'), sounds: [tplay('s s s s q q q', undefined, 54, 'Quatro por tempo')] },
     { kind: 'veja', text: `Células comuns: ${CELLS.map(c => `${solfege(c)}`).join(' · ')}. Veja onde cada nota cai na contagem.`, staff: tview(CELLS[1]), sounds: CELLS.map((c, i) => tplay(c, undefined, 54, `Célula ${i + 1}`)) },
-    { kind: 'veja', text: 'SÍNCOPE DE SEMICOLCHEIA: semicolcheia, colcheia, semicolcheia. A nota do meio começa no “e” de um tempo dividido em quatro. Pausa curta (sr) tira o primeiro ataque: o tempo começa em silêncio.', staff: tview(CELLS[2]), tap: tap(CELLS[2], 52) },
+    { kind: 'veja', text: 'SÍNCOPE DE SEMICOLCHEIA: semicolcheia, colcheia, semicolcheia. A nota do meio começa no “i” (segunda semicolcheia) e atravessa o “e”. Já a pausa de semicolcheia tira o primeiro ataque: o tempo começa em silêncio.', staff: tview(CELLS[2]), tap: tap(CELLS[2], 52) },
     { kind: 'ouça', text: 'Compare a célula com a pausa curta: o “1” está mudo, e a primeira nota cai no “i”.', staff: tview(CELLS[3]), sounds: [tplay(CELLS[2], undefined, 54, 'Sem pausa'), tplay(CELLS[3], undefined, 54, 'Com pausa curta')] },
     { kind: 'no violoncelo', text: 'Semicolcheias pedem mão direita curta e solta: pizzicato leve ou arco bem pouco. Corda solta (Ré), bem devagar.', board: ['D3'], staff: tview(CELLS[0]) },
     { kind: 'experimente', text: 'Toque as duas primeiras células, devagar. Falar em voz alta ajuda.', staff: tview(`${CELLS[0]} | ${CELLS[1]}`), tap: tap(`${CELLS[0]} | ${CELLS[1]}`, 50) },

@@ -156,7 +156,10 @@ const L7: Lesson = {
 };
 
 const DEGREES = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
-const fieldCols = (key: string) => field(key).map((c, i) => column(c, `${DEGREES[i]} ${pretty(c)}`));
+const fieldCols = (key: string) => {
+  const roots = scale(key, 'maior', 2);
+  return field(key).map((c, i) => ({ t: chordNotes(c), b: [roots[i]], label: `${DEGREES[i]} ${pretty(c)}` }));
+};
 /** Som com a cifra de cada coluna, para a bolinha da roda saber onde pousar. */
 const wheelSound = (label: string, chords: string[], bpm = 66): Sound => ({ label, notes: [], bpm, chords, columns: chords.map(c => column(c)) });
 const lead = leadingChords('C');

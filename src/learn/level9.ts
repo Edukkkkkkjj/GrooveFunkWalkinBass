@@ -9,7 +9,7 @@ import { word } from './harmony';
 interface Feel { name: string; rhythm: string; bpm: number; swing?: number; soft?: number[]; staccato?: boolean; note: string }
 export const FEELS: Record<string, Feel> = {
   blues: { name: 'Blues (shuffle)', rhythm: 'e e e e e e e e | e e e e e e e e', bpm: 88, swing: 0.66, note: 'colcheias balançadas, em tercinas' },
-  jazz: { name: 'Jazz (swing)', rhythm: 'q q e e q | q q e e q', bpm: 112, swing: 0.62, note: 'pulso de semínimas com a colcheia atrasada' },
+  jazz: { name: 'Jazz (swing)', rhythm: 'q e e q q | q e e q q', bpm: 112, swing: 0.62, note: 'pulso de semínimas com a colcheia atrasada' },
   soul: { name: 'Soul e Motown', rhythm: 'q e e q e e | q e e q e e', bpm: 100, note: 'colcheias retas e cantáveis, com notas que ligam' },
   funk: { name: 'Funk', rhythm: 'e s s e s s e e q | e s s e s s e e q', bpm: 92, soft: [1, 2, 4, 5, 10, 11, 13, 14], note: 'o 1 forte, semicolcheias fantasma e notas curtas' },
   rnb: { name: 'R&B e neo-soul', rhythm: 'q er e h | q er e h', bpm: 70, note: 'andamento lento, notas longas e muito espaço' },
@@ -71,12 +71,12 @@ const L5 = style('9.5', 'R&B e neo-soul', 'tocar poucas notas longas e deixar o 
   { kind: 'ideia', text: 'No R&B e no NEO-SOUL o andamento é lento e o baixo ocupa pouco espaço: notas longas, quase sem preencher. O que importa é o peso e a cor de cada nota.', staff: feelView('rnb'), sounds: [feel('rnb')] },
   { kind: 'veja', text: 'Uma curta nota antes do tempo 3 e uma longa que atravessa o resto do compasso formam o desenho. As pausas fazem parte.', staff: feelView('rnb'), sounds: [feel('rnb', 'Ouvir de novo')] },
   { kind: 'ouça', text: 'Um traço do estilo é tocar levemente ATRÁS do tempo, sem arrastar o andamento. Nesta demonstração o ritmo está exato; a ideia é ouvi-lo no ritmo escrito e depois atrasar com a mão.', staff: feelView('rnb'), sounds: [feel('rnb', 'No tempo')] },
-  { kind: 'experimente', text: 'Toque o desenho em 70 BPM, com as notas longas ressoando até a próxima.', staff: rview('q er e h | q er e h', 4), tap: { bpm: 60, beats: 6, rhythm: 'q er e h | q er e h' } },
+  { kind: 'experimente', text: 'Toque o desenho em 60 BPM, com as notas longas ressoando até a próxima.', staff: rview('q er e h | q er e h', 4), tap: { bpm: 60, beats: 6, rhythm: 'q er e h | q er e h' } },
 ], ['R&B/neo-soul: lento, notas longas, espaço.', 'Peso e cor importam mais que velocidade.', 'Tocar levemente atrás do tempo (ao tocar, não no papel).'], whichStyle(['rnb', 'soul', 'jazz']));
 
 const L6 = style('9.6', 'Bossa nova e samba', 'reconhecer o desenho da bossa: nota pontuada e colcheia.', 'bossa', [
   { kind: 'ideia', text: 'Na BOSSA NOVA o baixo alterna fundamental e quinta num desenho de semínima pontuada e colcheia: “longa-curta, longa-curta”. Suave, sem acentos fortes.', staff: feelView('bossa'), sounds: [feel('bossa')] },
-  { kind: 'veja', text: 'Sobre C: a fundamental no tempo 1 (longa) e a quinta (Sol) na colcheia seguinte. O SAMBA parte da mesma ideia de pulso marcado em dois tempos, mais rápido e com mais notas; aqui estudamos só a bossa.', staff: view(seq(['C3', 'G2', 'C3', 'G2'])), sounds: [sound('Raiz e quinta', seq(['C3', 'G2', 'C3', 'G2']), 80)] },
+  { kind: 'veja', text: 'Sobre C: a fundamental no tempo 1 (longa) e a quinta (Sol) na colcheia seguinte. O SAMBA parte da mesma ideia de pulso marcado em dois tempos, mais rápido e com mais notas (aprofundado na aula 9.9).', staff: view(seq(['C3', 'G2', 'C3', 'G2'])), sounds: [sound('Raiz e quinta', seq(['C3', 'G2', 'C3', 'G2']), 80)] },
   { kind: 'ouça', text: 'O ritmo escrito dá a sensação de “balanço leve” mesmo com colcheias retas: o segredo é a duração, não o swing.', staff: feelView('bossa'), sounds: [feel('bossa')] },
   { kind: 'experimente', text: 'Sobre C, a quinta é o Sol. Clique nele (qualquer oitava).', find: { where: 'braço', note: 'G2', anyOctave: true } },
 ], ['Bossa: semínima pontuada + colcheia.', 'Alterna fundamental e quinta.', 'Suave e constante; não é swing.'], whichStyle(['bossa', 'jazz', 'rock']));
@@ -91,9 +91,9 @@ const L7 = style('9.7', 'Rock, pop e disco', 'manter colcheias retas e constante
 const L8 = style('9.8', 'Reggae e quadro dos estilos', 'tocar o espaço no tempo 1 do reggae e comparar todos os estilos.', 'reggae', [
   { kind: 'ideia', text: 'No REGGAE o baixo é o protagonista, mas com ESPAÇO: o tempo 1 fica vazio e as notas graves, longas e redondas entram depois. O silêncio no 1 é a marca.', staff: feelView('reggae'), sounds: [feel('reggae')] },
   { kind: 'veja', text: 'Resumo dos oito estilos estudados: cada um tem uma impressão digital diferente.', table: { head: ['Estilo', 'Impressão digital'], rows: Object.values(FEELS).map(f => [f.name, f.note]) } },
-  { kind: 'ouça', text: 'Ouça os oito, um depois do outro, e perceba como cada um muda só o balanço, o espaço e a duração das notas.', staff: feelView('reggae'), sounds: ['blues', 'jazz', 'soul', 'funk', 'rnb', 'bossa', 'rock', 'reggae'].slice(0, 4).map(k => feel(k)) },
+  { kind: 'ouça', text: 'Ouça os oito, um depois do outro, e perceba como cada um muda só o balanço, o espaço e a duração das notas.', staff: feelView('reggae'), sounds: ['blues', 'jazz', 'soul', 'funk', 'rnb', 'bossa', 'rock', 'reggae'].map(k => feel(k)) },
   { kind: 'experimente', text: 'Toque o reggae: o 1 em silêncio, notas longas depois.', staff: rview('qr q h | qr q h', 4), tap: { bpm: 60, beats: 4, rhythm: 'qr q h | qr q h' } },
-], ['Reggae: o 1 vazio, notas longas e graves.', 'Cada estilo tem sua impressão digital.', 'Gospel e afrobeat ficam para uma próxima etapa.'], whichStyle(['reggae', 'rnb', 'funk', 'jazz']));
+], ['Reggae: o 1 vazio, notas longas e graves.', 'Cada estilo tem sua impressão digital.', 'Nas aulas 9.9 a 9.14 você explora ritmos brasileiros, gospel e afrobeat.'], whichStyle(['reggae', 'rnb', 'funk', 'jazz']));
 
 export const LEVEL9: Lesson[] = [L1, L2, L3, L4, L5, L6, L7, L8];
 void word;

@@ -1,7 +1,7 @@
 // Partitura em clave de fá (VexFlow) com cursor lido do relógio de áudio.
 import { useEffect, useRef, useState } from 'react';
 import { Renderer, Stave, StaveNote, Voice, Formatter, Accidental, Beam, Dot, StaveTie, Annotation, Articulation } from 'vexflow';
-import { ChordEvent, Key, Meter, PPQ, barTicks, keyName } from '../core/music';
+import { ChordEvent, Key, Meter, barTicks, beatTicks, keyName } from '../core/music';
 import type { Note } from '../core/generator';
 import { notate, Piece } from '../core/export';
 import { engine } from '../audio/engine';
@@ -39,18 +39,18 @@ export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect
       const measures = notate(notes, bars, meter);
       const dense = Math.max(1, ...measures.map(m => m.length));
       const perLine = width < 620 ? 1 : width < 950 || dense > 8 ? (dense > 14 && width < 950 ? 1 : 2) : 4;
-      const lineH = 150;
+      const lineH = 172;
       const renderer = new Renderer(div, Renderer.Backends.SVG);
-      renderer.resize(width, Math.ceil(bars / perLine) * lineH + 20);
+      renderer.resize(width, Math.ceil(bars / perLine) * lineH + 36);
       const ctx = renderer.getContext();
       const spec = keyName(musicKey);
-      let carry: { note: StaveNote } | null = null;
+      let carry: { note: StaveNote; row: number } | null = null;
       const first = 70; // espaço extra para clave e armadura
       const barW = (width - first - 10) / perLine;
       measures.forEach((pieces, b) => {
         const col = b % perLine, row = Math.floor(b / perLine);
         const x = col === 0 ? 5 : 5 + first + col * barW;
-        const stave = new Stave(x, row * lineH + 22, col === 0 ? barW + first : barW);
+        const stave = new Stave(x, row * lineH + 26, col === 0 ? barW + first : barW);
         if (col === 0) stave.addClef('bass').addKeySignature(spec);
         if (b === 0) stave.addTimeSignature(`${meter.num}/${meter.den}`);
         stave.setContext(ctx).draw();
@@ -80,15 +80,15 @@ export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect
         vf.forEach((sn, i) => {
           const p = pieces[i];
           const ax = sn.getAbsoluteX();
-          anchors.current.push({ tick: p.tick, x: ax, y: row * lineH + 20 });
-          if (p.tieStop && carry) new StaveTie({ firstNote: carry.note, lastNote: sn }).setContext(ctx).draw();
-          carry = p.tieStart ? { note: sn } : null;
+          anchors.current.push({ tick: p.tick, x: ax, y: row * lineH + 24 });
+          if (p.tieStop && carry && carry.row === row) new StaveTie({ firstNote: carry.note, lastNote: sn }).setContext(ctx).draw();
+          carry = p.tieStart ? { note: sn, row } : null;
           if (p.note) {
             const el = sn.getSVGElement();
             if (el) { el.style.cursor = 'pointer'; el.addEventListener('click', () => onSelect(p.note!.tick)); }
           }
         });
-        anchors.current.push({ tick: (b + 1) * barTicks(meter) - 0.001, x: stave.getX() + stave.getWidth(), y: row * lineH + 20 });
+        anchors.current.push({ tick: (b + 1) * barTicks(meter) - 0.001, x: stave.getX() + stave.getWidth(), y: row * lineH + 24 });
         const bar = barTicks(meter);
         ctx.save();
         ctx.setFont('sans-serif', 13, 'bold');
@@ -106,6 +106,7 @@ export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect
 
   useEffect(() => {
     let raf = 0;
+    const bt = beatTicks(meter);
     const tick = () => {
       const pos = engine.position();
       const list = anchors.current;
@@ -116,13 +117,13 @@ export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect
         const a = list[i], next = list[i + 1];
         const x = next && next.y === a.y && next.tick > a.tick ? a.x + ((next.x - a.x) * Math.min(1, (pos - a.tick) / (next.tick - a.tick))) : a.x;
         el.style.transform = `translate(${x}px, ${a.y}px)`;
-        el.style.background = Math.floor(pos / PPQ) % 2 ? '#1c7ed6' : '#f76707';
+        el.style.background = Math.floor(pos / bt) % 2 ? '#0F4C5C' : '#C56A2E';
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [meter]);
 
   return (
     <div className="score-wrap">

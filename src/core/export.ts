@@ -91,19 +91,21 @@ export function toMusicXml(title: string, notes: Note[], chords: ChordEvent[], b
       if (!p) return '';
       const has = (d: string) => (p.degrees as string[]).includes(d);
       const minor = has('b3');
-      const kind = has('bb7') ? 'diminished-seventh' : has('b7') ? (minor && has('b5') ? 'half-diminished' : minor ? 'minor-seventh' : p.quality === 'sus' ? 'suspended-fourth' : 'dominant')
-        : has('7') ? (minor ? 'major-minor' : 'major-seventh') : p.quality === 'min' ? 'minor' : p.quality === 'dim' ? 'diminished' : p.quality === 'aug' ? 'augmented' : p.quality === 'sus' ? 'suspended-fourth' : !has('3') ? 'power' : 'major';
+      const kind = has('bb7') ? 'diminished-seventh' : has('b7') ? (minor && has('b5') ? 'half-diminished' : minor ? (has('9') ? 'minor-ninth' : 'minor-seventh') : p.quality === 'sus' ? (has('2') ? 'suspended-second' : 'suspended-fourth') : has('#5') ? 'augmented-seventh' : has('9') ? 'dominant-ninth' : 'dominant')
+        : has('7') ? (minor ? 'major-minor' : has('9') ? 'major-ninth' : 'major-seventh') : has('6') ? (minor ? 'minor-sixth' : 'major-sixth') : p.quality === 'min' ? 'minor' : p.quality === 'dim' ? 'diminished' : p.quality === 'aug' ? 'augmented' : p.quality === 'sus' ? (has('2') ? 'suspended-second' : 'suspended-fourth') : !has('3') ? 'power' : 'major';
       const root = (tag: string, s: { letter: number; alter: number }) => `<${tag}><${tag}-step>${spelledName({ letter: s.letter, alter: 0 })}</${tag}-step>${s.alter ? `<${tag}-alter>${s.alter}</${tag}-alter>` : ''}</${tag}>`;
       return `<harmony>${root('root', p.root)}<kind text="${esc(c.symbol.replace(/^[A-G](#|b)?/, '').split('/')[0])}">${kind}</kind>${p.bass ? root('bass', p.bass) : ''}<offset>${c.tick - i * bar}</offset></harmony>`;
     }).join('');
     const body = pieces.map(p => {
       const n = p.note;
       const tie = (p.tieStop ? '<tie type="stop"/>' : '') + (p.tieStart ? '<tie type="start"/>' : '');
+      const tied = (p.tieStop ? '<tied type="stop"/>' : '') + (p.tieStart ? '<tied type="start"/>' : '');
       const head = n
         ? `<pitch><step>${spelledName({ letter: n.spelled.letter, alter: 0 })}</step>${n.spelled.alter ? `<alter>${n.spelled.alter}</alter>` : ''}<octave>${Math.floor((n.midi - n.spelled.alter) / 12) - 1}</octave></pitch>`
         : '<rest/>';
-      const tech = n && !p.tieStop ? `<notations><technical>${n.fingering.finger ? `<fingering>${n.fingering.finger}</fingering>` : '<open-string/>'}<string>${4 - n.fingering.string}</string></technical>${n.artic === 'staccato' ? '<articulations><staccato/></articulations>' : n.artic === 'acento' ? '<articulations><accent/></articulations>' : ''}</notations>` : '';
-      return `<note>${head}<duration>${p.dur}</duration>${tie}<type>${p.type}</type>${'<dot/>'.repeat(p.dots)}${n?.artic === 'ghost' ? '<notehead>x</notehead>' : ''}${tech}</note>`;
+      const techInner = n && !p.tieStop ? `<technical>${n.fingering.finger ? `<fingering>${n.fingering.finger}</fingering>` : '<open-string/>'}<string>${4 - n.fingering.string}</string></technical>${n.artic === 'staccato' ? '<articulations><staccato/></articulations>' : n.artic === 'acento' ? '<articulations><accent/></articulations>' : ''}` : '';
+      const notations = tied || techInner ? `<notations>${tied}${techInner}</notations>` : '';
+      return `<note>${head}<duration>${p.dur}</duration>${tie}<type>${p.type}</type>${'<dot/>'.repeat(p.dots)}${n?.artic === 'ghost' ? '<notehead>x</notehead>' : ''}${notations}</note>`;
     }).join('');
     return `<measure number="${i + 1}">${attrs}${harmony}${body}</measure>`;
   }).join('\n');

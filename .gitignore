@@ -3,4 +3,5 @@ dist/
 library/playbacks/
 library/instruments/
 library/inbox/
+backups/
 .env

@@ -34,20 +34,35 @@ function useSound(inst: Inst = 'cello') {
     setPlaying(sounds[0].label);
     const first = sounds[0];
     if (first.columns) {
-      // harmonia: cada coluna soa junta (piano no acorde, violoncelo no baixo)
-      const beat = 60 / (first.bpm ?? 96), cols = first.columns;
-      const t0 = await engine.playTimed(cols.flatMap((c, i) => [
-        ...(c.t ?? []).map(n => ({ midi: midi(n), at: i * beat, dur: beat * 0.95 * (c.tf === 'w' ? 4 : c.tf === 'h' ? 2 : 1), inst: 'piano' as const })),
-        ...(c.b ?? []).map(n => ({ midi: midi(n), at: i * beat, dur: beat * 0.95, inst: 'cello' as const })),
+      // harmonia: cada coluna soa junta (piano no acorde, violoncelo no baixo); se houver vários trechos, toca em sequência
+      const colItems: { sound: Sound; col: NonNullable<Sound['columns']>[number]; i: number; at: number; beat: number }[] = [];
+      let cursor = 0;
+      sounds.forEach((s, si) => {
+        const beat = 60 / (s.bpm ?? 96);
+        (s.columns ?? []).forEach((col, i) => {
+          colItems.push({ sound: s, col, i, at: cursor, beat });
+          cursor += beat;
+        });
+        if (si + 1 < sounds.length) cursor += beat;
+      });
+      const t0 = await engine.playTimed(colItems.flatMap(it => [
+        ...(it.col.t ?? []).map(n => ({ midi: midi(n), at: it.at, dur: it.beat * 0.95 * (it.col.tf === 'w' ? 4 : it.col.tf === 'h' ? 2 : 1), inst: 'piano' as const })),
+        ...(it.col.b ?? []).map(n => ({ midi: midi(n), at: it.at, dur: it.beat * 0.95, inst: 'cello' as const })),
       ]));
       if (t0 === null || mine !== turn.current) return [];
-      const starts = cols.map((_, i) => t0 + i * beat);
+      const starts = colItems.map(it => t0 + it.at);
+      const end = t0 + cursor;
       const frame = () => {
         if (mine !== turn.current) return;
-        const now = engine.ctx!.currentTime;
-        if (now > t0 + cols.length * beat) { setActive(null); setPlaying(null); return; }
+        const ctx = engine.ctx!;
+        const now = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+        if (now > end) { setActive(null); setPlaying(null); return; }
         const k = starts.filter(t => t <= now).length - 1;
-        if (k >= 0) setActive({ sound: first, i: first.indices?.[k] ?? k });
+        if (k >= 0) {
+          const cur = colItems[k];
+          setActive({ sound: cur.sound, i: cur.sound.indices?.[cur.i] ?? cur.i });
+          setPlaying(cur.sound.label);
+        }
         raf.current = requestAnimationFrame(frame);
       };
       frame();
@@ -60,7 +75,8 @@ function useSound(inst: Inst = 'cello') {
       if (!times || mine !== turn.current) return [];
       const frame = () => {
         if (mine !== turn.current) return;
-        const now = engine.ctx!.currentTime;
+        const ctx = engine.ctx!;
+        const now = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
         if (now > times.end) { setActive(null); setPlaying(null); return; }
         const k = times.starts.filter(t => t <= now).length - 1;
         const rest = items.findIndex(it => it.rest && times.count + (bar.beats + it.start) * 60 / (first.bpm ?? 72) <= now && now < times.count + (bar.beats + it.start + it.beats) * 60 / (first.bpm ?? 72));
@@ -137,26 +153,31 @@ function Tap({ bpm: baseBpm, beats, rhythm, time, onDone }: { bpm: number; beats
   const bpm = Math.max(30, Math.round(baseBpm * speed));
   const taps = useRef<number[]>([]);
   const raf = useRef(0);
-  useEffect(() => () => { cancelAnimationFrame(raf.current); engine.stopPreview(); }, []);
+  const listenTimer = useRef(0);
+  useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(listenTimer.current); engine.stopPreview(); }, []);
   const tap = (stamp: number) => {
     if (!running) return;
     taps.current.push(engine.audibleTimeAt(stamp));
     setCount(taps.current.length);
   };
   useEffect(() => {
+    if (!running) return;
     const key = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) tap(e.timeStamp); } };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
-  });
+  }, [running]);
   const items = parseRhythm(rhythm ?? Array(beats).fill('q').join(' '));
   const bar = barInfo(time, rhythm ? totalBeats(items.filter(i => i.bar === 0)) : 4);
   /** Solfejo ouvido antes de tocar: mesmo ritmo, mesmo metrônomo, sem nota de aula. */
   async function listen() {
+    clearTimeout(listenTimer.current);
     setListening(true);
     const t = await engine.playRhythm(attacks(items).map(n => ({ midi: 50, at: n.start, beats: n.beats })), bpm, bar.clicks, totalBeats(items), 'piano', bar.pulse);
-    if (t) setTimeout(() => setListening(false), (t.end - engine.ctx!.currentTime) * 1000 + 100); else setListening(false);
+    if (t) listenTimer.current = window.setTimeout(() => setListening(false), Math.max(0, (t.end - engine.ctx!.currentTime) * 1000 + 100)); else setListening(false);
   }
   async function start() {
+    clearTimeout(listenTimer.current);
+    setListening(false);
     taps.current = [];
     setCount(0);
     const expected = attacks(items);
@@ -246,7 +267,14 @@ function LessonStage({ lessonId, index, step, onSolved }: { lessonId: string; in
   const lit = active && !active.sound.together ? active.sound.notes[active.i] : undefined;
   // se o som é a própria pauta, destaca pela posição (notas repetidas acendem uma a uma)
   const shown = step.staff?.notes;
-  const staffIndex = step.staff?.columns ? (active?.sound.columns ? active.i : -1) : step.staff?.rhythm ? (active?.sound.rhythm === step.staff.rhythm ? active.i : -1) : !lit || !shown ? -1 : active!.sound.indices?.[active!.i] ?? (active!.sound.notes.join() === shown.join() ? active!.i : shown.indexOf(lit));
+  const playingColumns = step.staff?.columns && active && !active.sound.indices ? active.sound.columns : undefined;
+  const playingRhythm = step.staff?.rhythm && active?.sound.rhythm ? active.sound : undefined;
+  const shownStaff = playingColumns
+    ? { ...step.staff, columns: playingColumns }
+    : playingRhythm
+      ? { ...step.staff, rhythm: playingRhythm.rhythm, meter: playingRhythm.meter ?? step.staff?.meter, time: playingRhythm.time ?? step.staff?.time, compound: barInfo(playingRhythm.time ?? step.staff?.time, playingRhythm.meter ?? step.staff?.meter ?? 4).compound }
+      : step.staff;
+  const staffIndex = step.staff?.columns ? (active?.sound.columns ? active.i : -1) : step.staff?.rhythm ? (active?.sound.rhythm ? active.i : -1) : !lit || !shown ? -1 : active!.sound.indices?.[active!.i] ?? (active!.sound.notes.join() === shown.join() ? active!.i : shown.indexOf(lit));
   const answer = (note: string) => {
     const target = step.find!.note;
     if (matches(note, target, step.find!.anyOctave)) { say('✓ Isso mesmo.'); onSolved(); return; }
@@ -255,13 +283,12 @@ function LessonStage({ lessonId, index, step, onSolved }: { lessonId: string; in
       ? `É um ${noteWord(pitch(note))}, mas em outra oitava (mais ${higher ? 'aguda' : 'grave'}). ${step.staff ? 'Procure o que está dentro da pauta.' : 'Procure na outra oitava.'}`
       : `Essa é ${noteWord(pitch(note))}. Procure um som mais ${higher ? 'grave' : 'agudo'}.`);
   };
-  const playingColumns = step.staff?.columns && active && !active.sound.indices ? active.sound.columns : undefined;
-  const shownStaff = playingColumns ? { ...step.staff, columns: playingColumns } : step.staff;
   const board = step.board ?? (step.find?.where === 'braço' ? [] : null);
+  const showReplay = !!(step.staff || step.sounds) && !step.find && !step.wheel && !(step.sounds?.length === 1 && (step.staff?.rhythm || step.staff?.columns));
   return (
     <div className="step">
       <p className="kind">{step.kind}</p>
-      <p className="lead enter" key={index}>{step.text}</p>
+      <p className="lead enter" key={`lead-${index}`}>{step.text}</p>
       <div className={board && step.staff ? 'visual two' : 'visual'} ref={box}>
         {step.staff && <Staff key={step.find?.where === 'pauta' ? `pick${index}` : 'stage'} colored view={shownStaff!} active={staffIndex} onPick={step.find?.where === 'pauta' ? n => { void engine.preview(midi(n)); answer(n); } : undefined} />}
         {board && <Board rules={rulesFor(lessonId)} notes={step.find?.where === 'braço' ? [] : board} lit={lit} onPick={step.find?.where === 'braço' ? m => answer(noteFromMidi(m)) : undefined} />}
@@ -275,16 +302,16 @@ function LessonStage({ lessonId, index, step, onSolved }: { lessonId: string; in
         {step.pulse && step.sounds && <Pulse sounds={step.sounds} active={active} />}
       </div>
       <div className="row center">
-        {(step.staff || step.sounds) && !step.find && !step.wheel && <button className={playing === 'entrada' ? 'playing' : ''} onClick={() => {
+        {showReplay && <button className={playing === 'entrada' ? 'playing' : ''} onClick={() => {
           if (step.staff?.columns && step.sounds) void play(step.sounds[0]);
-          else if (step.staff?.rhythm) void play(step.sounds?.[0] ?? { label: 'entrada', notes: [], rhythm: step.staff.rhythm, meter: step.staff.meter, bpm: step.tap?.bpm });
+          else if (step.staff?.rhythm) void play(step.sounds?.[0] ?? { label: 'entrada', notes: [], rhythm: step.staff.rhythm, meter: step.staff.meter, time: step.staff.time, bpm: step.tap?.bpm });
           else if (!step.staff?.notes && step.sounds) void play(step.sounds[0]);
           else setReplay(replay + 1);
         }}>▶ Reproduzir</button>}
         {!step.wheel && step.sounds?.map(s => <button key={s.label} className={playing === s.label ? 'playing' : ''} onClick={() => void play(s)}>♪ {s.label}</button>)}
         {step.sounds && !step.wheel && !step.staff?.rhythm && !step.staff?.columns && <select aria-label="Timbre" value={inst} onChange={e => { stop(); setInst(e.target.value as Inst); }}><option value="cello">pizzicato</option><option value="cello-arco">arco</option></select>}
       </div>
-      {step.tap && <Tap key={index} {...step.tap} onDone={r => {
+      {step.tap && <Tap key={`tap-${index}`} {...step.tap} onDone={r => {
         const enough = r.hits >= step.tap!.beats - (step.tap!.rhythm ? 1 : 2) && r.extra <= 2;
         say(tapText(r) + (enough ? '' : step.tap!.rhythm ? ' Tente de novo: um toque no início de cada nota.' : ' Tente de novo: um toque por clique.'));
         if (enough) onSolved();

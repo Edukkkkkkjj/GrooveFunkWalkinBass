@@ -27,6 +27,7 @@ export const walk = (chords: string[], how: Approach | ((i: number) => Approach)
 /** Uma linha de acordes com o acorde seguinte conhecido (a última volta aponta para ele). */
 const walkRow = (row: string[], after: string) => line(row.map((c, i) => [c, walkBar(c, row[i + 1] ?? after)] as [string, string[]]));
 const roots = (chords: string[]) => line(chords.map(c => [c, [rootOf(c), rootOf(c), rootOf(c), rootOf(c)]] as [string, string[]]));
+const arpeggios = (chords: string[]) => line(chords.map(c => { const [r, t, f] = tones(c); return [c, [r, t, f, t]] as [string, string[]]; }));
 
 const BASIC = ['C', 'F', 'G', 'C'];
 const iiVI = (key: string) => ['ii7', 'V7', 'Imaj7', 'Imaj7'].map(d => romanToChord(d, parseKey(key))!);
@@ -116,7 +117,7 @@ const L4: Lesson = {
   steps: [
     { kind: 'ideia', text: 'O tempo 4 é o “empurrão” para o acorde seguinte: uma nota vizinha da próxima fundamental. A mais comum fica MEIO TOM ABAIXO.', staff: view(walk(['C', 'F', 'G', 'C'])), sounds: [sound('Aproximando por baixo', walk(['C', 'F', 'G', 'C']), 80)] },
     { kind: 'veja', text: 'A aproximação também pode vir de CIMA, meio tom acima da fundamental seguinte. Escute o mesmo caminho com o tempo 4 por cima.', staff: view(walk(['C', 'F', 'G', 'C'], 'acima')), sounds: [sound('Aproximando por cima', walk(['C', 'F', 'G', 'C'], 'acima'), 80)] },
-    { kind: 'ouça', text: 'Sem aproximação, as voltas ficam “quadradas”. Compare: só notas do acorde x com aproximação.', staff: view(walk(['C', 'F'])), sounds: [sound('Com aproximação', walk(['C', 'F', 'G', 'C']), 80), sound('Só fundamentais', roots(['C', 'F', 'G', 'C']), 80)] },
+    { kind: 'ouça', text: 'Sem aproximação, as voltas ficam “quadradas”. Compare: só notas do acorde x com aproximação.', staff: view(walk(['C', 'F', 'G', 'C'])), sounds: [sound('Com aproximação', walk(['C', 'F', 'G', 'C']), 80), sound('Só notas do acorde', arpeggios(['C', 'F', 'G', 'C']), 80)] },
     { kind: 'experimente', text: 'O próximo acorde é G. Clique na nota meio tom ABAIXO da fundamental dele.', find: { where: 'braço', note: shift(rootOf('G'), -1), anyOctave: true } },
   ],
   summary: ['Tempo 4: nota vizinha da próxima fundamental.', 'Meio tom abaixo (a mais usada) ou acima.', 'Ela cria a sensação de movimento.'],
@@ -127,8 +128,8 @@ const L4: Lesson = {
 const L5: Lesson = {
   id: '6.5', title: 'Cromatismo e cerco', goal: 'usar passos de meio tom e o cerco para chegar ao alvo.',
   steps: [
-    { kind: 'ideia', text: 'CROMATISMO é andar de meio tom em meio tom. Duas notas cromáticas seguidas antes do alvo criam uma rampa que “puxa” para o acorde.', staff: view(walk(['C', 'F'], 'cromática')), sounds: [sound('Rampa cromática até o F', walk(['C', 'F', 'G', 'C'], 'cromática'), 76)] },
-    { kind: 'veja', text: 'O CERCO (enclosure) rodeia o alvo: uma nota meio tom ACIMA e depois meio tom ABAIXO, e só então o alvo no tempo 1.', staff: view(walk(['C', 'F'], 'cerco')), sounds: [sound('Cerco do F', walk(['C', 'F', 'G', 'C'], 'cerco'), 76)] },
+    { kind: 'ideia', text: 'CROMATISMO é andar de meio tom em meio tom. Duas notas cromáticas seguidas antes do alvo criam uma rampa que “puxa” para o acorde.', staff: view(walk(['C', 'F', 'G', 'C'], 'cromática')), sounds: [sound('Rampa cromática até o F', walk(['C', 'F', 'G', 'C'], 'cromática'), 76)] },
+    { kind: 'veja', text: 'O CERCO (enclosure) rodeia o alvo: uma nota meio tom ACIMA e depois meio tom ABAIXO, e só então o alvo no tempo 1.', staff: view(walk(['C', 'F', 'G', 'C'], 'cerco')), sounds: [sound('Cerco do F', walk(['C', 'F', 'G', 'C'], 'cerco'), 76)] },
     { kind: 'ouça', text: 'Você pode misturar: uma volta simples, uma cromática, outra com cerco. Variar impede a linha de ficar mecânica.', staff: view(walk(['C', 'F', 'G', 'C'], i => (['abaixo', 'cromática', 'cerco', 'abaixo'] as Approach[])[i])), sounds: [sound('Linha variada', walk(['C', 'F', 'G', 'C'], i => (['abaixo', 'cromática', 'cerco', 'abaixo'] as Approach[])[i]), 80)] },
     { kind: 'experimente', text: 'No cerco do G, a primeira nota fica meio tom ACIMA do G. Clique nela.', find: { where: 'braço', note: shift(rootOf('G'), 1), anyOctave: true } },
   ],

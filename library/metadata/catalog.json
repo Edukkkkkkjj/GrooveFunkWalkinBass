@@ -40778,6 +40778,46 @@
    "normalizedGainDb": 10.5,
    "matchesBases": [],
    "notes": "Big band/swing de 156,1 BPM medidos, grade 22,7 ms, emenda a -23 ms da grade (limite aceito 40 ms). Dinâmica sem degrau na volta (0,91). Nível original baixo (pico 0,209): normalizado."
+  },
+  {
+   "id": "drums-house",
+   "title": "House Music (quatro no chão)",
+   "author": "boxboy333",
+   "style": "disco / house",
+   "bpm": 120.1,
+   "bars": 4,
+   "meter": "4/4",
+   "durationSec": 7.991,
+   "file": "playbacks/drums/drums-house.flac",
+   "sha256": "8570f8db6f1f5967eef85fe0cc57813a4a9f55114a291b44df4ab47aa534083b",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "attribution": "\"House Music Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47938), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/47938",
+   "checkedAt": "2026-12-17",
+   "normalizedGainDb": -2.2,
+   "matchesBases": [],
+   "notes": "Bateria acústica quatro-no-chão (bumbo em 1-2-3-4, caixa em 2 e 4, overheads nos contratempos), 120,14 BPM medidos (declarado 120), 4 compassos (11,997-19,988 s da mix.mp3), resíduo 4,1 ms no trecho, normalizado a pico 0,7."
+  },
+  {
+   "id": "drums-reggae",
+   "title": "Reggae Stuff",
+   "author": "boxboy333",
+   "style": "reggae",
+   "bpm": 88.1,
+   "bars": 8,
+   "meter": "4/4",
+   "durationSec": 21.793,
+   "file": "playbacks/drums/drums-reggae.flac",
+   "sha256": "8d7ee951aa3f671038c6ffdf610d08ad559d27a48aed0e5199f3fdc9d97c7919",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "attribution": "\"Reggae Stuff Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47940), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/47940",
+   "checkedAt": "2026-12-17",
+   "normalizedGainDb": -1.5,
+   "matchesBases": [],
+   "notes": "Bateria acústica reggae (bumbo + caixa/aro juntos a cada 2 tempos com overheads sincopados), 88,10 BPM medidos (declarado 88), 8 compassos (21,081-42,874 s da mix.mp3), deriva máx. 13 ms, normalizado a pico 0,7."
   }
  ]
 }

@@ -31,7 +31,7 @@ const countGhosts = (r: () => number): Question => {
 const whichSpace = (r: () => number): Question => {
   const pool = ['q qr q qr', 'q qr q q', 'q qr er e q', 'q qr qr q', 'q q q q', 'h qr q', 'qr q qr q'];
   const rhythm = pick(r, pool), n = parseRhythm(rhythm).filter(i => i.rest).length;
-  return { prompt: 'Quantas pausas tem este compasso?', staff: view(rhythm, 4), options: ['0', '1', '2', '3'], answer: String(n), sounds: [play(rhythm, 4, 72, '▶ Ouvir')], retry: `Eram ${n}: pausas são as figuras com “r” (silêncio); conte cada uma, até as curtas.` };
+  return { prompt: 'Quantas pausas tem este compasso?', staff: view(rhythm, 4), options: ['0', '1', '2', '3'], answer: String(n), sounds: [play(rhythm, 4, 72, '▶ Ouvir')], retry: `Eram ${n}: pausas são os símbolos de silêncio na pauta; conte cada uma, até as curtas.` };
 };
 const longOrShort = (r: () => number): Question => {
   const short = r() < 0.5;
@@ -63,7 +63,7 @@ const L2: Lesson = {
     { kind: 'ideia', text: 'ANTECIPAR é tocar a nota do próximo compasso um pouquinho antes: no “e” do tempo 4. Ela fica ligada e atravessa o tempo 1. Ouça as duas maneiras.', staff: view('q q q qr | h q q', 4), sounds: [play('q q q qr | h q q', 4, 76, 'A) no tempo 1'), play('q q q er e~ | h q q', 4, 76, 'B) antecipada')] },
     { kind: 'veja', text: 'Na pauta, a antecipação é a colcheia ligada (o arco curvo) à nota do compasso seguinte. Conte “1 2 3 4-e”: o “e” do 4 já é o acorde novo.', staff: view('q q q er e~ | h q q', 4), sounds: [play('q q q er e~ | h q q', 4, 76, 'Antecipada')] },
     { kind: 'ouça', text: 'Com a antecipação a música parece “andar para a frente”. É o empurrãozinho típico do funk, do soul e do samba.', staff: view('q er e q er e~ | q q h', 4), sounds: [play('q er e q er e~ | q q h', 4, 84, 'Groove com antecipação')] },
-    { kind: 'experimente', text: 'Toque a antecipação sem perder o pulso: a terceira nota cai no “e” do 4.', staff: view('q q q er e~ | h q q', 4), tap: { bpm: 60, beats: 6, rhythm: 'q q q er e~ | h q q' } },
+    { kind: 'experimente', text: 'Toque a antecipação sem perder o pulso: a quarta nota cai no “e” do 4.', staff: view('q q q er e~ | h q q', 4), tap: { bpm: 60, beats: 6, rhythm: 'q q q er e~ | h q q' } },
   ],
   summary: ['Antecipação: a nota nova chega no “e” do 4.', 'Escreve-se com ligadura para o compasso seguinte.', 'Dá impulso ao groove.'],
   count: 6, pass: 5,
@@ -109,8 +109,8 @@ const L5: Lesson = {
   steps: [
     { kind: 'ideia', text: 'ARTICULAÇÃO é a forma de começar e terminar cada nota. Notas LONGAS ligam uma na outra; notas CURTAS (staccato) são secas e deixam silêncio entre elas.', staff: view('q q q q', 4), sounds: [play('q q q q', 4, 76, 'Longas'), { ...play('q q q q', 4, 76, 'Curtas'), staccato: true }] },
     { kind: 'ouça', text: 'Mesmo ritmo, outro caráter: longas combinam com balada e soul; curtas com funk e disco.', staff: view('q q q q | q q q q', 4), sounds: [{ ...play('q q q q | q q q q', 4, 84, 'Curtas, ritmo de funk'), staccato: true }] },
-    { kind: 'no violoncelo', text: 'Para deixar a nota CURTA no pizzicato, abafe a corda logo depois do toque (a mão direita ou o dedo esquerdo tocam a corda). Para a LONGA, deixe soar até a próxima.', sounds: [{ label: 'Dó curto e Dó longo', notes: ['C2', 'C2'], bpm: 60 }] },
-    { kind: 'experimente', text: 'Ouça de novo e escolha de ouvido: curtas ou longas?', staff: view('q q q q', 4), sounds: [{ ...play('q q q q', 4, 76, 'Ouvir'), staccato: true }] },
+    { kind: 'no violoncelo', text: 'Para deixar a nota CURTA no pizzicato, abafe a corda logo depois do toque (a mão direita ou o dedo esquerdo tocam a corda). Para a LONGA, deixe soar até a próxima.', sounds: [{ ...play('q qr qr qr', 4, 60, 'Curta (seca)'), staccato: true }, play('h qr qr', 4, 60, 'Longa (sustentada)')] },
+    { kind: 'experimente', text: 'Ouça o contraste entre notas curtas (staccato) e longas antes de ir para o exercício.', staff: view('q q q q', 4), sounds: [{ ...play('q q q q', 4, 76, 'Curtas (staccato)'), staccato: true }, play('q q q q', 4, 76, 'Longas (sustentadas)')] },
   ],
   summary: ['Longa: liga uma nota à outra.', 'Curta (staccato): seca, com silêncio entre as notas.', 'Abafar a corda é parte da técnica.'],
   count: 6, pass: 5,
@@ -122,8 +122,8 @@ const L6: Lesson = {
   steps: [
     { kind: 'ideia', text: 'Um groove é uma camada sobre a outra. Comece só com o essencial: a nota forte no tempo 1.', staff: view('q qr qr qr', 4), sounds: [play('q qr qr qr | q qr qr qr', 4, 80, 'Camada 1: o 1')] },
     { kind: 'veja', text: 'Camada 2: some uma nota no tempo 3 (a segunda nota forte).', staff: view('q qr q qr', 4), sounds: [play('q qr q qr | q qr q qr', 4, 80, 'Camadas 1+2')] },
-    { kind: 'veja', text: 'Camada 3: antecipe o 1 do compasso seguinte, no “e” do 4.', staff: view('q qr q er e', 4), sounds: [play('q qr q er e | q qr q er e', 4, 80, 'Camadas 1+2+3')] },
-    { kind: 'ouça', text: 'Camada 4: uma fantasma no “e” do 1 enche o espaço sem tirar a força do groove. Ouça o groove completo.', staff: view('q er e q er e', 4), sounds: [{ ...play('q er e q er e | q er e q er e', 4, 80, 'Groove completo'), soft: [2, 8] }] },
+    { kind: 'veja', text: 'Camada 3: adicione uma colcheia no “e” do 4 empurrando para o tempo 1 seguinte.', staff: view('q qr q er e', 4), sounds: [play('q qr q er e | q qr q er e', 4, 80, 'Camadas 1+2+3')] },
+    { kind: 'ouça', text: 'Camada 4: uma fantasma no “e” do 2 enche o espaço sem tirar a força do groove. Ouça o groove completo.', staff: view('q er e q er e', 4), sounds: [{ ...play('q er e q er e | q er e q er e', 4, 80, 'Groove completo'), soft: [2, 8] }] },
     { kind: 'experimente', text: 'Toque o groove das camadas 1 a 3, dois compassos seguidos.', staff: view('q qr q er e | q qr q er e', 4), tap: { bpm: 66, beats: 6, rhythm: 'q qr q er e | q qr q er e' } },
   ],
   summary: ['Groove = camadas: forte no 1, depois o 3, depois antecipação, depois fantasmas.', 'Comece simples e some uma coisa por vez.', 'O espaço continua sendo parte dele.'],

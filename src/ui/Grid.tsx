@@ -99,7 +99,7 @@ export function Grid({ project, change, selection, select }: Props) {
             <button>Aplicar</button>
             <button type="button" onClick={erase} disabled={!current}>Apagar</button>
           </form>
-          <div className="row">{['I', 'ii', 'iii', 'IV', 'V7', 'vi', 'vii°'].map(r => {
+          <div className="row">{(key.mode === 'menor' ? ['i', 'ii°', 'III', 'iv', 'v', 'V7', 'VI', 'VII'] : ['I', 'ii', 'iii', 'IV', 'V7', 'vi', 'vii°']).map(r => {
             const s = romanToChord(r, key);
             return s && <button key={r} onClick={() => apply(r)}>{r} <small>{s}</small></button>;
           })}</div>

@@ -24,9 +24,15 @@ export function swingTick(tick: number, ratio: number, m: Meter): number {
 export function positionLabel(tick: number, m: Meter): string {
   const bar = Math.floor(tick / barTicks(m));
   const inBar = tick - bar * barTicks(m);
-  const beat = Math.floor(inBar / beatTicks(m));
-  const rest = inBar - beat * beatTicks(m);
-  const sub = rest === 0 ? '' : rest === PPQ / 2 ? ' "e"' : rest === PPQ / 4 ? ' 2ª semicolcheia' : rest === (3 * PPQ) / 4 ? ' 4ª semicolcheia' : ` +${rest} ticks`;
+  const bt = beatTicks(m);
+  const beat = Math.floor(inBar / bt);
+  const rest = inBar - beat * bt;
+  let sub = '';
+  if (bt === PPQ * 1.5) {
+    sub = rest === 0 ? '' : rest === PPQ / 2 ? ' "la"' : rest === PPQ ? ' "li"' : ` +${Math.round(rest)} ticks`;
+  } else {
+    sub = rest === 0 ? '' : rest === PPQ / 2 ? ' "e"' : rest === PPQ / 4 ? ' 2ª semicolcheia' : rest === (3 * PPQ) / 4 ? ' 4ª semicolcheia' : ` +${Math.round(rest)} ticks`;
+  }
   return `compasso ${bar + 1}, tempo ${beat + 1}${sub}`;
 }
 
@@ -104,9 +110,10 @@ export function parseChord(input: string): Chord | null {
   const ext: Degree[] = [];
   let quality: Chord['quality'] = 'maj';
 
-  const majSeven = take(/maj13|maj9|maj7|Maj7|M7|7M|7\+/);
-  const majExt = majSeven ? null : null;
-  void majExt;
+  let majSeven = false;
+  if (take(/maj13/)) { majSeven = true; ext.push('9', '13'); }
+  else if (take(/maj9/)) { majSeven = true; ext.push('9'); }
+  else if (take(/maj7|Maj7|M7|7M|7\+(?!5)/)) { majSeven = true; }
   if (take(/^(dim|°|º)/)) { quality = 'dim'; third = 'b3'; fifth = 'b5'; if (take(/^7/)) seventh = 'bb7'; }
   else if (take(/^ø7?/)) { quality = 'dim'; third = 'b3'; fifth = 'b5'; seventh = 'b7'; }
   else if (take(/^(aug|\+)/)) { quality = 'aug'; fifth = '#5'; }
@@ -141,8 +148,8 @@ export const chordTone = (c: Chord, d: Degree): Spelled => interval(c.root, DEG[
 export const chordTones = (c: Chord) => c.degrees.map(d => ({ degree: d, note: chordTone(c, d) }));
 export const degreeSemis = (d: Degree) => DEG[d][1];
 /** Terça (ou sus), quinta e sétima/sexta efetivas do acorde. */
-export const third = (c: Chord) => c.degrees[1];
-export const fifth = (c: Chord) => c.degrees[2];
+export const third = (c: Chord): Degree => c.degrees.find(d => d === '3' || d === 'b3' || d === '2' || d === '4') ?? c.degrees[1] ?? '1';
+export const fifth = (c: Chord): Degree => c.degrees.find(d => d === '5' || d === 'b5' || d === '#5') ?? c.degrees[2] ?? '5';
 export const seventhOrSixth = (c: Chord): Degree | null => c.degrees.find(d => d === '7' || d === 'b7' || d === 'bb7') ?? c.degrees.find(d => d === '6') ?? null;
 
 export interface BassAnalysis { kind: 'fundamental' | '1ª inversão' | '2ª inversão' | '3ª inversão' | 'baixo fora do acorde' | 'baixo em extensão'; explanation: string }
@@ -152,10 +159,9 @@ export function analyzeBass(c: Chord): BassAnalysis {
   const hit = chordTones(c).find(t => pcOf(t.note) === pcOf(bass));
   const name = spelledName(bass);
   if (!hit) return { kind: 'baixo fora do acorde', explanation: `${name} não pertence a ${c.symbol.split('/')[0]}. Não é inversão: costuma ser nota pedal, nota de passagem ou um acorde híbrido. O contexto (baixo anterior e seguinte) decide.` };
-  const idx = c.degrees.indexOf(hit.degree);
-  if (idx === 0) return { kind: 'fundamental', explanation: `${name} é a fundamental: posição fundamental, a sonoridade mais estável.` };
-  if (idx === 1) return { kind: '1ª inversão', explanation: `${name} é a ${DEGREE_NAME[hit.degree]}: primeira inversão, menos "assentada" e boa para ligar acordes por grau conjunto.` };
-  if (idx === 2) return { kind: '2ª inversão', explanation: `${name} é a ${DEGREE_NAME[hit.degree]}: segunda inversão, instável; funciona como passagem ou pedal.` };
+  if (hit.degree === '1') return { kind: 'fundamental', explanation: `${name} é a fundamental: posição fundamental, a sonoridade mais estável.` };
+  if (['3', 'b3', '2', '4'].includes(hit.degree)) return { kind: '1ª inversão', explanation: `${name} é a ${DEGREE_NAME[hit.degree]}: primeira inversão, menos "assentada" e boa para ligar acordes por grau conjunto.` };
+  if (['5', 'b5', '#5'].includes(hit.degree)) return { kind: '2ª inversão', explanation: `${name} é a ${DEGREE_NAME[hit.degree]}: segunda inversão, instável; funciona como passagem ou pedal.` };
   if (hit.degree === '7' || hit.degree === 'b7' || hit.degree === 'bb7') return { kind: '3ª inversão', explanation: `${name} é a ${DEGREE_NAME[hit.degree]}: terceira inversão, pede resolução descendo por grau.` };
   return { kind: 'baixo em extensão', explanation: `${name} é a ${DEGREE_NAME[hit.degree]} do acorde. Não é uma das inversões tradicionais.` };
 }

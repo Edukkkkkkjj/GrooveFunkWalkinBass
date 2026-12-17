@@ -53,6 +53,18 @@ export async function getAudio(key: string): Promise<Blob | undefined> {
     req.onsuccess = () => ok(req.result as Blob | undefined);
   });
 }
+export async function deleteAudio(key: string) {
+  const d = await db();
+  await new Promise((ok, fail) => {
+    const tx = d.transaction('audio', 'readwrite');
+    tx.objectStore('audio').delete(key);
+    tx.oncomplete = ok;
+    tx.onerror = () => fail(tx.error);
+  });
+}
+export function resetLearningProgress() {
+  write('lessons', { done: [] });
+}
 
 export function download(name: string, data: BlobPart, type: string) {
   const a = document.createElement('a');

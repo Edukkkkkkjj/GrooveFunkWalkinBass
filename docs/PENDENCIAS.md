@@ -52,6 +52,40 @@ Escuta e familiarização, separada da Biblioteca (que é para tocar junto). 19 
 - Não usei os loops de reggae/house do Lote 2: ainda estão só com QA provisória do próprio agente.
 - Limites: as grades são modelos simples (uma bateria sintetizada não soa como percussão real de samba ou maracatu); o swing do jazz/blues vem só dos loops reais; nada foi ouvido por um percussionista.
 
+## Aba Ritmos — substituição por áudio real (17/12, SEM commit ainda)
+
+Bateria sintetizada da aba **Ritmos** substituída por **loops reais gravados** (6 ritmos, CC BY 3.0) e **sequenciador de samples reais de bateria acústica e percussão** (13 ritmos, CC0 1.0, em `library/instruments/drums/` + `manifest.json`, script `scripts/fetch_drums.py`, fallback sintético preservado para testes/offline).
+- **Loops reais gravados (6 ritmos, todos CC BY 3.0 — `boxboy333`, ccMixter, verificados via API, normalizados a pico 0,7, atribuição visível no cartão):**
+  1. `bossa` — Bossa nova (`drums-bossanova`, 150,7 BPM, 4 compassos, Lote 1)
+  2. `funk` — Funk (`drums-keeprunning`, 129,9 BPM, 4 compassos, Lote 1)
+  3. `jazz` — Jazz / Swing (`drums-jazztaketwo`, 105,7 BPM, 4 compassos, Lote 1)
+  4. `bigband` — Big band (`drums-bigband`, 156,1 BPM, 4 compassos, Lote 1)
+  5. `reggae` — Reggae (one-drop) (`drums-reggae`, 88,1 BPM, 8 compassos, cortado de `l2-drums-47940/mix.mp3` 21,081–42,874 s, ganho −1,5 dB)
+  6. `disco` — Disco (`drums-house`, 120,1 BPM, 4 compassos, cortado de `l2-drums-47938/mix.mp3` 11,997–19,988 s, ganho −2,2 dB; análise dos stems confirmou padrão quatro-no-chão: bumbo em 1-2-3-4, caixa em 2 e 4, overheads nos contratempos)
+- **Sequenciador de samples reais CC0 1.0 (13 ritmos — `sfzinstruments/virtuosity_drums` + `sgossner/VSCO-2-CE`, 23 peças × 2 round-robins = 46 FLACs mono 44,1 kHz, silêncio inicial aparado <2 ms, `playbackRate = 1` preservado em 100/75/50%, curva de velocity, microvariação ±5% de ganho e ±3 ms em condução/percussão):**
+  7. `samba` (2/4) — `surdo_mute` (tempo 1), `surdo` (tempo 2), `tamborim`, `pandeiro`, `shaker`
+  8. `samba-reggae` (4/4) — `surdo` (3+3+2), `surdo_mute`, `caixa`, `agogo_hi`
+  9. `baiao` (2/4) — `surdo` (zabumba), `tamborim` (bacalhau), `triangulo_mute`, `triangulo`
+  10. `xote` (2/4) — `surdo` (zabumba), `tamborim` (bacalhau), `triangulo_mute`, `triangulo`
+  11. `maracatu` (2/4) — `surdo` (alfaia), `caixa` (caixa de guerra), `cowbell` (gonguê), `shaker`
+  12. `ijexa` (2/4) — `tumba`, `conga`, `conga_mute`, `agogo_hi`, `agogo_lo`, `shaker`
+  13. `tribal-44` (4/4) — `surdo`, `tumba`, `conga`, `conga_mute`, `shaker`
+  14. `tribal-68` (6/8 composto) — `surdo`, `tumba`, `conga`, `agogo_hi`, `shaker`
+  15. `afrobeat` (4/4) — `kick`, `snare`, `hat`, `hat_open` (com choke no `hat`), `conga`, `cowbell`, `shaker`
+  16. `soul` (4/4) — `kick`, `snare`, `hat`, `pandeiro`
+  17. `gospel-128` (12/8 composto) — `kick`, `snare`, `ride`, `pandeiro`
+  18. `rnb` (4/4) — `kick`, `snare`, `rim` (cross-stick), `hat`
+  19. `rock` (4/4) — `kick`, `snare`, `hat`
+- **Notas honestas sobre aproximações acústicas (todos os timbres são gravações reais CC0, mas alguns instrumentos brasileiros usam equivalentes próximos):**
+  - `surdo` / zabumba / alfaia: tambor grave étnico tocado com maceta (`EthnicLargeMallet` do VSCO 2 CE) e `surdo_mute` (bumbo sinfônico abafado `bdrum_muted` do VSCO 2 CE).
+  - `tamborim` / bacalhau da zabumba: timbale agudo de 13" (`timb13` do Virtuosity Drums / Karoryfer, CC0), de ataque seco e agudo próximo ao tamborim.
+  - `pandeiro`: tambourine acústico (`Tamb1-Hit` do VSCO 2 CE — pele + platinelas, sem a variedade de polegar/abafado do pandeiro brasileiro tradicional).
+  - `caixa` (samba-reggae/maracatu): caixa marcial (`snare3` do VSCO 2 CE) no lugar de tarol/repique específicos.
+  - `cowbell` (maracatu): cencerro metálico (`Cowbell1`) aproximando o gonguê.
+  - Atabaques do ijexá e tribais: congas (`Conga_22` aberta, `Conga_17` abafada) e tumba (`Tumba_24`) do Virtuosity Drums (CC0).
+  - Agogô (`agogo_hi`, `agogo_lo`), triângulo (`triangulo`, `triangulo_mute`), shaker/ganzá e bateria acústica (`kick`, `snare`, `rim`, `hat`, `hat_open`, `ride`, `crash`, `tom`, `htom`) são gravações reais dos próprios instrumentos.
+  - Assim como antes, os loops do Lote 2 (`drums-reggae` e `drums-house`) e as mixagens de samples ainda precisam ser ouvidos por um humano/percussionista para validação subjetiva final.
+
 ## Ajustes após o teste visual (17/12) — feitos, SEM commit ainda
 - "Projetos salvos:" saiu do topo do Laboratório (aparecia em qualquer música/base). Os salvos ficam só em Biblioteca › Minhas músicas (abrir, renomear, apagar com confirmação) e na Home.
 - "Estilo recomendado" (borda vermelha + etiqueta) agora também aparece no cabeçalho da música aberta no Estúdio, nos cards das bases/mestres, nos playbacks gravados (sugestão pelo gênero do catálogo), em Minhas músicas e na tela de importação. Sempre mostra `levada · linha`; o motivo aparece como dica ao passar o mouse e, na importação, por escrito. Módulos 1-4 não têm sugestão.

@@ -8,7 +8,7 @@ import { BASES, Base, EXERCISES, Exercise, LICKS, MODULE_1, PHASES, SAFETY } fro
 import { Project, fromBase, fromBasePreset, recFor, recForGenre } from '../core/project';
 import { engine, Ev, metronomeEvents } from '../audio/engine';
 import { Fingerboard } from './Fingerboard';
-import { Progress, backup, download, emptyProgress, loadProgress, deleteProject, loadProjects, putAudio, saveProject, restore, saveProgress } from './store';
+import { Progress, backup, deleteAudio, download, emptyProgress, loadProgress, deleteProject, loadProjects, putAudio, resetLearningProgress, saveProject, restore, saveProgress } from './store';
 
 export interface CatalogItem {
   id: string; title: string; author: string; genre: string; pageUrl: string; license: string; licenseUrl: string;
@@ -110,6 +110,7 @@ const nearestAbove = (pc: number, lo: number) => lo + ((pc - lo) % 12 + 12) % 12
 
 function Harmony({ open }: { open: Open }) {
   const [symbol, setSymbol] = useState('C');
+  useEffect(() => () => engine.stopPreview(), []);
   const chord = parseChord(symbol);
   const so03 = BASES.find(b => b.id === 'so03')!;
   return (
@@ -197,6 +198,7 @@ const lickDegree: Record<string, [number, number]> = { '1': [0, 0], '2': [1, 2],
 
 function Licks() {
   const [target, setTarget] = useState<Record<string, string>>({});
+  useEffect(() => () => engine.stopPreview(), []);
   return (
     <div>
       <p><b>Lick</b>: frase curta reaproveitável. <b>Riff</b>: motivo recorrente que identifica a música. <b>Ostinato</b>: padrão repetido. <b>Frase de ligação</b>: trecho que conecta acordes ou seções. <b>Groove</b>: organização rítmica e sensação do conjunto. <b>Clichê estilístico</b>: fórmula comum num gênero.</p>
@@ -207,10 +209,11 @@ function Licks() {
         const notes = chord ? l.degrees.map(([d, len]) => {
           if (d === '-') return { rest: true as const, len };
           const own = d === '3' ? third(chord) : d === 'b7' ? seventhOrSixth(chord) ?? 'b7' : null;
-          const [steps, semis] = own ? [lickDegree[d][0], degreeSemis(own)] : lickDegree[d];
+          const [steps, semis] = own ? [0, degreeSemis(own)] : lickDegree[d];
           let midi = root + semis;
           if (!playable(midi)) midi -= 12;
-          return { rest: false as const, len, midi, spelled: interval(chord.root, steps, semis % 12) };
+          const spelled = own ? chordTone(chord, own) : interval(chord.root, steps, semis % 12);
+          return { rest: false as const, len, midi, spelled };
         }) : [];
         return (
           <div className="card" key={l.id}>
@@ -433,7 +436,7 @@ export function Library({ open }: { open: Open }) {
           )}
         </>
       )}
-      {asking && <Confirm title="Apagar esta música?" text={`“${asking.title}” será removida deste navegador e não poderá ser recuperada (exporte antes se quiser guardar uma cópia).`} onCancel={() => setAsking(null)} onOk={() => { deleteProject(asking.id); setAsking(null); setTick(t => t + 1); }} />}
+      {asking && <Confirm title="Apagar esta música?" text={`“${asking.title}” será removida deste navegador e não poderá ser recuperada (exporte antes se quiser guardar uma cópia).`} onCancel={() => setAsking(null)} onOk={() => { if (asking.recording?.source === 'arquivo') void deleteAudio(asking.recording.ref); deleteProject(asking.id); setAsking(null); setTick(t => t + 1); }} />}
       {q && !shownMine.length && !shownLoops.length && !shownBases.length && !(catalog ?? []).some(it => matchesQuery(q, it.title, it.author, it.genre, it.analysis?.key)) && <p className="warn">Nada encontrado para “{q}”. Tente o nome, o estilo (funk, jazz…) ou o tom (Bb, Am…).</p>}
       <h2>Playbacks gravados (licenças verificadas)</h2>
       {catalog === null ? <p>Carregando…</p> : !catalog.length ? <p>Nenhuma gravação no catálogo ainda. Rode <code>npm run playbacks:baixar</code>.</p> : catalog.filter(it => matchesQuery(q, it.title, it.author, it.genre, it.analysis?.key)).map(it => (
@@ -449,7 +452,7 @@ export function Library({ open }: { open: Open }) {
       {shownLoops.length > 0 && (
         <>
           <h2>Loops de bateria acústica real ({shownLoops.length})</h2>
-          <p className="hint">Gravações de bateria de verdade (4 compassos, repetindo) para ouvir e tocar junto. Ainda não entram nas bases do Praticar: o andamento é fixo e só o de swing (cerca de 106 BPM) combina com as bases de jazz.</p>
+          <p className="hint">Gravações de bateria de verdade (4 ou 8 compassos, repetindo) para ouvir e tocar junto. Ainda não entram nas bases do Praticar: o andamento é fixo e só o de swing (cerca de 106 BPM) combina com as bases de jazz.</p>
           <div className="cards">{shownLoops.map(l => (
             <div className="card" key={l.id}>
               <b>{l.title}</b> — {l.author} <span className="tag">{l.style}</span> <span className="tag">{l.license}</span>
@@ -487,10 +490,10 @@ export function Import({ open }: { open: Open }) {
   const [name, setName] = useState('');
   // A cifra não diz o gênero: a sugestão sai dos acordes (suggestStyle) e mostra o motivo; o aluno pode escolher o estilo já aqui.
   const [styleChoice, setStyleChoice] = useState<'auto' | Project['style']>('auto');
-  const suggestion = suggestStyle(result.events, { num: 4, den: 4 }, bpm, styleChoice === 'auto' ? undefined : styleChoice);
-  const project = (title: string, k = key, chords: Project['chords'] = result.events, forced: Project['style'] | undefined = styleChoice === 'auto' ? undefined : styleChoice): Project => {
-    const sg = suggestStyle(chords, { num: 4, den: 4 }, bpm, forced);
-    return { ...fromBase(MODULE_1), id: 'imp-' + Date.now(), baseId: 'importado', title, bpm, key: k, style: sg.style, swing: sg.swing, version: sg.version, rec: { style: sg.style, version: sg.version, why: sg.why }, mine: true };
+  const suggestion = suggestStyle(result.events, { num: 4, den: 4 }, bpm, styleChoice === 'auto' ? undefined : styleChoice, result.bars);
+  const project = (title: string, k = key, chords: Project['chords'] = result.events, forced: Project['style'] | undefined = styleChoice === 'auto' ? undefined : styleChoice, meter: Project['meter'] = { num: 4, den: 4 }, bars = result.bars, projectBpm = bpm): Project => {
+    const sg = suggestStyle(chords, meter, projectBpm, forced, bars);
+    return { ...fromBase(MODULE_1), id: 'imp-' + Date.now(), baseId: 'importado', title, bpm: projectBpm, key: k, meter, bars, chords, style: sg.style, swing: sg.swing, version: sg.version, rec: { style: sg.style, version: sg.version, why: sg.why }, mine: true };
   };
 
   async function musicxml(file: File) {
@@ -499,6 +502,8 @@ export function Import({ open }: { open: Open }) {
     const part = doc.querySelector('part');
     if (!part) return setMsg('Arquivo MusicXML inválido.');
     const num = +(doc.querySelector('time > beats')?.textContent ?? 4), den = +(doc.querySelector('time > beat-type')?.textContent ?? 4);
+    const xmlTempo = +(doc.querySelector('sound[tempo]')?.getAttribute('tempo') ?? 0);
+    const xmlBpm = xmlTempo >= 30 && xmlTempo <= 240 ? Math.round(xmlTempo) : bpm;
     const bar = (num * PPQ * 4) / den;
     let divisions = 1;
     const chords: { tick: number; symbol: string }[] = [];
@@ -508,29 +513,45 @@ export function Import({ open }: { open: Open }) {
       for (const el of m.children) {
         if (el.tagName === 'attributes') divisions = +(el.querySelector('divisions')?.textContent ?? divisions);
         else if (el.tagName === 'note' && !el.querySelector('chord')) at += +(el.querySelector('duration')?.textContent ?? 0);
+        else if (el.tagName === 'forward') at += +(el.querySelector('duration')?.textContent ?? 0);
         else if (el.tagName === 'backup') at -= +(el.querySelector('duration')?.textContent ?? 0);
         else if (el.tagName === 'harmony') {
-          const pitch = (t: string) => { const s = el.querySelector(`${t} > ${t}-step`)?.textContent; const a = +(el.querySelector(`${t} > ${t}-alter`)?.textContent ?? 0); return s ? s + (a > 0 ? '#' : a < 0 ? 'b' : '') : ''; };
-          const kind = el.querySelector('kind')?.textContent ?? '';
+          const pitch = (t: string) => { const s = el.querySelector(`${t} > ${t}-step`)?.textContent?.trim(); const a = +(el.querySelector(`${t} > ${t}-alter`)?.textContent ?? 0); return s ? s + (a > 0 ? '#' : a < 0 ? 'b' : '') : ''; };
+          const kind = (el.querySelector('kind')?.textContent ?? '').trim();
           const suffix = ({ major: '', minor: 'm', dominant: '7', 'major-seventh': 'maj7', 'minor-seventh': 'm7', diminished: 'dim', 'diminished-seventh': 'dim7', 'half-diminished': 'm7(b5)', augmented: 'aug', 'suspended-fourth': 'sus4', 'major-minor': 'm(maj7)', 'augmented-seventh': '7#5', 'major-sixth': '6', 'minor-sixth': 'm6', 'dominant-ninth': '9', 'minor-ninth': 'm9', 'major-ninth': 'maj9', 'suspended-second': 'sus2', power: '5' } as Record<string, string>)[kind] ?? `?${kind}`;
           const bass = pitch('bass');
           const symbol = pitch('root') + suffix + (bass ? '/' + bass : '');
-          if (parseChord(symbol)) chords.push({ tick: i * bar + ((at + +(el.querySelector('offset')?.textContent ?? 0)) * PPQ) / divisions, symbol });
+          if (parseChord(symbol)) chords.push({ tick: Math.round(i * bar + ((at + +(el.querySelector('offset')?.textContent ?? 0)) * PPQ) / divisions), symbol });
         }
       }
     });
     if (!chords.length) return setMsg('A partitura não tem cifras (elementos <harmony>). Análise harmônica a partir das notas: não implementada.');
     const fifths = doc.querySelector('key > fifths')?.textContent;
     const pc = fifths === undefined || fifths === null ? null : (((+fifths * 7) % 12) + 12) % 12;
-    const minor = doc.querySelector('key > mode')?.textContent === 'minor';
+    const minor = doc.querySelector('key > mode')?.textContent?.trim() === 'minor';
     const written = pc === null ? null : minor ? ALL_KEYS[12 + ((pc + 9) % 12)] : ALL_KEYS[pc]; // armadura escrita na partitura
-    open({ ...project(file.name, written ?? estimateKey(chords.map(c => c.symbol))?.key ?? 'C', chords), meter: { num, den }, bars: measures.length, chords });
+    const meter = { num, den };
+    open(project(file.name, written ?? estimateKey(chords.map(c => c.symbol))?.key ?? 'C', chords, undefined, meter, measures.length, xmlBpm));
+  }
+
+  async function groovelabJson(file: File) {
+    try {
+      const data = JSON.parse(await file.text()) as Partial<Project>;
+      if (!data || typeof data.title !== 'string' || !Array.isArray(data.chords) || !data.meter || typeof data.bars !== 'number') {
+        return setMsg('Arquivo .groovelab.json inválido. Para restaurar backups completos, use Configurações › Restaurar.');
+      }
+      const imported: Project = { ...fromBase(MODULE_1), ...data, id: 'imp-' + Date.now(), mine: true };
+      open(imported);
+    } catch {
+      setMsg('Não foi possível ler o arquivo JSON.');
+    }
   }
 
   async function audio(file: File) {
-    const key = `up-${Date.now()}`;
-    await putAudio(key, file);
-    open({ ...project(file.name + ' (monte os acordes)'), bars: 16, chords: [{ tick: 0, symbol: 'C' }], recording: { source: 'arquivo', ref: key, name: file.name, baseBpm: bpm, offsetSec: offset } });
+    const ref = `up-${Date.now()}`;
+    await putAudio(ref, file);
+    const chords = [{ tick: 0, symbol: 'C' }];
+    open({ ...fromBase(MODULE_1), id: 'imp-' + Date.now(), baseId: 'importado', title: file.name + ' (monte os acordes)', bpm, key: 'C', style: 'simples', swing: 0.5, version: 'raiz', bars: 16, chords, recording: { source: 'arquivo', ref, name: file.name, baseBpm: bpm, offsetSec: offset }, mine: true });
   }
 
   return (
@@ -540,8 +561,9 @@ export function Import({ open }: { open: Open }) {
         <h3>Cifra em texto ou ChordPro</h3>
         <textarea rows={8} value={text} onChange={e => setText(e.target.value)} />
         <p className="hint">{result.events.length} acordes em {result.bars} compassos. Cifra sem barras não informa duração: assumo um compasso por acorde; ajuste na grade.{result.ignored.length ? ' Ignorados: ' + result.ignored.join(', ') : ''}</p>
-        <p>
-          <label>Tom <select value={key} onChange={e => setChosen(e.target.value)}>{ALL_KEYS.map(k => <option key={k}>{k}</option>)}</select></label>{' '}
+        <p className="row wrap">
+          <label>Tom <select value={key} onChange={e => setChosen(e.target.value)}>{ALL_KEYS.map(k => <option key={k}>{k}</option>)}</select></label>
+          <label>BPM <input type="number" min={30} max={240} value={bpm} onChange={e => setBpm(Math.max(30, Math.min(240, +e.target.value || 90)))} /></label>
           <span className="hint">{guess ? `Estimado pelos acordes: ${guess.key} (confiança ${Math.round(guess.confidence * 100)}%${guess.alternatives.length ? `; também possível: ${guess.alternatives.join(', ')}` : ''}).` : 'Sem acordes para estimar.'} Trocar o tom aqui só muda a armadura e a grafia; os acordes não são transpostos.</span>
         </p>
         <p>
@@ -549,11 +571,16 @@ export function Import({ open }: { open: Open }) {
           <RecTag rec={{ style: suggestion.style, version: suggestion.version, why: suggestion.why }} /> <span className="hint">{suggestion.why} Depois de abrir, troque levada, linha e BPM quando quiser.</span>
         </p>
         <p><label>Nome da música <input value={name} placeholder="ex.: Love Theory" onChange={e => setName(e.target.value)} /></label> <span className="hint">Fica salva em Biblioteca › Minhas músicas, com tom, BPM e acordes.</span></p>
-        <button disabled={!result.events.length} onClick={() => open({ ...project(name.trim() || 'Cifra importada'), bars: result.bars, chords: result.events })}>Salvar na Biblioteca e abrir na grade</button>
+        <button className="primary" disabled={!result.events.length} onClick={() => open(project(name.trim() || 'Cifra importada'))}>Salvar na Biblioteca e abrir na grade</button>
       </div>
       <div className="card">
         <h3>MusicXML (lê as cifras)</h3>
         <input type="file" accept=".musicxml,.xml,.mxl" onChange={e => e.target.files?.[0] && void musicxml(e.target.files[0])} />
+      </div>
+      <div className="card">
+        <h3>Projeto do Groove Lab (.groovelab.json)</h3>
+        <input type="file" accept=".json,.groovelab.json" onChange={e => e.target.files?.[0] && void groovelabJson(e.target.files[0])} />
+        <p className="hint">Reabre projetos exportados pelo botão “Exportar projeto” no Laboratório.</p>
       </div>
       <div className="card">
         <h3>Áudio seu (tocar junto e montar a progressão)</h3>
@@ -570,16 +597,30 @@ export function Import({ open }: { open: Open }) {
 
 export function Settings() {
   const [msg, setMsg] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
   return (
-    <div>
+    <div className="narrow">
       <h2>Configurações e backup</h2>
-      <div className="row wrap">
-        <button onClick={() => download('groovelab-backup.json', backup(), 'application/json')}>Baixar backup (projetos + progresso)</button>
-        <label>Restaurar <input type="file" accept=".json" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; try { restore(await f.text()); setMsg('Backup restaurado. Recarregue a página.'); } catch (err) { setMsg(String(err)); } }} /></label>
+      <div className="card">
+        <h3>Backup e restauração</h3>
+        <div className="row wrap">
+          <button className="primary" onClick={() => download('groovelab-backup.json', backup(), 'application/json')}>Baixar backup (projetos + progresso)</button>
+          <label>Restaurar <input type="file" accept=".json" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; try { restore(await f.text()); setMsg('Backup restaurado. Recarregue a página.'); } catch (err) { setMsg(String(err)); } }} /></label>
+        </div>
+        <p className="hint">O backup JSON guarda projetos salvos, progresso das fases e aulas concluídas. Arquivos de áudio importados ficam no IndexedDB deste navegador e não entram no JSON.</p>
       </div>
-      <p>{msg}</p>
-      <p>Instrumentos (todos CC0): violoncelo solo Karoryfer x bigcat (pizzicato e arco, por Kamila Borowiak); contrabaixo pizzicato e piano do VSCO 2 Community Edition. Bateria, piano elétrico e metrônomo são sintetizados.</p>
-      <p className="hint">Não há samples de baixo elétrico, guitarra, órgão ou percussão nesta versão.</p>
+      <div className="card">
+        <h3>Progresso de aprendizagem</h3>
+        <p className="hint">Zera apenas a chave <code>groovelab.lessons</code> (aulas concluídas da trilha Aprender). Sua biblioteca pessoal, projetos salvos, configurações, playbacks e áudios importados permanecem intactos.</p>
+        <button className="danger" onClick={() => setConfirmReset(true)}>Zerar somente progresso das aulas</button>
+      </div>
+      {confirmReset && <Confirm title="Zerar progresso das aulas?" text="Somente o progresso das aulas (trilha Aprender) será zerado. Projetos salvos, biblioteca pessoal e áudios importados serão preservados." onCancel={() => setConfirmReset(false)} onOk={() => { resetLearningProgress(); setConfirmReset(false); setMsg('Progresso das aulas zerado (projetos e demais dados preservados).'); }} />}
+      {msg && <p className="feedback">{msg}</p>}
+      <div className="card">
+        <h3>Instrumentos</h3>
+        <p>Instrumentos (todos CC0): violoncelo solo Karoryfer x bigcat (pizzicato e arco, por Kamila Borowiak); contrabaixo pizzicato, piano e percussão do VSCO 2 Community Edition; bateria acústica e percussão auxiliar do Virtuosity Drums (Austin McMahon / Versilian Studios / Karoryfer). Piano elétrico e metrônomo são sintetizados.</p>
+        <p className="hint">Não há samples de baixo elétrico, guitarra ou órgão nesta versão.</p>
+      </div>
     </div>
   );
 }
