@@ -2,13 +2,13 @@
 import { Lesson, Question, Sound, StaffView, pick, shuffle } from './lessons';
 import { BEATS, FIG_NAME, Fig, parseRhythm, totalBeats } from './rhythm';
 
-const play = (rhythm: string, meter = 4, bpm = 72, label = 'Ouvir com metrônomo'): Sound => ({ label, notes: [], rhythm, meter, bpm });
-const view = (rhythm: string, meter: number | undefined = 4, extra: StaffView = {}): StaffView => ({ rhythm, meter, count: true, ...extra });
+export const play = (rhythm: string, meter = 4, bpm = 72, label = 'Ouvir com metrônomo'): Sound => ({ label, notes: [], rhythm, meter, bpm });
+export const view = (rhythm: string, meter: number | undefined = 4, extra: StaffView = {}): StaffView => ({ rhythm, meter, count: true, ...extra });
 const one = (fig: string, extra: StaffView = {}): StaffView => ({ rhythm: fig, names: false, ...extra });
 const beatsText = (n: number) => ({ 0.25: 'um quarto de tempo', 0.5: 'meio tempo', 0.75: 'três quartos de tempo', 1: '1 tempo', 1.5: '1 tempo e meio', 2: '2 tempos', 3: '3 tempos', 4: '4 tempos', 6: '6 tempos' } as Record<number, string>)[n];
 
 /** Ouvir e escolher, entre três compassos escritos, o que soou. */
-function which(r: () => number, pool: string[], meter = 4): Question {
+export function which(r: () => number, pool: string[], meter = 4): Question {
   const choices = shuffle(r, pool).slice(0, 3);
   const right = Math.floor(r() * 3);
   return {

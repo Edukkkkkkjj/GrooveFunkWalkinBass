@@ -10,7 +10,7 @@ export interface StaffView {
   rhythm?: string; meter?: number; count?: boolean; names?: boolean; // pauta de ritmo (rhythm.ts)
   columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[]; signature?: string; // harmonia (GrandStaff)
 }
-export interface Sound { chords?: string[]; /* cifra de cada coluna, para a roda */ label: string; notes: string[]; together?: boolean; bpm?: number; indices?: number[]; rhythm?: string; meter?: number; columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[] }
+export interface Sound { swing?: number; /* proporção do pulso em que cai a colcheia fraca (0,5 reto, 0,66 shuffle) */ soft?: number[]; /* figuras (índice no ritmo) tocadas baixinho e curtas: notas fantasma */ staccato?: boolean; /* todas as notas curtas */ chords?: string[]; /* cifra de cada coluna, para a roda */ label: string; notes: string[]; together?: boolean; bpm?: number; indices?: number[]; rhythm?: string; meter?: number; columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[] }
 export interface Target { where: 'braço' | 'pauta'; note: string; anyOctave?: boolean }
 /** Quando o enunciado não fixa a oitava, qualquer uma vale. */
 export const matches = (given: string, target: string, anyOctave?: boolean) =>
@@ -216,14 +216,10 @@ const L8: Lesson = {
 
 export const LEVEL1: Lesson[] = [L1, L2, L3, L4, L5, L6, L7, L8];
 
-/** Níveis seguintes: planejados em docs/CURRICULO.md, ainda sem aulas. */
-export const PLANNED: { level: number; title: string; units: string[] }[] = [
-  { level: 5, title: 'Groove e ritmo aplicado', units: ['Tempo forte e fraco', 'Antecipação', 'Ghost notes', 'Espaço', 'Articulação', 'Construção de grooves'] },
-  { level: 6, title: 'Walking bass', units: ['Conceito', 'Fundamentais', 'Notas do acorde', 'Aproximações', 'Cromatismo', 'Condução', 'II–V–I', 'Blues de 12 compassos'] },
-  { level: 7, title: 'Harmonia aplicada ao baixo', units: ['Inversões', 'Notas de passagem', 'Condução suave', 'Baixos alternativos', 'Fundamental e baixo tocado', 'Tensões'] },
-  { level: 8, title: 'Vocabulário musical', units: ['Motivos', 'Ostinatos', 'Frases de ligação', 'Licks', 'Riffs', 'Fills', 'Clichês', 'Variação'] },
-  { level: 9, title: 'Estilos', units: ['Blues', 'Jazz', 'Soul e Motown', 'Funk', 'R&B e neo-soul', 'Gospel', 'Disco, rock e pop', 'Reggae', 'Bossa, samba e MPB', 'Afrobeat e fusion'] },
-  { level: 10, title: 'Criação e improvisação', units: ['Linhas próprias', 'Variar ritmos', 'Antecipações', 'Frases', 'Improvisação guiada', 'Identidade musical'] },
+/** O que ainda NÃO tem aula (atualizado em 17/12/2026, depois dos níveis 7 a 10). */
+export const PLANNED: { level: number; title: string; units: string[]; inApp: string }[] = [
+  { level: 9, title: 'Estilos: gospel e afrobeat/fusion', units: ['Gospel', 'Afrobeat e fusion'],
+    inApp: 'Os outros estilos do Nível 9 (blues, jazz, soul, funk, R&B, bossa, rock/pop/disco e reggae) já têm aula. Gospel e afrobeat/fusion ainda não têm base nem aula.' },
 ];
 
 const key = (q: Question) => [q.prompt, q.answer, q.staff?.clef, q.staff?.notes?.join(), q.staff?.rhythm, q.choices?.join(), q.staff?.signature, JSON.stringify(q.staff?.columns), q.sounds?.map(s => s.notes.join() + s.bpm + s.rhythm + JSON.stringify(s.columns)).join()].join('|');

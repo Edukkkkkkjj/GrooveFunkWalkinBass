@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PPQ, analyzeBass, chordTones, DEGREE_NAME, parseChord, pcOf, pitchName, spellPc, spelledName, chordTone, interval, Degree, third, seventhOrSixth, degreeSemis } from '../core/music';
 import { chooseFingering, fingeringText, frameHand, playable } from '../core/cello';
 import { nearest, VERSIONS } from '../core/generator';
-import { ALL_KEYS, estimateKey, importChords } from '../core/cifra';
+import { ALL_KEYS, SUGGEST_STYLES, estimateKey, importChords, suggestStyle } from '../core/cifra';
+import { RecTag } from './RecTag';
 import { BASES, Base, EXERCISES, Exercise, LICKS, MODULE_1, PHASES, SAFETY } from '../data/bases';
-import { Project, fromBase } from '../core/project';
+import { Project, fromBase, fromBasePreset, recFor, recForGenre } from '../core/project';
 import { engine, Ev, metronomeEvents } from '../audio/engine';
 import { Fingerboard } from './Fingerboard';
-import { Progress, backup, download, emptyProgress, loadProgress, loadProjects, putAudio, restore, saveProgress } from './store';
+import { Progress, backup, download, emptyProgress, loadProgress, deleteProject, loadProjects, putAudio, saveProject, restore, saveProgress } from './store';
 
 export interface CatalogItem {
   id: string; title: string; author: string; genre: string; pageUrl: string; license: string; licenseUrl: string;
@@ -18,7 +19,7 @@ export interface CatalogItem {
 export interface DrumLoop { id: string; title: string; author: string; style: string; bpm: number; bars: number; file: string; license: string; licenseUrl: string; attribution: string; pageUrl: string; checkedAt: string; matchesBases: string[]; notes: string }
 
 type Open = (p: Project) => void;
-export const openBase = (b: Base) => loadProjects()[b.id] ?? fromBase(b);
+export const openBase = (b: Base) => loadProjects()[b.id] ?? fromBasePreset(b);
 
 export function Home({ open, go }: { open: Open; go: (tab: string) => void }) {
   const progress = loadProgress(), projects = Object.values(loadProjects());
@@ -366,8 +367,28 @@ function detectPitch(b: Float32Array, rate: number): number | null {
   return null;
 }
 
+const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Todas as palavras da busca precisam aparecer em algum dos campos (sem acento nem maiúsculas). */
+export const matchesQuery = (q: string, ...fields: (string | undefined)[]) => { const hay = fold(fields.filter(Boolean).join(' ')); return fold(q).split(/\s+/).filter(Boolean).every(w => hay.includes(w)); };
+
+function Confirm({ title, text, onCancel, onOk }: { title: string; text: string; onCancel: () => void; onOk: () => void }) {
+  return (
+    <div className="modal-bg" role="dialog" aria-modal="true" onClick={onCancel}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <h3>{title}</h3><p>{text}</p>
+        <div className="row"><button autoFocus onClick={onCancel}>Cancelar</button><button className="danger" onClick={onOk}>Apagar</button></div>
+      </div>
+    </div>
+  );
+}
+
 export function Library({ open }: { open: Open }) {
   const [genre, setGenre] = useState('Todos');
+  const [q, setQ] = useState('');
+  const [tick, setTick] = useState(0);
+  const mine = useMemo(() => Object.values(loadProjects()), [tick]);
+  const [asking, setAsking] = useState<Project | null>(null);
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[] | null>(null);
   const [loops, setLoops] = useState<DrumLoop[]>([]);
   useEffect(() => { fetch('/library/metadata/catalog.json').then(r => r.json()).then(d => { setCatalog(d.items); setLoops(d.drumLoops ?? []); }).catch(() => setCatalog([])); }, []);
@@ -380,25 +401,56 @@ export function Library({ open }: { open: Open }) {
     const bars = Math.max(4, Math.min(32, a?.bars ?? 16));
     // acordes estimados entram como rascunho; o usuário corrige na grade
     const chords = a?.chords.length ? a.chords.filter(c => c.bar <= bars).map(c => ({ tick: (c.bar - 1) * PPQ * 4, symbol: c.symbol })).filter((c, i, l) => i === 0 || c.symbol !== l[i - 1].symbol) : [{ tick: 0, symbol: 'C' }];
-    open({ ...fromBase(MODULE_1), id: 'pb-' + it.id, baseId: 'pb-' + it.id, title: `${it.title} — ${it.author} (acordes a conferir)`, key: a?.key ?? 'C', meter, bars, chords, bpm: Math.round(a?.bpm ?? 90), recording: { source: 'biblioteca', ref: it.file, name: it.title, baseBpm: a?.bpm ?? 90, offsetSec: a?.firstBeatSec ?? 0, beats: a?.constantTempo ? undefined : a?.beats } });
+    open({ ...fromBase(MODULE_1), ...(rg => ({ style: rg.style, version: rg.version, swing: 0.5, rec: rg }))(recForGenre(it.genre)), id: 'pb-' + it.id, baseId: 'pb-' + it.id, title: `${it.title} — ${it.author} (acordes a conferir)`, key: a?.key ?? 'C', meter, bars, chords, bpm: Math.round(a?.bpm ?? 90), recording: { source: 'biblioteca', ref: it.file, name: it.title, baseBpm: a?.bpm ?? 90, offsetSec: a?.firstBeatSec ?? 0, beats: a?.constantTempo ? undefined : a?.beats } });
   };
+  const shownMine = mine.filter(p => matchesQuery(q, p.title, p.key, p.style));
+  const shownLoops = loops.filter(l => matchesQuery(q, l.title, l.author, l.style, 'bateria loop'));
+  const shownBases = BASES.filter(b => (genre === 'Todos' || b.genre === genre) && matchesQuery(q, b.title, b.genre, b.style, b.key, b.master ? 'mestre estudo ' + b.teaches : ''));
   return (
     <div>
+      <input className="search" type="search" placeholder="Pesquisar por nome, estilo ou tom (ex.: Love, funk, Bb)" aria-label="Pesquisar na Biblioteca" value={q} onChange={e => setQ(e.target.value)} />
+      {(!q || shownMine.length > 0) && (
+        <>
+          <h2>Minhas músicas ({shownMine.length})</h2>
+          {!shownMine.length ? <p className="hint">Nada salvo ainda. Importe uma cifra (Mais… › Importar) e dê um nome, ou use "Salvar projeto" no Estúdio.</p> : (
+            <div className="cards">{shownMine.map(p => (
+              <div className="card" key={p.id}>
+                {renaming && renaming.id === p.id ? (
+                  <form className="row" onSubmit={e => { e.preventDefault(); saveProject({ ...p, title: renaming.name.trim() || p.title }); setRenaming(null); setTick(t => t + 1); }}>
+                    <input autoFocus value={renaming.name} onChange={e => setRenaming({ id: p.id, name: e.target.value })} aria-label="Novo nome" />
+                    <button type="submit">Salvar nome</button><button type="button" onClick={() => setRenaming(null)}>Cancelar</button>
+                  </form>
+                ) : <b>{p.title}</b>}
+                <p className="hint">Tom {p.key} · {p.bpm} BPM · {p.bars} compassos · {p.style}{p.recording ? ' · com gravação' : ''}</p>
+                {p.rec && <p><RecTag rec={p.rec} /></p>}
+                <div className="row">
+                  <button onClick={() => open(p)}>Abrir</button>
+                  <button onClick={() => setRenaming({ id: p.id, name: p.title })}>Renomear</button>
+                  <button className="danger" aria-label={`Apagar ${p.title}`} title="Apagar" onClick={() => setAsking(p)}>✕</button>
+                </div>
+              </div>
+            ))}</div>
+          )}
+        </>
+      )}
+      {asking && <Confirm title="Apagar esta música?" text={`“${asking.title}” será removida deste navegador e não poderá ser recuperada (exporte antes se quiser guardar uma cópia).`} onCancel={() => setAsking(null)} onOk={() => { deleteProject(asking.id); setAsking(null); setTick(t => t + 1); }} />}
+      {q && !shownMine.length && !shownLoops.length && !shownBases.length && !(catalog ?? []).some(it => matchesQuery(q, it.title, it.author, it.genre, it.analysis?.key)) && <p className="warn">Nada encontrado para “{q}”. Tente o nome, o estilo (funk, jazz…) ou o tom (Bb, Am…).</p>}
       <h2>Playbacks gravados (licenças verificadas)</h2>
-      {catalog === null ? <p>Carregando…</p> : !catalog.length ? <p>Nenhuma gravação no catálogo ainda. Rode <code>npm run playbacks:baixar</code>.</p> : catalog.map(it => (
+      {catalog === null ? <p>Carregando…</p> : !catalog.length ? <p>Nenhuma gravação no catálogo ainda. Rode <code>npm run playbacks:baixar</code>.</p> : catalog.filter(it => matchesQuery(q, it.title, it.author, it.genre, it.analysis?.key)).map(it => (
         <div className="card" key={it.id}>
           <b>{it.title}</b> — {it.author} <span className="tag">{it.genre}</span> <span className="tag">{it.license}</span>
           <p className="hint">Baixo presente: {it.bassPresent} · verificado em {it.checkedAt} · <a href={it.pageUrl} target="_blank" rel="noreferrer">página original</a> · <a href={it.licenseUrl} target="_blank" rel="noreferrer">licença</a><br />Atribuição: {it.attribution}{it.notes ? <><br />{it.notes}</> : null}</p>
           {it.analysis && !it.analysis.constantTempo && <p className="warn">⚠ Andamento variável: não use para treinar pulso constante.</p>}
           {it.analysis && <p className="hint">Estimativa automática: {it.analysis.constantTempo ? `${it.analysis.bpm} BPM, constante` : 'BPM variável'}, tom {it.analysis.key} (confiança {it.analysis.keyConfidence}). Pode estar errada.</p>}
+          <p><RecTag rec={recForGenre(it.genre)} /></p>
           <button onClick={() => openRecording(it)}>Estudar os primeiros compassos (corrigir acordes na grade)</button>
         </div>
       ))}
-      {loops.length > 0 && (
+      {shownLoops.length > 0 && (
         <>
-          <h2>Loops de bateria acústica real ({loops.length})</h2>
+          <h2>Loops de bateria acústica real ({shownLoops.length})</h2>
           <p className="hint">Gravações de bateria de verdade (4 compassos, repetindo) para ouvir e tocar junto. Ainda não entram nas bases do Praticar: o andamento é fixo e só o de swing (cerca de 106 BPM) combina com as bases de jazz.</p>
-          <div className="cards">{loops.map(l => (
+          <div className="cards">{shownLoops.map(l => (
             <div className="card" key={l.id}>
               <b>{l.title}</b> — {l.author} <span className="tag">{l.style}</span> <span className="tag">{l.license}</span>
               <p className="hint">{l.bpm} BPM · {l.bars} compassos · verificado em {l.checkedAt} · <a href={l.pageUrl} target="_blank" rel="noreferrer">página original</a> · <a href={l.licenseUrl} target="_blank" rel="noreferrer">licença</a><br />Atribuição: {l.attribution}{l.matchesBases.length ? <><br />Combina com as bases: {l.matchesBases.join(', ')}</> : null}</p>
@@ -407,12 +459,13 @@ export function Library({ open }: { open: Open }) {
           ))}</div>
         </>
       )}
-      <h2>Bases originais do Groove Lab ({BASES.length})</h2>
+      <h2>Bases originais do Groove Lab ({shownBases.length})</h2>
       <p className="hint">Geradas pelo app (bateria sintetizada + piano sample). Não são gravações de músicos.</p>
       <div className="row">{['Todos', 'Módulos', 'Jazz', 'Funk', 'Soul/R&B'].map(g => <button key={g} className={genre === g ? 'active' : ''} onClick={() => setGenre(g)}>{g} {g !== 'Todos' && `(${BASES.filter(b => b.genre === g).length})`}</button>)}</div>
-      <div className="cards">{BASES.filter(b => genre === 'Todos' || b.genre === genre).map(b => (
+      <div className="cards">{shownBases.map(b => (
         <div className="card" key={b.id}>
-          <b>{b.title}</b>
+          <b>{b.title}</b>{b.master && <span className="tag">estudo de mestre</span>}
+          {recFor(b) && <p><RecTag rec={recFor(b)!} /></p>}
           <p className="hint">{b.genre} · {b.key} · {b.bpm} BPM · {b.meter.num}/{b.meter.den} · nível {b.level}<br />{b.chart}<br />{b.teaches}</p>
           <button onClick={() => open(openBase(b))}>Abrir</button>
         </div>
@@ -431,7 +484,14 @@ export function Import({ open }: { open: Open }) {
   const guess = estimateKey(result.events.map(e => e.symbol));
   const [chosen, setChosen] = useState<string | null>(null);
   const key = chosen ?? guess?.key ?? 'C';
-  const project = (title: string, k = key): Project => ({ ...fromBase(MODULE_1), id: 'imp-' + Date.now(), baseId: 'importado', title, bpm, key: k });
+  const [name, setName] = useState('');
+  // A cifra não diz o gênero: a sugestão sai dos acordes (suggestStyle) e mostra o motivo; o aluno pode escolher o estilo já aqui.
+  const [styleChoice, setStyleChoice] = useState<'auto' | Project['style']>('auto');
+  const suggestion = suggestStyle(result.events, { num: 4, den: 4 }, bpm, styleChoice === 'auto' ? undefined : styleChoice);
+  const project = (title: string, k = key, chords: Project['chords'] = result.events, forced: Project['style'] | undefined = styleChoice === 'auto' ? undefined : styleChoice): Project => {
+    const sg = suggestStyle(chords, { num: 4, den: 4 }, bpm, forced);
+    return { ...fromBase(MODULE_1), id: 'imp-' + Date.now(), baseId: 'importado', title, bpm, key: k, style: sg.style, swing: sg.swing, version: sg.version, rec: { style: sg.style, version: sg.version, why: sg.why }, mine: true };
+  };
 
   async function musicxml(file: File) {
     if (/\.mxl$/i.test(file.name)) return setMsg('MXL compactado: não implementado. Exporte como .musicxml sem compressão.');
@@ -464,7 +524,7 @@ export function Import({ open }: { open: Open }) {
     const pc = fifths === undefined || fifths === null ? null : (((+fifths * 7) % 12) + 12) % 12;
     const minor = doc.querySelector('key > mode')?.textContent === 'minor';
     const written = pc === null ? null : minor ? ALL_KEYS[12 + ((pc + 9) % 12)] : ALL_KEYS[pc]; // armadura escrita na partitura
-    open({ ...project(file.name, written ?? estimateKey(chords.map(c => c.symbol))?.key ?? 'C'), meter: { num, den }, bars: measures.length, chords });
+    open({ ...project(file.name, written ?? estimateKey(chords.map(c => c.symbol))?.key ?? 'C', chords), meter: { num, den }, bars: measures.length, chords });
   }
 
   async function audio(file: File) {
@@ -484,7 +544,12 @@ export function Import({ open }: { open: Open }) {
           <label>Tom <select value={key} onChange={e => setChosen(e.target.value)}>{ALL_KEYS.map(k => <option key={k}>{k}</option>)}</select></label>{' '}
           <span className="hint">{guess ? `Estimado pelos acordes: ${guess.key} (confiança ${Math.round(guess.confidence * 100)}%${guess.alternatives.length ? `; também possível: ${guess.alternatives.join(', ')}` : ''}).` : 'Sem acordes para estimar.'} Trocar o tom aqui só muda a armadura e a grafia; os acordes não são transpostos.</span>
         </p>
-        <button disabled={!result.events.length} onClick={() => open({ ...project('Cifra importada'), bars: result.bars, chords: result.events })}>Abrir na grade</button>
+        <p>
+          <label>Estilo <select value={styleChoice} onChange={e => setStyleChoice(e.target.value as typeof styleChoice)}><option value="auto">automático (pelos acordes)</option>{SUGGEST_STYLES.map(st => <option key={st} value={st}>{st}</option>)}</select></label>{' '}
+          <RecTag rec={{ style: suggestion.style, version: suggestion.version, why: suggestion.why }} /> <span className="hint">{suggestion.why} Depois de abrir, troque levada, linha e BPM quando quiser.</span>
+        </p>
+        <p><label>Nome da música <input value={name} placeholder="ex.: Love Theory" onChange={e => setName(e.target.value)} /></label> <span className="hint">Fica salva em Biblioteca › Minhas músicas, com tom, BPM e acordes.</span></p>
+        <button disabled={!result.events.length} onClick={() => open({ ...project(name.trim() || 'Cifra importada'), bars: result.bars, chords: result.events })}>Salvar na Biblioteca e abrir na grade</button>
       </div>
       <div className="card">
         <h3>MusicXML (lê as cifras)</h3>

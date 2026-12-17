@@ -117,13 +117,11 @@ export function Trail({ initial, clearInitial, go }: { initial: string | null; c
           </ol>
         </section>
       ))}
-      <h3>Próximos níveis (ainda sem aulas)</h3>
-      {PLANNED.map(p => (
-        <details key={p.level} className="planned">
-          <summary>Nível {p.level} · {p.title}</summary>
-          <p className="hint">{p.units.map((u, i) => `${p.level}.${i + 1} ${u}`).join(' · ')}</p>
-        </details>
-      ))}
+      <h3>O que ainda falta</h3>
+      <p className="hint">Os níveis 1 a 10 têm aula. Ainda sem aula, dentro do Nível 9 · Estilos:</p>
+      <ul className="planned">
+        {PLANNED.flatMap(p => p.units).map(u => <li key={u}>{u}</li>)}
+      </ul>
     </div>
   );
 }

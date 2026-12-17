@@ -3,7 +3,7 @@ import { Project } from './core/project';
 import { MODULE_1 } from './data/bases';
 import { Studio } from './ui/Studio';
 import { Agents, Import, Learn, Library, Settings, Technique, openBase } from './ui/pages';
-import { saveProject, loadProjects } from './ui/store';
+import { saveProject } from './ui/store';
 import { Activity, Home, Practice, Trail } from './learn/pages';
 
 const MAIN = ['Início', 'Aprender', 'Praticar', 'Laboratório'];
@@ -39,12 +39,11 @@ export function App() {
   };
   const open = (p: Project) => {
     load(p);
-    if (p.id.startsWith('imp-')) saveProject(p);
+    if (p.id.startsWith('imp-')) saveProject({ ...p, mine: true });
     setActivity(null);
     setTab('Laboratório');
   };
   const go = (t: string) => { setActivity(null); setLesson(null); setTab(t); scrollTo(0, 0); };
-  const saved = tab === 'Laboratório' ? Object.values(loadProjects()) : [];
 
   return (
     <>
@@ -66,7 +65,6 @@ export function App() {
           : <Practice go={go} openLab={open} start={(a, p) => { load(p); setActivity(a); }} />)}
         {tab === 'Laboratório' && (
           <>
-            {saved.length > 0 && <div className="row wrap"><span className="hint">Projetos salvos:</span>{saved.map(p => <button key={p.id} onClick={() => load(p)}>{p.title}</button>)}</div>}
             <Studio key={project.id} project={project} change={change} undo={undo} redo={redo} advanced={advanced} />
           </>
         )}

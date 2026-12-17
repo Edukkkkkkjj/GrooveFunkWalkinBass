@@ -3,12 +3,24 @@ import { LEVEL1, Lesson } from './lessons';
 import { LEVEL2 } from './level2';
 import { LEVEL3 } from './level3';
 import { LEVEL4 } from './level4';
+import { LEVEL5 } from './level5';
+import { LEVEL6 } from './level6';
+import { LEVEL7 } from './level7';
+import { LEVEL8 } from './level8';
+import { LEVEL9 } from './level9';
+import { LEVEL10 } from './level10';
 
 export const LEVELS: { level: number; title: string; lessons: Lesson[] }[] = [
   { level: 1, title: 'Fundamentos da notação', lessons: LEVEL1 },
   { level: 2, title: 'Ritmo e figuras', lessons: LEVEL2 },
   { level: 3, title: 'Fundamentos da harmonia', lessons: LEVEL3 },
   { level: 4, title: 'Arpejos e linhas de baixo', lessons: LEVEL4 },
+  { level: 5, title: 'Groove e ritmo aplicado', lessons: LEVEL5 },
+  { level: 6, title: 'Walking bass', lessons: LEVEL6 },
+  { level: 7, title: 'Harmonia aplicada ao baixo', lessons: LEVEL7 },
+  { level: 8, title: 'Vocabulário musical', lessons: LEVEL8 },
+  { level: 9, title: 'Estilos', lessons: LEVEL9 },
+  { level: 10, title: 'Criação e improvisação', lessons: LEVEL10 },
 ];
 export const ALL = LEVELS.flatMap(l => l.lessons);
 

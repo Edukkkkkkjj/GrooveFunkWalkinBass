@@ -1,5 +1,7 @@
 // Importação de cifra colada (acordes sobre a letra ou barras) e ChordPro.
 import { ChordEvent, Meter, barTicks, beatTicks, beatsPerBar, mod, parseChord, pcOf } from './music';
+import type { Style } from './backing';
+import type { VersionId } from './generator';
 
 export interface Imported { events: ChordEvent[]; bars: number; sections: { bar: number; name: string }[]; ignored: string[] }
 
@@ -85,4 +87,42 @@ export function estimateKey(symbols: string[]): KeyGuess | null {
   }
   scores.sort((a, b) => b.score - a.score);
   return { key: scores[0].key, confidence: Math.max(0, Math.min(1, (scores[0].score - scores[1].score) / (Math.abs(scores[0].score) + 1))), alternatives: scores.slice(1, 3).map(s => s.key) };
+}
+
+// ---------- Sugestão de levada e linha para uma cifra importada ----------
+
+export interface StyleSuggestion { style: Style; version: VersionId; swing: number; why: string }
+const SUGGEST_STYLES: Style[] = ['simples', 'swing', 'funk', 'soul', 'bossa'];
+export { SUGGEST_STYLES };
+
+/** Linha que combina com cada levada, no nível mais acessível (o aluno troca à vontade). */
+export const defaultVersion = (style: Style, simple = false): VersionId => (simple ? 'raiz' : ({ simples: 'raiz', swing: 'walking', funk: 'groove', soul: 'inversoes', bossa: 'two' } as Record<Style, VersionId>)[style]);
+
+/**
+ * Sugestão a partir dos acordes. A cifra não diz o gênero: só olhamos o que ela mostra (sétimas, ii–V, poucos acordes parados,
+ * acordes por compasso) e dizemos o motivo, para o aluno discordar com fundamento. Na dúvida, levada simples com fundamental.
+ */
+export function suggestStyle(events: ChordEvent[], meter: Meter, bpm: number, forced?: Style): StyleSuggestion {
+  const bar = barTicks(meter);
+  const parsed = events.map(e => ({ at: e.tick, chord: parseChord(e.symbol) })).filter((c): c is { at: number; chord: NonNullable<ReturnType<typeof parseChord>> } => !!c.chord);
+  const simple = (why: string): StyleSuggestion => ({ style: 'simples', version: 'raiz', swing: 0.5, why });
+  const make = (style: Style, why: string, dense: boolean): StyleSuggestion => ({ style, version: dense ? 'raiz' : defaultVersion(style), swing: style === 'swing' ? (bpm >= 160 ? 0.56 : bpm >= 140 ? 0.6 : 0.64) : 0.5, why });
+  if (!parsed.length) return simple('Sem acordes ainda: levada simples.');
+  const bars = Math.max(1, Math.ceil((events[events.length - 1].tick + 1) / bar));
+  const dense = parsed.length / bars > 1.25; // mais de um acorde por compasso: walking de 4 notas por acorde não cabe
+  if (forced) return make(forced, `Estilo escolhido por você na importação.`, dense && forced === 'swing');
+  const has = (c: NonNullable<ReturnType<typeof parseChord>>, d: string) => (c.degrees as string[]).includes(d);
+  const sevenths = parsed.filter(p => has(p.chord, 'b7') || has(p.chord, '7') || has(p.chord, 'bb7')).length / parsed.length;
+  const dominant = (c: NonNullable<ReturnType<typeof parseChord>>) => has(c, 'b7') && has(c, '3');
+  let iiV = 0;
+  parsed.forEach((p, i) => {
+    const n = parsed[i + 1]; if (!n) return;
+    if (has(p.chord, 'b3') && has(p.chord, 'b7') && dominant(n.chord) && mod(pcOf(n.chord.root) - pcOf(p.chord.root), 12) === 5) iiV++;
+  });
+  const distinct = new Set(parsed.map(p => p.chord.symbol)).size;
+  if (bpm > 170 || bpm < 50) return simple('Andamento fora da faixa confortável para linhas com várias notas: fundamental no tempo.');
+  if (iiV >= 1 && sevenths >= 0.6 && bpm <= 150) return make('swing', `Tem ii–V (${iiV}) e ${Math.round(sevenths * 100)}% dos acordes com sétima: harmonia de jazz, então swing com walking.`, dense);
+  if (distinct <= 3 && parsed.filter(p => dominant(p.chord)).length / parsed.length >= 0.5 && bpm >= 70 && bpm <= 125) return make('funk', 'Poucos acordes dominantes se repetindo: base de funk, com groove sincopado.', dense);
+  if (sevenths >= 0.5 && bpm <= 110) return make('soul', `${Math.round(sevenths * 100)}% dos acordes têm sétima, sem ii–V claro: soul/R&B, com condução suave.`, dense);
+  return simple('Acordes simples (tríades) ou sem padrão claro de gênero: levada simples com fundamental no tempo.');
 }

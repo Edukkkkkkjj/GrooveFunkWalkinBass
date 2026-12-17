@@ -11,6 +11,7 @@ import { Why } from '../learn/Why';
 import { Score } from './Score';
 import { Grid } from './Grid';
 import { Fingerboard } from './Fingerboard';
+import { RecTag } from './RecTag';
 import { ALL_KEYS } from '../core/cifra';
 import { download, getAudio, saveProject } from './store';
 
@@ -198,7 +199,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
           <ol>{focus.todo.map(t => <li key={t}>{t}</li>)}</ol>
         </div>
       )}
-      {!focus && <h2>{project.title}</h2>}
+      {!focus && <h2>{project.title}{project.rec && <RecTag rec={project.rec} />}</h2>}
       <div className="transport">
         <button className="primary" onClick={() => void toggle()}>{playing ? '⏸ Pausar' : '▶ Tocar'}</button>
         <button onClick={() => { engine.stop(); setPlaying(false); }}>⏹ Parar</button>
@@ -234,8 +235,11 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
 
       <h3>Linha de baixo sobre a mesma base</h3>
       <div className="row wrap">
-        {VERSIONS.filter(v => (focus ? focus.versions.includes(v.id) : advanced || v.level <= 3) || v.id === project.version).map(v => (
-          <button key={v.id} className={project.version === v.id ? 'active' : ''} title={v.desc} onClick={() => change({ ...project, version: v.id })}>{v.name} <small>nível {v.level}</small></button>
+        {VERSIONS.filter(v => (focus ? focus.versions.includes(v.id) : advanced || v.level <= 3) || v.id === project.version || v.id === project.rec?.version).map(v => (
+          <span key={v.id} className={project.rec?.version === v.id ? 'rec' : undefined}>
+            {project.rec?.version === v.id && <i className="rec-badge">Estilo recomendado</i>}
+            <button className={project.version === v.id ? 'active' : ''} title={v.desc} onClick={() => change({ ...project, version: v.id })}>{v.name} <small>nível {v.level}</small></button>
+          </span>
         ))}
         {!focus && <button className={project.version === 'minha' ? 'active' : ''} onClick={() => change({ ...project, version: 'minha' })}>✎ Minha linha</button>}
       </div>
@@ -339,7 +343,14 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
           engine.stop(); setPlaying(false); select(null);
           change({ ...project, meter, chords: project.chords.map(c => ({ ...c, tick: Math.floor(c.tick / bar) * barTicks(meter) + Math.min(c.tick % bar, barTicks(meter) - PPQ / 2) })), pins: {}, myLine: [] });
         }}>{METERS.map(m => <option key={m}>{m}</option>)}</select></label>
-        <label>Levada <select value={project.style} onChange={e => change({ ...project, style: e.target.value as Project['style'], swing: e.target.value === 'swing' ? 0.64 : 0.5 })}><option value="simples">simples</option><option value="swing">swing</option><option value="funk">funk</option><option value="soul">soul</option><option value="bossa">bossa</option></select></label>
+        <span className="field">Levada{' '}
+          <span className="seg">{(['simples', 'swing', 'funk', 'soul', 'bossa'] as const).map(st => (
+            <span key={st} className={project.rec?.style === st ? 'rec' : undefined}>
+              {project.rec?.style === st && <i className="rec-badge">Estilo recomendado</i>}
+              <button className={project.style === st ? 'active' : ''} onClick={() => change({ ...project, style: st, swing: st === 'swing' ? 0.64 : 0.5 })}>{st}</button>
+            </span>
+          ))}</span>
+        </span>
         <label>Swing <input type="range" min={0.5} max={0.72} step={0.01} value={project.swing} onChange={e => change({ ...project, swing: +e.target.value })} />{Math.round(project.swing * 100)}%</label>
         <label>Timbre do cello <select value={project.cello} onChange={e => change({ ...project, cello: e.target.value as Project['cello'] })}><option value="cello">pizzicato</option><option value="cello-arco">arco</option></select></label>
         <label>Teclado <select value={project.keysSound} onChange={e => change({ ...project, keysSound: e.target.value as Project['keysSound'] })}><option value="piano">piano (sample)</option><option value="epiano">elétrico (sintético)</option></select></label>
@@ -349,7 +360,8 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
 
       <h3>Salvar e exportar</h3>
       <div className="row wrap">
-        <button onClick={() => { saveProject(project); setStatus('Projeto salvo neste navegador.'); }}>Salvar projeto</button>
+        <label>Nome <input value={project.title} onChange={e => change({ ...project, title: e.target.value })} style={{ minWidth: 220 }} /></label>
+        <button onClick={() => { saveProject({ ...project, title: project.title.trim() || 'Sem nome', mine: true }); setStatus('Projeto salvo neste navegador. Ele aparece em Biblioteca › Minhas músicas.'); }}>Salvar projeto</button>
         <button onClick={() => download(project.id + '.groovelab.json', JSON.stringify(project), 'application/json')}>Exportar projeto</button>
         <button onClick={exportMidi}>MIDI</button>
         <button onClick={() => void exportWav()}>WAV</button>

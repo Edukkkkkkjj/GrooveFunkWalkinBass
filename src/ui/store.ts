@@ -14,6 +14,7 @@ export const write = (k: string, v: unknown) => localStorage.setItem('groovelab.
 
 export const loadProjects = () => read<Record<string, Project>>('projects', {});
 export const saveProject = (p: Project) => write('projects', { ...loadProjects(), [p.id]: p });
+export const deleteProject = (id: string) => { const all = loadProjects(); delete all[id]; write('projects', all); };
 export const loadProgress = () => read<Record<string, Progress>>('progress', {});
 export const saveProgress = (id: string, p: Progress) => write('progress', { ...loadProgress(), [id]: p });
 

@@ -187,3 +187,18 @@ button.playing { outline: 3px solid var(--accent); outline-offset: 1px; }
 .whyview { margin-bottom: 6px; }
 .whyview button.on { outline: 2px solid #1c7ed6; }
 .why .map[hidden] { display: none; }
+
+/* Destaque do preset sugerido: borda vermelha fina e etiqueta no estilo de cabeçalho de planilha */
+.rec { position: relative; display: inline-block; border: 1px solid #e5484d; border-radius: 6px; margin-top: 16px; }
+.rec-badge { position: absolute; left: -1px; bottom: 100%; background: #e5484d; color: #fff; font: 600 10px/1 system-ui, sans-serif; font-style: normal; padding: 3px 6px; border-radius: 4px 4px 0 0; white-space: nowrap; pointer-events: none; }
+.rec > button { margin: 0; }
+.seg { display: inline-flex; gap: 6px; flex-wrap: wrap; vertical-align: middle; }
+.seg > span:not(.rec) { display: inline-block; margin-top: 16px; }
+.modal-bg { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; z-index: 50; }
+.modal { background: Canvas; color: CanvasText; border: 1px solid #8888; border-radius: 10px; padding: 18px 20px; max-width: 420px; }
+.modal .row { justify-content: flex-end; margin-top: 12px; }
+button.danger { background: #b3262b; color: #fff; }
+.search { width: 100%; max-width: 520px; padding: 8px 10px; margin: 6px 0 12px; }
+
+.rec-text { display: inline-block; padding: 3px 8px; font-size: 13px; }
+h2 > .rec { font-size: 15px; font-weight: 400; margin-left: 12px; vertical-align: middle; }

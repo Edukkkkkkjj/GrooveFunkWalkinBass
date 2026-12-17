@@ -56,7 +56,7 @@ function useSound(inst: Inst = 'cello') {
     if (first.rhythm) {
       // ritmo: um compasso de preparo, depois a nota Ré (3ª linha) com o metrônomo junto
       const items = parseRhythm(first.rhythm), notes = attacks(items);
-      const times = await engine.playRhythm(notes.map(n => ({ midi: 50, at: n.start, beats: n.beats })), first.bpm ?? 72, first.meter ?? 4, totalBeats(items));
+      const times = await engine.playRhythm(notes.map(n => ({ ...n, start: n.start + (first.swing && n.start % 1 === 0.5 ? first.swing - 0.5 : 0) })).map(n => (first.soft?.includes(n.index) ? { midi: 50, at: n.start, beats: n.beats, vel: 0.22, ratio: 0.3 } : { midi: 50, at: n.start, beats: n.beats, ...(first.staccato ? { ratio: 0.3 } : {}) })), first.bpm ?? 72, first.meter ?? 4, totalBeats(items));
       if (!times || mine !== turn.current) return [];
       const frame = () => {
         if (mine !== turn.current) return;

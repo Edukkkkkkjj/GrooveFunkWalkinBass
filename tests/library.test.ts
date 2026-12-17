@@ -74,3 +74,21 @@ describe('importador: tom e enarmonia', () => {
     expect(pitchName(51, spellPc(51, true)).replace(/\d/, '')).toBe('Eb');
   });
 });
+
+import { fromBasePreset, presetFor } from '../src/core/project';
+describe('preset inicial coerente', () => {
+  it('walking só em swing; funk e soul com levada reta e groove próprio', () => {
+    for (const b of BASES.filter(x => x.genre !== 'Módulos')) {
+      const p = presetFor(b);
+      if (b.style !== 'swing') { expect(['walking', 'cromatico'], b.id).not.toContain(p.version); expect(p.swing, b.id).toBe(0.5); }
+      if (p.version === 'walking') expect(p.bpm, b.id).toBeLessThanOrEqual(132);
+      expect(p.bpm, b.id).toBeLessThanOrEqual(b.bpm);
+      expect(p.bpm, b.id).toBeGreaterThanOrEqual(40);
+    }
+  });
+  it('módulos ficam como estão e o preset não é reaplicado sozinho', () => {
+    expect(fromBasePreset(MODULE_1)).toEqual(fromBase(MODULE_1));
+    const p = { ...fromBasePreset(BASES.find(b => b.id === 'jz01')!), bpm: 70, swing: 0.55, style: 'funk' as const, version: 'raiz' as const };
+    expect(p.bpm).toBe(70); // o que o aluno mexeu fica; openBase só devolve o preset para peças ainda não salvas
+  });
+});

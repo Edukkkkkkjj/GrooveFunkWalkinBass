@@ -20,6 +20,10 @@ export interface Project {
   subdivision: number; // cliques do metrônomo por pulso
   cello: 'cello' | 'cello-arco'; keysSound: 'piano' | 'epiano';
   recording?: RecordingRef;
+  /** Sugestão do preset ao abrir a peça: continua indicada mesmo depois que o aluno troca. */
+  rec?: { style: Style; version: VersionId; why?: string };
+  /** Salvo pelo aluno com nome próprio (Biblioteca › Minhas músicas). */
+  mine?: boolean;
 }
 
 export function fromBase(base: Base): Project {
@@ -28,6 +32,44 @@ export function fromBase(base: Base): Project {
     id: base.id, title: base.title, baseId: base.id, key: base.key, meter: base.meter, bpm: base.bpm, style: base.style, swing: base.swing,
     bars, chords: events, version: 'raiz', seed: 1, barSeeds: {}, pins: {}, myLine: [], subdivision: 2, cello: 'cello', keysSound: 'piano',
   };
+}
+
+/**
+ * Preset inicial coerente com o estilo, o nível e o andamento da base. Só vale ao ABRIR uma peça nova:
+ * depois disso nada reaplica o preset, e um projeto salvo volta exatamente como o aluno deixou.
+ * Walking só em swing de andamento confortável; funk/soul pedem levada reta e groove próprio; bossa, pulso de dois.
+ */
+export function presetFor(base: Base): Pick<Project, 'version' | 'bpm' | 'swing' | 'style'> {
+  const { style, level, bpm } = base;
+  let version: Project['version'];
+  if (style === 'swing') version = level <= 1 ? 'raiz' : level === 2 ? 'two' : bpm > 150 ? 'two' : level >= 4 && bpm <= 120 ? 'cromatico' : 'walking';
+  else if (style === 'funk') version = level <= 1 ? 'espacos' : level === 2 ? 'antecipacao' : level === 3 ? 'groove' : 'ghost';
+  else if (style === 'soul') version = level <= 1 ? 'raiz' : level === 2 ? 'inversoes' : 'groove';
+  else if (style === 'bossa') version = level <= 1 ? 'raiz' : 'two';
+  else version = 'raiz';
+  // limite de conforto para abrir: linhas mais densas começam um pouco mais devagar
+  const cap = ({ walking: 132, cromatico: 120, groove: 100, ghost: 92 } as Partial<Record<string, number>>)[version];
+  const open = cap ? Math.min(bpm, cap) : bpm;
+  // swing vira colcheia quase reta em andamento muito rápido; demais levadas são retas
+  const swing = style === 'swing' ? (open >= 160 ? 0.56 : open >= 140 ? 0.6 : base.swing) : 0.5;
+  return { version, bpm: open, swing, style };
+}
+
+/** Projeto novo de uma base com o preset coerente aplicado (módulos 1 a 4 e exercícios guiados ficam como estão). */
+/** Sugestão (levada + linha) e o motivo, para peças com gênero; os módulos não têm sugestão. */
+export function recFor(base: Base): Project['rec'] {
+  if (base.genre === 'Módulos') return undefined;
+  const p = presetFor(base);
+  return { style: p.style, version: p.version as VersionId, why: `${base.genre}, nível ${base.level}, ${base.bpm} BPM: levada ${p.style} com a linha mais natural para o estilo` };
+}
+export const fromBasePreset = (base: Base): Project => (base.genre === 'Módulos' ? fromBase(base) : { ...fromBase(base), ...presetFor(base), rec: recFor(base) });
+
+/** Gravações da Biblioteca: o gênero do catálogo sugere a linha (a bateria já vem na gravação). */
+export function recForGenre(genre: string): NonNullable<Project['rec']> {
+  const g = genre.toLowerCase();
+  const style: Style = g.includes('funk') ? 'funk' : g.includes('soul') || g.includes('r&b') ? 'soul' : g.includes('bossa') ? 'bossa' : g.includes('jazz') ? 'swing' : 'simples';
+  const version: VersionId = ({ simples: 'raiz', swing: 'two', funk: 'espacos', soul: 'raiz', bossa: 'two' } as Record<Style, VersionId>)[style];
+  return { style, version, why: `Gênero do catálogo (${genre}): linha simples para começar, já que não conhecemos os acordes com certeza.` };
 }
 
 function framed(notes: Note[], bar: number): Note[] {
