@@ -8,9 +8,9 @@ export interface StaffView {
   naturals?: number[]; // índices com bequadro escrito
   intervals?: boolean; // arcos T / S entre notas vizinhas
   rhythm?: string; meter?: number; count?: boolean; names?: boolean; // pauta de ritmo (rhythm.ts)
-  columns?: { t?: string[]; b?: string[]; label?: string }[]; signature?: string; // harmonia (GrandStaff)
+  columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[]; signature?: string; // harmonia (GrandStaff)
 }
-export interface Sound { label: string; notes: string[]; together?: boolean; bpm?: number; indices?: number[]; rhythm?: string; meter?: number; columns?: { t?: string[]; b?: string[]; label?: string }[] }
+export interface Sound { chords?: string[]; /* cifra de cada coluna, para a roda */ label: string; notes: string[]; together?: boolean; bpm?: number; indices?: number[]; rhythm?: string; meter?: number; columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[] }
 export interface Target { where: 'braço' | 'pauta'; note: string; anyOctave?: boolean }
 /** Quando o enunciado não fixa a oitava, qualquer uma vale. */
 export const matches = (given: string, target: string, anyOctave?: boolean) =>
@@ -21,6 +21,10 @@ export interface Step {
   find?: Target;
   pulse?: boolean;
   tap?: { bpm: number; beats: number; rhythm?: string };
+  /** Roda harmônica no lugar da pauta. `selector` deixa o aluno escolher o tom e a progressão. */
+  wheel?: { key: string; selector?: boolean; progression?: 'campo' | string };
+  /** Quadro curto de comparação. */
+  table?: { head: string[]; rows: string[][]; note?: string };
 }
 export interface Question {
   prompt: string; options?: string[]; answer: string; staff?: StaffView; sounds?: Sound[];

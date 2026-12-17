@@ -2,6 +2,7 @@
 import { Lesson, Question, Sound, StaffView, pick, shuffle } from './lessons';
 import { ScaleKind, chordNotes, bassNote, column, field, scale, word } from './harmony';
 import { signatureOf } from './GrandStaffData';
+import { FN_NAME, leadingChords, pretty, territory } from '../core/wheel';
 
 type Col = NonNullable<StaffView['columns']>[number];
 const seq = (notes: string[], labels?: string[]): Col[] => notes.map((n, i) => ({ b: [n], label: labels?.[i] ?? word(n) }));
@@ -155,19 +156,35 @@ const L7: Lesson = {
 };
 
 const DEGREES = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
-const fieldCols = (key: string) => field(key).map((c, i) => column(c, `${DEGREES[i]} ${c}`));
+const fieldCols = (key: string) => field(key).map((c, i) => column(c, `${DEGREES[i]} ${pretty(c)}`));
+/** Som com a cifra de cada coluna, para a bolinha da roda saber onde pousar. */
+const wheelSound = (label: string, chords: string[], bpm = 66): Sound => ({ label, notes: [], bpm, chords, columns: chords.map(c => column(c)) });
+const lead = leadingChords('C');
 const L8: Lesson = {
   id: '3.8', title: 'Campo harmônico', goal: 'saber quais acordes “moram” em uma tonalidade e o papel de I, IV e V.',
   steps: [
-    { kind: 'ideia', text: 'Montando uma tríade em cada grau da escala, só com notas dela, surge o CAMPO HARMÔNICO: a família de acordes da tonalidade.', staff: { columns: fieldCols('C') }, sounds: [sound('Os sete acordes', fieldCols('C'), 80)] },
-    { kind: 'veja', text: 'Em toda tonalidade maior a ordem é a mesma: I, IV e V maiores; ii, iii e vi menores; vii° diminuto.', staff: { columns: fieldCols('C') }, sounds: [sound('Ouvir', fieldCols('C'), 80)] },
+    { kind: 'ideia', text: 'Montando uma tríade em cada grau da escala, só com notas dela, surge o CAMPO HARMÔNICO: a família de acordes da tonalidade.', staff: { columns: fieldCols('C') }, sounds: [sound('Os sete acordes', fieldCols('C'), 64)] },
+    { kind: 'veja', text: 'Troque de tom e a receita não muda. Em Sol maior (um sustenido na armadura) a ordem é a mesma de Dó: M · m · m · M · M · m · °.', staff: { signature: 'G', columns: fieldCols('G') }, sounds: [sound('Sol maior', fieldCols('G'), 64)] },
+    { kind: 'veja', text: 'Na RODA DAS QUINTAS, de fora: acordes maiores; de dentro: os menores. Os sete do tom formam um bloco só, colorido por FUNÇÃO. Tônica (I, iii, vi): casa, repouso. Subdominante (ii, IV): sai de casa. Dominante (V, vii°): tensão que pede volta.', wheel: { key: 'C' }, sounds: [wheelSound('Os sete acordes', territory('C').map(f => f.symbol), 64)] },
+    { kind: 'ouça', text: `O vii° é o mais instável: ${pretty(lead.triad)} empilha duas terças menores (Si–Ré–Fá). Com a sétima (Lá) vira viiø, meio-diminuto: mais macio, mas ainda pede para resolver no I.`, wheel: { key: 'C' }, sounds: [wheelSound('vii° → I', [lead.triad, 'C'], 56), wheelSound('viiø → I', [lead.seventh, 'C'], 56)] },
+    { kind: 'ouça', text: 'Gire o tom e troque a progressão. I–IV–V, ii–V–I e I–vi–ii–V desenham o MESMO caminho na roda em qualquer tom. Ouça em dois tons e compare.', wheel: { key: 'C', selector: true, progression: 'ii–V–I' } },
     { kind: 'ouça', text: 'I é a casa, IV dá movimento, V cria tensão e volta para casa. Em Ré maior: D – G – A – D.', staff: { signature: 'D', columns: [column('D', 'I · casa'), column('G', 'IV · movimento'), column('A', 'V · tensão'), column('D', 'I · volta')] }, sounds: [sound('D G A D', [column('D'), column('G'), column('A'), column('D')], 56)] },
+    { kind: 'veja', text: 'Mais acordes por compasso não significa menos liberdade: cada estilo a coloca num lugar.', table: { head: ['Estilo', 'Acordes por compasso', 'Onde fica a liberdade'], rows: [
+      ['Funk (vamp)', '1 acorde por vários compassos', 'No ritmo: síncopes, notas fantasma, pausas'],
+      ['Pop e rock', '1 a 2, tríades', 'Pouca: fundamentais e padrão repetido'],
+      ['Blues', '1 por compasso (I, IV, V)', 'Na melodia e no balanço'],
+      ['Jazz (walking)', '2 a 4, com ii–V–I', 'Na harmonia: aproximações e substituições'],
+    ], note: 'Tendências gerais, não regras.' } },
     { kind: 'no violoncelo', text: 'As três fundamentais de Ré maior ficam à mão: o Ré e o Sol são cordas soltas; o Lá está no 1º dedo da corda Sol.', board: ['D3', 'G2', 'A2'], sounds: [{ label: 'D, G, A no baixo', notes: ['D3', 'G2', 'A2', 'D3'], bpm: 70 }] },
   ],
-  summary: ['Campo harmônico maior: I ii iii IV V vi vii°.', 'I casa, IV movimento, V tensão.', 'O baixista conduz essas fundamentais.'],
+  summary: ['Campo harmônico maior: I ii iii IV V vi vii°.', 'Tônica (I iii vi), subdominante (ii IV), dominante (V vii°).', 'O desenho na roda é igual em todos os tons.', 'O baixista conduz essas fundamentais.'],
   count: 7, pass: 6,
   quiz: r => {
     const key = pick(r, ['C', 'G', 'D', 'F', 'A']), chords = field(key), i = pick(r, [0, 1, 3, 4, 5]);
+    if (r() < 0.3) {
+      const f = territory(key)[pick(r, [1, 3, 4, 5])];
+      return { prompt: `Em ${KEY_WORD[key]} maior, o ${pretty(f.symbol)} (${f.roman}) tem função de…`, options: Object.values(FN_NAME), answer: FN_NAME[f.fn], retry: `${f.roman} é ${FN_NAME[f.fn]}: tônica = I iii vi, subdominante = ii IV, dominante = V vii°.`, explain: { signature: key, columns: fieldCols(key) } };
+    }
     return { prompt: `Em ${KEY_WORD[key]} maior, qual é o acorde do grau ${DEGREES[i]}?`, options: inOrder(r, chords[i], chords), answer: chords[i], retry: `Campo de ${KEY_WORD[key]} maior: ${chords.join(', ')}.`, explain: { signature: key, columns: fieldCols(key) } };
   },
 };

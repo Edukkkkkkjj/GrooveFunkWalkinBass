@@ -13,8 +13,14 @@ export const octaveUp = (n: string) => n.slice(0, -1) + (+n.slice(-1) + 1);
 
 /** Uma linha: o acorde na clave de Sol no 1º tempo, o baixo nota a nota na clave de Fá. */
 export const line = (bars: [string, string[]][]): Col[] =>
-  bars.flatMap(([symbol, notes]) => notes.map((n, i) => ({ t: i ? undefined : chordNotes(symbol), b: [n], label: i ? word(n) : `${symbol} · ${word(n)}` })));
-const sound = (label: string, columns: Col[], bpm = 80): Sound => ({ label, notes: [], columns, bpm });
+  bars.flatMap(([symbol, notes], bar) => notes.map((n, i) => {
+    const four = notes.length === 4; // 4 notas = 4 semínimas no baixo sob uma semibreve no acorde
+    return {
+      t: i ? undefined : chordNotes(symbol), b: [n], label: i ? word(n) : `${symbol} · ${word(n)}`,
+      ...(four ? { bf: 'q' as const, ...(i ? {} : { tf: 'w' as const }) } : {}), ...(bar && !i ? { bar: true } : {}),
+    };
+  }));
+const sound = (label: string, columns: Col[], bpm = 64): Sound => ({ label, notes: [], columns, bpm });
 const view = (columns: Col[]): StaffView => ({ columns });
 const bass = (notes: string[]): Col[] => notes.map(n => ({ b: [n], label: word(n) }));
 
@@ -105,7 +111,7 @@ const L5: Lesson = {
   id: '4.5', title: 'Uma nota por tempo', goal: 'preencher o compasso com quatro notas do acorde, incluindo a oitava.',
   steps: [
     { kind: 'ideia', text: 'Quatro tempos, quatro notas: 1, 3, 5 e a OITAVA (a fundamental mais aguda). Já parece um walking.', staff: view(line([['C', shape('uma nota por tempo', 'C')]])), sounds: [sound('1-3-5-8 em C', line([['C', shape('uma nota por tempo', 'C')]]), 90)] },
-    { kind: 'veja', text: 'Sobre G e C em sequência, sem parar entre os compassos.', staff: view(line([['G', shape('uma nota por tempo', 'G')], ['C', shape('uma nota por tempo', 'C')]])), sounds: [sound('G e C', line([['G', shape('uma nota por tempo', 'G')], ['C', shape('uma nota por tempo', 'C')]]), 96)] },
+    { kind: 'veja', text: 'Sobre G e C em sequência, sem parar entre os compassos.', staff: view(line([['G', shape('uma nota por tempo', 'G')], ['C', shape('uma nota por tempo', 'C')]])), sounds: [sound('G e C', line([['G', shape('uma nota por tempo', 'G')], ['C', shape('uma nota por tempo', 'C')]]), 72)] },
     { kind: 'no violoncelo', text: 'G em 1ª posição: Sol solto, Si, Ré solto, Sol.', board: shape('uma nota por tempo', 'G'), sounds: [{ label: 'Sol, Si, Ré, Sol', notes: shape('uma nota por tempo', 'G'), bpm: 80 }] },
     { kind: 'experimente', text: 'Clique na oitava de G (o Sol mais agudo, na corda Ré).', find: { where: 'braço', note: octaveUp(tones('G')[0]) } },
   ],
@@ -118,8 +124,8 @@ const ii = line([['C', ['C3', 'E3', 'G3', 'E3']], ['Am', ['A2', 'C3', 'E3', 'C3'
 const L6: Lesson = {
   id: '4.6', title: 'Uma linha simples', goal: 'aplicar um mesmo padrão a uma progressão inteira.',
   steps: [
-    { kind: 'ideia', text: 'Uma linha nasce de um PADRÃO repetido sobre cada acorde. Aqui: 1-3-5-3 em C – Am – F – G.', staff: view(ii), sounds: [sound('A linha completa', ii, 96)] },
-    { kind: 'ouça', text: 'Compare o mesmo trecho só com fundamentais: a harmonia é igual, o movimento é outro.', staff: view(ii), sounds: [sound('Só fundamentais', line([['C', shape('fundamental', 'C')], ['Am', shape('fundamental', 'Am')], ['F', shape('fundamental', 'F')], ['G', shape('fundamental', 'G')]]), 96), sound('Padrão 1-3-5-3', ii, 96)] },
+    { kind: 'ideia', text: 'Uma linha nasce de um PADRÃO repetido sobre cada acorde. Aqui: 1-3-5-3 em C – Am – F – G.', staff: view(ii), sounds: [sound('A linha completa', ii, 72)] },
+    { kind: 'ouça', text: 'Compare o mesmo trecho só com fundamentais: a harmonia é igual, o movimento é outro.', staff: view(ii), sounds: [sound('Só fundamentais', line([['C', shape('fundamental', 'C')], ['Am', shape('fundamental', 'Am')], ['F', shape('fundamental', 'F')], ['G', shape('fundamental', 'G')]]), 72), sound('Padrão 1-3-5-3', ii, 72)] },
     { kind: 'experimente', text: 'Depois do G volta o C. Clique na fundamental que começa a volta.', find: { where: 'braço', note: 'C3', anyOctave: true } },
   ],
   summary: ['Padrão + progressão = linha.', 'Mantenha o padrão antes de variar.'],

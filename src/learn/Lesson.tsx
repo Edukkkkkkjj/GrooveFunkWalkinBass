@@ -10,6 +10,9 @@ import { attacks, parseRhythm, totalBeats } from './rhythm';
 import { useStage } from './useStage';
 import { NOTE_COLORS } from './motion';
 import { midiOf, noteFromMidi, noteWord, pitch } from './theory';
+import { HarmonicWheel } from './Wheel';
+import { column } from './harmony';
+import { PROGRESSIONS, WHEEL_KEYS, degreesToChords, pretty, territory, tonicLabel } from '../core/wheel';
 
 const midi = (note: string) => midiOf(pitch(note));
 
@@ -34,7 +37,7 @@ function useSound(inst: Inst = 'cello') {
       // harmonia: cada coluna soa junta (piano no acorde, violoncelo no baixo)
       const beat = 60 / (first.bpm ?? 96), cols = first.columns;
       const t0 = await engine.playTimed(cols.flatMap((c, i) => [
-        ...(c.t ?? []).map(n => ({ midi: midi(n), at: i * beat, dur: beat * 0.95, inst: 'piano' as const })),
+        ...(c.t ?? []).map(n => ({ midi: midi(n), at: i * beat, dur: beat * 0.95 * (c.tf === 'w' ? 4 : c.tf === 'h' ? 2 : 1), inst: 'piano' as const })),
         ...(c.b ?? []).map(n => ({ midi: midi(n), at: i * beat, dur: beat * 0.95, inst: 'cello' as const })),
       ]));
       if (t0 === null || mine !== turn.current) return [];
@@ -177,6 +180,35 @@ function Tap({ bpm, beats, rhythm, onDone }: { bpm: number; beats: number; rhyth
   );
 }
 
+
+/** Roda harmônica da aula: a bolinha segue o acorde que soa; com `selector`, o aluno gira o tom e troca a progressão. */
+function WheelStage({ spec, sounds, play, active, playing }: { spec: NonNullable<Step['wheel']>; sounds?: Sound[]; play: (...s: Sound[]) => Promise<number[]>; active: Playing | null; playing: string | null }) {
+  const [key, setKey] = useState(spec.key);
+  const [prog, setProg] = useState(spec.progression ?? 'campo');
+  const chords = prog === 'campo' ? territory(key).map(f => f.symbol) : degreesToChords(prog, key);
+  const labels = prog === 'campo' ? territory(key).map(f => `${f.roman} ${pretty(f.symbol)}`) : chords.map(pretty);
+  const generated: Sound = { label: prog === 'campo' ? 'Os sete acordes' : prog, notes: [], bpm: prog === 'campo' ? 80 : 66, chords, columns: chords.map((c, i) => column(c, labels[i])) };
+  const list = spec.selector || !sounds ? [generated] : sounds;
+  const now = active?.sound.chords ? active.sound.chords[active.i] : null;
+  return (
+    <div className="wheelstage">
+      <HarmonicWheel tonic={key} active={now} resetKey={prog} />
+      <div className="wcontrols">
+        {spec.selector && (
+          <>
+            <label>Tom <select aria-label="Tom" value={key} onChange={e => setKey(e.target.value)}>
+              {WHEEL_KEYS.map(k => <option key={k} value={k}>{tonicLabel(k)} maior</option>)}
+            </select></label>
+            {['campo', ...PROGRESSIONS].map(p => <button key={p} className={p === prog ? 'on' : ''} onClick={() => setProg(p)}>{p === 'campo' ? 'Campo' : p}</button>)}
+          </>
+        )}
+        {list.map(s => <button key={s.label} className={'primary' + (playing === s.label ? ' playing' : '')} onClick={() => void play(s)}>▶ {s.label}</button>)}
+      </div>
+      {spec.selector && <p className="hint">{prog === 'campo' ? 'Troque o tom: a moldura gira, mas a forma é sempre a mesma.' : `${chords.map(pretty).join(' – ')}: o desenho na roda é o mesmo em qualquer tom.`}</p>}
+    </div>
+  );
+}
+
 /** Palco da aula: a mesma pauta atravessa os passos; só o que muda entra animado. */
 function LessonStage({ lessonId, index, step, onSolved }: { lessonId: string; index: number; step: Step; onSolved: () => void }) {
   const [inst, setInst] = useState<Inst>('cello');
@@ -190,9 +222,10 @@ function LessonStage({ lessonId, index, step, onSolved }: { lessonId: string; in
   useLayoutEffect(() => () => stop(), [index]); // trocar de passo cala o anterior
   // cada nota nova soa no instante em que pousa na pauta
   useStage(box, `${lessonId}-${index}`, replay, fresh =>
-    play({ label: 'entrada', notes: fresh.map(f => f.note), indices: fresh.map(f => f.index), bpm: step.sounds?.[0].bpm ?? (step.staff?.lines === false ? 60 : 84) }));
+    play({ label: 'entrada', notes: fresh.map(f => f.note), indices: fresh.map(f => f.index), bpm: step.sounds?.[0].bpm ?? (step.staff?.lines === false ? 60 : 84) }),
+    step.staff?.columns && step.sounds && !step.tap ? () => play(step.sounds![0]) : undefined);
 
-  useEffect(() => { if ((step.staff?.rhythm || step.staff?.columns) && step.sounds && !step.tap) void play(step.sounds[0]); }, [index]);
+  useEffect(() => { if (step.staff?.rhythm && step.sounds && !step.tap) void play(step.sounds[0]); }, [index]);
   const lit = active && !active.sound.together ? active.sound.notes[active.i] : undefined;
   // se o som é a própria pauta, destaca pela posição (notas repetidas acendem uma a uma)
   const shown = step.staff?.notes;
@@ -215,17 +248,24 @@ function LessonStage({ lessonId, index, step, onSolved }: { lessonId: string; in
       <div className={board && step.staff ? 'visual two' : 'visual'} ref={box}>
         {step.staff && <Staff key={step.find?.where === 'pauta' ? `pick${index}` : 'stage'} colored view={shownStaff!} active={staffIndex} onPick={step.find?.where === 'pauta' ? n => { void engine.preview(midi(n)); answer(n); } : undefined} />}
         {board && <Board rules={rulesFor(lessonId)} notes={step.find?.where === 'braço' ? [] : board} lit={lit} onPick={step.find?.where === 'braço' ? m => answer(noteFromMidi(m)) : undefined} />}
+        {step.wheel && <WheelStage key={`${lessonId}-${index}`} spec={step.wheel} sounds={step.sounds} play={play} active={active} playing={playing} />}
+        {step.table && (
+          <figure className="compare-box">
+            <table className="compare"><thead><tr>{step.table.head.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{step.table.rows.map(r => <tr key={r[0]}>{r.map((c, i) => i ? <td key={i}>{c}</td> : <th key={i} scope="row">{c}</th>)}</tr>)}</tbody></table>
+            {step.table.note && <figcaption>{step.table.note}</figcaption>}
+          </figure>
+        )}
         {step.pulse && step.sounds && <Pulse sounds={step.sounds} active={active} />}
       </div>
       <div className="row center">
-        {(step.staff || step.sounds) && !step.find && <button className={playing === 'entrada' ? 'playing' : ''} onClick={() => {
+        {(step.staff || step.sounds) && !step.find && !step.wheel && <button className={playing === 'entrada' ? 'playing' : ''} onClick={() => {
           if (step.staff?.columns && step.sounds) void play(step.sounds[0]);
           else if (step.staff?.rhythm) void play(step.sounds?.[0] ?? { label: 'entrada', notes: [], rhythm: step.staff.rhythm, meter: step.staff.meter, bpm: step.tap?.bpm });
           else if (!step.staff?.notes && step.sounds) void play(step.sounds[0]);
           else setReplay(replay + 1);
         }}>▶ Reproduzir</button>}
-        {step.sounds?.map(s => <button key={s.label} className={playing === s.label ? 'playing' : ''} onClick={() => void play(s)}>♪ {s.label}</button>)}
-        {step.sounds && !step.staff?.rhythm && !step.staff?.columns && <select aria-label="Timbre" value={inst} onChange={e => { stop(); setInst(e.target.value as Inst); }}><option value="cello">pizzicato</option><option value="cello-arco">arco</option></select>}
+        {!step.wheel && step.sounds?.map(s => <button key={s.label} className={playing === s.label ? 'playing' : ''} onClick={() => void play(s)}>♪ {s.label}</button>)}
+        {step.sounds && !step.wheel && !step.staff?.rhythm && !step.staff?.columns && <select aria-label="Timbre" value={inst} onChange={e => { stop(); setInst(e.target.value as Inst); }}><option value="cello">pizzicato</option><option value="cello-arco">arco</option></select>}
       </div>
       {step.tap && <Tap key={index} {...step.tap} onDone={r => {
         const enough = r.hits >= step.tap!.beats - (step.tap!.rhythm ? 1 : 2) && r.extra <= 2;

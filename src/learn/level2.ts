@@ -41,7 +41,7 @@ const L1: Lesson = {
     { kind: 'veja', text: 'SEMÍNIMA: bolinha cheia com haste. Dura 1 tempo. Quatro semínimas, um som em cada pulso.', staff: view('q q q q', 4, { names: true }), sounds: [play('q q q q')] },
     { kind: 'veja', text: 'MÍNIMA: bolinha vazada com haste. Dura 2 tempos: você toca no 1 e sustenta pelo 2.', staff: view('h h', 4, { names: true }), sounds: [play('h h')] },
     { kind: 'veja', text: 'SEMIBREVE: bolinha vazada, sem haste. Dura 4 tempos: uma arcada longa.', staff: view('w', 4, { names: true }), sounds: [play('w')] },
-    { kind: 'no violoncelo', text: 'Na corda Ré solta, com o arco: semibreve usa o arco inteiro devagar; semínima usa um pedaço a cada pulso. Ouça a diferença.', staff: view('w | q q q q', 4), sounds: [play('w | q q q q')] },
+    { kind: 'no violoncelo', text: 'Na corda Ré solta, com o arco: semibreve usa o arco inteiro devagar; semínima usa um pedaço a cada pulso. A demonstração soa em piano, só para marcar a duração.', staff: view('w | q q q q', 4), sounds: [play('w | q q q q')] },
     { kind: 'experimente', text: 'Toque o ritmo: ouça os 4 cliques de preparo e marque só o INÍCIO de cada nota.', staff: view('q q h | h q q', 4), tap: { bpm: 66, beats: 6, rhythm: 'q q h | h q q' } },
   ],
   summary: ['Semibreve = 4 tempos, mínima = 2, semínima = 1.', 'Cada figura vale o dobro da seguinte.', 'Sustentar é contar até o fim da figura.'],

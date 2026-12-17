@@ -10,7 +10,7 @@ type Positions = Map<string, { x: number; y: number }>;
  * @param scene identifica o passo; @param replay repete a entrada do mesmo passo
  * @param soundNotes recebe as notas novas (na ordem da tela) e toca: devolve quando cada uma soa
  */
-export function useStage(box: RefObject<HTMLElement | null>, scene: string, replay: number, soundNotes: (notes: { note: string; index: number }[]) => Promise<number[]>) {
+export function useStage(box: RefObject<HTMLElement | null>, scene: string, replay: number, soundNotes: (notes: { note: string; index: number }[]) => Promise<number[]>, soundColumns?: () => Promise<number[]>) {
   const memory = useRef<{ scene: string; before: Positions; now: Positions }>({ scene: '', before: new Map(), now: new Map() });
 
   useLayoutEffect(() => {
@@ -19,7 +19,7 @@ export function useStage(box: RefObject<HTMLElement | null>, scene: string, repl
     const nodes = new Map<string, SVGGElement>();
     const items: Item[] = [...svg.querySelectorAll<SVGGElement>('[data-id]')].map(g => {
       nodes.set(g.dataset.id!, g);
-      return { id: g.dataset.id!, layer: g.dataset.layer as Layer, x: +g.dataset.x!, y: +g.dataset.y! };
+      return { id: g.dataset.id!, layer: g.dataset.layer as Layer, x: +g.dataset.x!, y: +g.dataset.y!, col: g.dataset.col !== undefined ? +g.dataset.col : undefined };
     });
     const mem = memory.current;
     if (mem.scene !== scene) { mem.before = mem.now; mem.scene = scene; }
@@ -32,16 +32,19 @@ export function useStage(box: RefObject<HTMLElement | null>, scene: string, repl
     const reset = (g: SVGGElement) => { g.removeAttribute('transform'); g.removeAttribute('filter'); g.style.opacity = ''; };
     const showAll = () => { nodes.forEach(reset); filters.forEach(f => f.remove()); };
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) diff.fresh.forEach(i => { nodes.get(i.id)!.style.opacity = '0'; });
+    const byColumn = !!soundColumns && items.some(i => i.col !== undefined);
+    // na pauta de harmonia a 1ª coluna já nasce montada; o resto espera o seu instante
+    if (!still) diff.fresh.forEach(i => { if (!(byColumn && i.col === 0)) nodes.get(i.id)!.style.opacity = '0'; });
 
     const run = async () => {
       await engine.init();
       if (dead) return; // o passo já mudou: nada de som atrasado
       const starts = newNotes.length ? await soundNotes(newNotes) : [];
+      const colStarts = byColumn ? await soundColumns!() : undefined;
       if (dead || still) return showAll();
       const ctx = engine.ctx!;
       const latency = ctx.outputLatency || ctx.baseLatency || 0;
-      const list: (Cue & { g: SVGGElement; blur: SVGFEGaussianBlurElement })[] = cues(diff, ctx.currentTime - latency + 0.05, starts).map((c, i) => {
+      const list: (Cue & { g: SVGGElement; blur: SVGFEGaussianBlurElement })[] = cues(diff, ctx.currentTime - latency + 0.05, starts, colStarts?.length ? colStarts.map(t => t) : undefined).map((c, i) => {
         const filter = document.createElementNS(NS, 'filter');
         const id = `mb-${scene}-${replay}-${i}`.replace(/[^\w-]/g, '_');
         // área em coordenadas da pauta: linhas retas têm altura zero e sumiriam com a área padrão

@@ -2,7 +2,7 @@
 import type { Artic } from '../core/generator';
 
 export type SampleInst = 'cello' | 'cello-arco' | 'double-bass' | 'piano';
-interface Entry { midi: number; velocityLayer: number; peak: number; confidence: number; buffer: AudioBuffer; rms: number; onset: number }
+interface Entry { midi: number; velocityLayer: number; peak: number; fpeak: number; confidence: number; buffer: AudioBuffer; rms: number; onset: number }
 
 /** Nível médio do corpo da nota e onde o som realmente começa (arcadas têm entrada lenta). */
 function measure(buffer: AudioBuffer) {
@@ -11,11 +11,47 @@ function measure(buffer: AudioBuffer) {
   const rms = rmsOf(Math.min(Math.floor(sr * 0.3), d.length), Math.min(sr, d.length));
   let onset = 0;
   for (let i = 0; i + hop < Math.min(d.length, sr); i += hop) if (rmsOf(i, i + hop) > rms * 0.25) { onset = Math.max(0, i - hop) / sr; break; }
-  return { rms, onset };
+  let peak = 0;
+  for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  return { rms, onset, fpeak: peak || 1 };
 }
 
 /** Nível do arco (som sustentado), calibrado para soar junto do pizzicato sem estourar. */
-const ARCO_RMS = 0.075;
+const ARCO_RMS = 0.16;
+
+/**
+ * Causa do timbre ardido do arco: nas amostras os parciais 4º a 7º chegam a 0 dB e, nas graves, o fundamental fica
+ * 8 a 18 dB abaixo deles (medido por FFT). Cada amostra é refiltrada uma vez, ao carregar, acompanhando a própria altura:
+ * passa-baixa suave bem acima da região nasal, um corte leve nos parciais nasais e reforço do fundamental nas graves.
+ * O nível é medido depois do filtro (RMS) e o pico é limitado em playPitched.
+ */
+/** `low` vale para as graves (até Dó3), `high` para as agudas (de Dó4 em diante); no meio, mistura gradual. */
+export const BOW_TONE = { nasal: 5.5, rawBelow: 55, bassTrim: 0.6, lowpass: { low: 8, high: 14 }, nasalDb: { low: -4, high: -2 }, presenceDb: { low: 0, high: 4 } };
+const NASAL_X = BOW_TONE.nasal;
+/** Graves (abaixo de Sol♯2) tocam o som ORIGINAL, sem filtro; só o volume cai um pouco (bassTrim, 1 = igual). */
+const bassTrim = (midi: number) => 1 - (1 - BOW_TONE.bassTrim) * Math.min(1, Math.max(0, (60 - midi) / 12));
+const mix = (v: { low: number; high: number }, midi: number) => v.low + (v.high - v.low) * Math.min(1, Math.max(0, (midi - 48) / 12));
+async function softenBow(buffer: AudioBuffer, midi: number): Promise<AudioBuffer> {
+  if (typeof OfflineAudioContext === 'undefined' || midi < BOW_TONE.rawBelow) return buffer;
+  const f0 = midiHz(midi);
+  const off = new OfflineAudioContext(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+  const src = off.createBufferSource();
+  src.buffer = buffer;
+  const chain: BiquadFilterNode[] = [];
+  const add = (type: BiquadFilterType, freq: number, gain = 0, q = 1) => {
+    const f = off.createBiquadFilter();
+    f.type = type; f.frequency.value = Math.min(freq, 18000); f.gain.value = gain; f.Q.value = q;
+    chain.push(f);
+  };
+  add('lowpass', Math.min(9000, Math.max(1200, f0 * mix(BOW_TONE.lowpass, midi))), 0, -3.01); // 2ª ordem, sem pico (Q do passa-baixa é em dB)
+  if (BOW_TONE.presenceDb.high) add('peaking', 2400, mix(BOW_TONE.presenceDb, midi), 0.7);                                    // presença e brilho do arco (crina na corda)
+  add('peaking', f0 * NASAL_X, mix(BOW_TONE.nasalDb, midi), 0.9);                               // abaixa a região nasal (4º a 7º parciais)
+  let node: AudioNode = src;
+  for (const f of chain) { node.connect(f); node = f; }
+  node.connect(off.destination);
+  src.start();
+  return off.startRendering();
+}
 const bank: Partial<Record<SampleInst, Entry[]>> = {};
 
 export const loaded = (i: SampleInst) => !!bank[i]?.length;
@@ -27,7 +63,8 @@ export async function loadInstrument(ctx: BaseAudioContext, inst: SampleInst): P
     const list = manifest.instruments[inst] as { file: string; midi: number; velocityLayer: number; peak: number; confidence: number }[];
     bank[inst] = await Promise.all(list.map(async e => {
       const data = await (await fetch('/library/instruments/' + e.file)).arrayBuffer();
-      const buffer = await ctx.decodeAudioData(data);
+      let buffer = await ctx.decodeAudioData(data);
+      if (inst === 'cello-arco') buffer = await softenBow(buffer, e.midi);
       return { ...e, buffer, ...measure(buffer) };
     }));
     return true;
@@ -113,7 +150,7 @@ export function playPitched(ctx: BaseAudioContext, out: AudioNode, inst: SampleI
   // nunca passar do fim do arquivo (cortaria em seco)
   const longest = (best.buffer.duration - offset) / src.playbackRate.value - release - 0.02;
   const length = Math.min(artic === 'staccato' || !bowed ? hold : dur, longest);
-  const level = bowed ? (gain * ARCO_RMS) / Math.max(0.01, best.rms) : (gain * 0.7) / Math.max(0.05, best.peak);
+  const level = bowed ? bassTrim(midi) * Math.min((gain * ARCO_RMS) / Math.max(0.01, best.rms), (gain * 0.85) / best.fpeak) : (gain * 0.7) / Math.max(0.05, best.peak);
   src.connect(envelope(ctx, out, time, level, length, release, attack));
   src.start(time, offset);
   src.stop(time + Math.max(length, attack) + release + 0.02);

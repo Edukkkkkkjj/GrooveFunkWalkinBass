@@ -373,13 +373,14 @@ export class Engine {
   }
 
   /** Ritmo de aula com metrônomo no mesmo relógio. `events` em tempos; `midi` nulo = só o metrônomo. */
-  async playRhythm(events: { midi: number | null; at: number; beats: number }[], bpm: number, meter: number, total: number) {
+  /** Piano por padrão: nota que decai naturalmente e soa limpa; o arco continua disponível. */
+  async playRhythm(events: { midi: number | null; at: number; beats: number }[], bpm: number, meter: number, total: number, inst: SampleInst = 'piano') {
     if (this.playing) this.stop();
-    const out = await this.claim(['cello-arco']);
+    const out = await this.claim([inst]);
     if (!out) return null;
     const beat = 60 / bpm, count = this.ctx!.currentTime + 0.3, t0 = count + meter * beat;
     for (let i = 0; i < meter + Math.ceil(total); i++) playClick(this.ctx!, out, i % meter === 0 ? 'um' : 'tempo', count + i * beat);
-    events.forEach(e => { if (e.midi !== null) playPitched(this.ctx!, out, 'cello-arco', e.midi, t0 + e.at * beat, e.beats * beat * 0.92, 0.85); });
+    events.forEach(e => { if (e.midi !== null) playPitched(this.ctx!, out, inst, e.midi, t0 + e.at * beat, e.beats * beat * 0.92, 0.85); });
     return { count, starts: events.map(e => t0 + e.at * beat), end: t0 + total * beat };
   }
 

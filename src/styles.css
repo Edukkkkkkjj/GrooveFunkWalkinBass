@@ -79,6 +79,7 @@ button.big { font-size: 18px; padding: 12px 28px; }
 .lstaff .sline.mark { stroke: #e8590c; stroke-width: 3.5; }
 .lstaff .ink { fill: #111; }
 .lstaff .hot { fill: #e8590c; }
+.lstaff .hot .sline.stem { stroke: #e8590c; stroke-width: 2.2; }
 .lstaff .mark-space { fill: #1c7ed640; }
 .lstaff .staff-label { font-size: 13px; fill: #495057; }
 .lstaff .staff-label.hot { fill: #e8590c; font-weight: bold; }
@@ -153,3 +154,36 @@ button.playing { outline: 3px solid var(--accent); outline-offset: 1px; }
 .choices .lstaff { width: 100%; }
 .lstaff.wide { max-width: 100%; width: 100%; }
 .lstaff.wide .count { font-size: 17px; }
+
+/* Roda harmônica */
+.wheel { margin: 0; display: grid; gap: 6px; justify-items: center; }
+.wheel svg { width: 100%; max-width: min(430px, 56vh); height: auto; background: #fff; border-radius: 50%; }
+.wheel .wchord { font-size: 19px; font-weight: 700; }
+.wheel .wchord.small { font-size: 16px; }
+.wheel .wtag { font-size: 11px; font-weight: 700; }
+.wheel .wcenter { font-size: 26px; font-weight: 800; fill: #212529; }
+.wheel .wcenter.sub { font-size: 13px; font-weight: 600; fill: #495057; }
+.wheel .wslot path { transition: fill .45s; }
+.wheel .wframe { transition: transform .7s cubic-bezier(.3, .7, .2, 1); pointer-events: none; }
+.wheel .wpath { stroke: #e8590c; stroke-width: 4; stroke-linecap: round; pointer-events: none; }
+.wheel .wball, .wheel .wtrail { pointer-events: none; }
+.wheel .wball { transition: transform .12s cubic-bezier(.2, .7, .2, 1); }
+.wheel .wdot { fill: #e8590c; stroke: #fff; stroke-width: 3; }
+.wheel .wblur { fill: #e8590c; opacity: .3; filter: blur(3px); }
+.wheel .wtrail { fill: #e8590c; filter: blur(2px); }
+.wlegend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 12px; color: #ced4da; }
+.wlegend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.wlegend i.dash { background: none; border: 2px dashed #c92a2a; width: 9px; height: 9px; }
+.wcontrols { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.wcontrols button.on { outline: 2px solid #1c7ed6; }
+.compare-box { margin: 0; flex: 1 1 100%; display: grid; gap: 8px; justify-items: center; }
+.compare { border-collapse: collapse; width: 100%; font-size: 14px; background: #16181d; color: #e9ecef; border-radius: 8px; overflow: hidden; }
+.compare th, .compare td { border: 1px solid var(--line, #343a40); padding: 8px 12px; text-align: left; vertical-align: top; }
+.compare thead th { background: #23262d; color: #fff; }
+.compare tbody th { color: #ffa94d; white-space: nowrap; }
+.compare-box figcaption { font-size: 13px; color: #adb5bd; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .wheel .wball, .wheel .wtrail, .wheel .wframe, .wheel .wslot path { transition: none !important; } }
+.why .wheel svg { max-width: 230px; }
+.whyview { margin-bottom: 6px; }
+.whyview button.on { outline: 2px solid #1c7ed6; }
+.why .map[hidden] { display: none; }

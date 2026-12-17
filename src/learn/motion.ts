@@ -6,7 +6,7 @@ export const NOTE_COLORS = ['#e03131', '#e8590c', '#b08900', '#2b8a3e', '#1971c2
 export type Layer = 'space' | 'line' | 'clef' | 'ref' | 'note' | 'fig';
 export const ENTER = 0.45; // segundos que dura uma entrada
 
-export interface Item { id: string; layer: Layer; x: number; y: number }
+export interface Item { id: string; layer: Layer; x: number; y: number; col?: number }
 export interface Cue { id: string; kind: 'enter' | 'move'; layer: Layer; start: number; dx: number; dy: number }
 
 const ORDER: Layer[] = ['line', 'space', 'clef', 'ref', 'note', 'fig'];
@@ -28,10 +28,16 @@ export function diffScene(before: Map<string, { x: number; y: number }>, items: 
  * Agenda as entradas a partir de `t0` (relógio de áudio). `noteStarts` são os instantes em que
  * cada nota nova soa: a animação começa antes, para a nota "pousar" junto com o som.
  */
-export function cues(diff: ReturnType<typeof diffScene>, t0: number, noteStarts: number[] = []): Cue[] {
+export function cues(diff: ReturnType<typeof diffScene>, t0: number, noteStarts: number[] = [], colStarts?: number[]): Cue[] {
   let t = t0, n = 0;
   const out: Cue[] = diff.moved.map(m => ({ id: m.id, kind: 'move', layer: m.layer, start: t0, dx: m.dx, dy: m.dy }));
   for (const it of diff.fresh) {
+    // pauta de harmonia: a estrutura entra junta e cada coluna pousa no instante em que soa (a 1ª já está montada)
+    if (colStarts) {
+      if (it.col === undefined) { out.push({ id: it.id, kind: 'enter', layer: it.layer, start: t0, dx: 0, dy: 0 }); continue; }
+      if (it.col > 0 && colStarts[it.col] !== undefined) out.push({ id: it.id, kind: 'enter', layer: it.layer, start: colStarts[it.col] - ENTER, dx: 0, dy: -36 });
+      continue;
+    }
     const sounded = it.layer === 'note' ? noteStarts[n++] : undefined;
     const start = sounded !== undefined ? sounded - ENTER : t;
     out.push({ id: it.id, kind: 'enter', layer: it.layer, start, dx: it.layer === 'note' || it.layer === 'fig' ? 0 : -90, dy: it.layer === 'note' || it.layer === 'fig' ? -90 : 0 });
