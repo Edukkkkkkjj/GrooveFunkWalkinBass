@@ -218,10 +218,7 @@ const L8: Lesson = {
 export const LEVEL1: Lesson[] = [L1, L2, L3, L4, L5, L6, L7, L8];
 
 /** O que ainda NÃO tem aula (atualizado em 17/12/2026, depois dos níveis 7 a 10). */
-export const PLANNED: { level: number; title: string; units: string[]; inApp: string }[] = [
-  { level: 9, title: 'Estilos: afrobeat e fusion', units: ['Afrobeat e fusion'],
-    inApp: 'Os estilos do Nível 9 (blues, jazz, soul, funk, R&B, bossa, rock/pop/disco, reggae, samba, samba-reggae, tribais, baião/xote/maracatu e gospel/spiritual) já têm aula. Afrobeat e fusion ainda não têm base nem aula.' },
-];
+export const PLANNED: { level: number; title: string; units: string[]; inApp: string }[] = []; // nada pendente: níveis 1 a 10 completos inApp: string }[] = [
 
 const key = (q: Question) => [q.prompt, q.answer, q.staff?.clef, q.staff?.notes?.join(), q.staff?.rhythm, q.choices?.join(), q.staff?.signature, JSON.stringify(q.staff?.columns), q.sounds?.map(s => s.notes.join() + s.bpm + s.rhythm + JSON.stringify(s.columns)).join()].join('|');
 

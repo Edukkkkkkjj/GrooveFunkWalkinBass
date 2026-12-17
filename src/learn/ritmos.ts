@@ -65,4 +65,10 @@ export const LEVEL9_RITMOS: Lesson[] = [
     { name: 'ijexá', rhythm: 'q. e e e | e e e e e e', weight: 'ternário com colcheias contínuas' },
   ], 'Gospel e Negro Spiritual usam compassos em 6/8 e 12/8: três colcheias por tempo, como uma respiração. O R&B vocal apoia o 2 e o 4 (palmas). O baixo segura o chão e deixa a voz falar.',
   'Dó (C2) no 1 e Sol (G2) no 2 (6/8), notas longas com o arco. No groove em 4/4, só o 2 e o 4: peso mínimo, nota redonda.', ['6/8 e 12/8: três colcheias por tempo.', 'Voz e palmas apoiam o 2 e o 4.', 'Baixo firme, notas longas, pouco espaço.']),
+  ritmo('9.14', 'Afrobeat e fusion', 'entrar num ostinato de afrobeat e reconhecer a fusão de semicolcheias pontuadas.', T44, 100, [
+    { name: 'ostinato de afrobeat', rhythm: 'e er e e e er e e', weight: 'colcheias com pausas deslocadas: o peso cai fora do tempo e a figura se repete sem variar' },
+    { name: 'afrobeat com semicolcheias', rhythm: 'e s s e er e s s q', weight: 'o mesmo balanço com duas semicolcheias de enfeite em cada meio compasso' },
+    { name: 'fusão (pontuadas)', rhythm: 'e. s e. s e. s e. s', weight: 'colcheia pontuada e semicolcheia repetidas: cada ataque cai no 1, no “a”, no 2…' },
+  ], 'AFROBEAT é um ostinato de baixo e percussão que repete a mesma figura por muito tempo: o groove nasce da repetição, com acentos fora do tempo forte. A FUSION mistura essa base com funk e jazz usando semicolcheias pontuadas e muito controle.',
+  'Uma nota só (Dó, C2) e a figura inteira: repita 16 vezes sem mudar. Depois troque para a quinta (G2) no meio do compasso.', ['Afrobeat: ostinato repetido com acentos deslocados.', 'Fusão: semicolcheias pontuadas e controle.', 'A repetição exata é o que sustenta o groove.']),
 ];

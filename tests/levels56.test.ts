@@ -92,7 +92,7 @@ describe('trilha e lista de próximos níveis', () => {
     expect(LEVELS.map(l => l.level).slice(0, 6)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(ALL.map(l => l.id).filter(i => /^[56]\./.test(i))).toEqual(['5.1', '5.2', '5.3', '5.4', '5.5', '5.6', '6.1', '6.2', '6.3', '6.4', '6.5', '6.6', '6.7']);
     expect(new Set(ALL.map(l => l.id)).size).toBe(ALL.length);
-    expect(PLANNED.every(p => p.level === 9)).toBe(true); // só gospel e afrobeat/fusion seguem sem aula
+    expect(PLANNED).toHaveLength(0); // trilha completa
   });
 });
 
