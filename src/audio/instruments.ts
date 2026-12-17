@@ -170,6 +170,7 @@ export function playEPiano(ctx: BaseAudioContext, out: AudioNode, midi: number, 
 export function playDrum(ctx: BaseAudioContext, out: AudioNode, drum: string, time: number, vel: number) {
   if (drum === 'kick') tone(ctx, out, time, 130, vel * 0.9, 0.22, 'sine', 45);
   else if (drum === 'snare') { burst(ctx, out, time, 'bandpass', 1900, vel * 0.55, 0.16); tone(ctx, out, time, 190, vel * 0.25, 0.09, 'triangle'); }
+  else if (drum === 'tom') { tone(ctx, out, time, 190, vel * 0.7, 0.2, 'sine', 105); burst(ctx, out, time, 'bandpass', 900, vel * 0.08, 0.05); }
   else if (drum === 'hat') burst(ctx, out, time, 'highpass', 8000, vel * 0.3, 0.045);
   else if (drum === 'ride') { burst(ctx, out, time, 'highpass', 6500, vel * 0.18, 0.3); tone(ctx, out, time, 3150, vel * 0.035, 0.35, 'square'); }
   else { tone(ctx, out, time, 1700, vel * 0.25, 0.035, 'square'); burst(ctx, out, time, 'bandpass', 3000, vel * 0.25, 0.03); }

@@ -1,3 +1,4 @@
+import { Ritmos } from './ui/Ritmos';
 import { useCallback, useRef, useState } from 'react';
 import { Project } from './core/project';
 import { MODULE_1 } from './data/bases';
@@ -7,7 +8,7 @@ import { saveProject } from './ui/store';
 import { Activity, Home, Practice, Trail } from './learn/pages';
 
 const MAIN = ['Início', 'Aprender', 'Praticar', 'Laboratório'];
-const MORE = ['Fases e conceitos', 'Técnica', 'Biblioteca', 'Importar', 'Agentes', 'Configurações'];
+const MORE = ['Fases e conceitos', 'Técnica', 'Ritmos', 'Biblioteca', 'Importar', 'Agentes', 'Configurações'];
 
 export function App() {
   const [tab, setTab] = useState('Início');
@@ -70,6 +71,7 @@ export function App() {
         )}
         {tab === 'Fases e conceitos' && <Learn project={project} open={open} />}
         {tab === 'Técnica' && <Technique />}
+        {tab === 'Ritmos' && <Ritmos />}
         {tab === 'Biblioteca' && <Library open={open} />}
         {tab === 'Importar' && <Import open={open} />}
         {tab === 'Agentes' && <Agents />}

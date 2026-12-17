@@ -33,7 +33,7 @@
 
 **Motor:** `rhythm.ts` agora entende `t` (colcheia de tercina, contas exatas em 24 avos), `barInfo`, `solfege`, `entryName`; pauta mostra fórmula 6/8 e 12/8 e o "3" da tercina; `playRhythm` aceita pulso composto.
 
-**Aprender:** a seção agora diz que os níveis 1 a 10 têm aula e lista só o que falta: **afrobeat e fusion** (Nível 9).
+**Aprender:** os níveis 1 a 10 têm aula; a aula 9.14 (afrobeat e fusion) fechou o que faltava e a seção "O que ainda falta" some (`PLANNED` vazio).
 
 **Limites honestos**
 - Nada foi ouvido nem tocado por aluno iniciante; só testes automáticos (162) e conferência visual de amostras.
@@ -41,8 +41,16 @@
 - Swing e notas fantasma são aproximações no som de piano; "tocar atrás do tempo" não é demonstrado em áudio.
 - Contagem das semicolcheias: "1 i e a" (o "e" fica no meio do tempo, igual à colcheia), não "1 e u a" como no pedido; fácil de trocar em `syllable()`.
 - A nota do solfejo é sempre um Ré (percussão simulada), não a linha do baixo; a aplicação no violoncelo é guiada por texto e braço.
-- A aula 9.8 (quadro dos estilos) não inclui ainda as células brasileiras.
+- A aula 9.8 (quadro dos estilos) não inclui ainda as células brasileiras. As células de afrobeat/fusão (9.14) também são modelos de estudo.
 - Nível 10 não tem widget de composição livre; "Minha linha" no Estúdio é o próximo passo.
+
+## Aba Ritmos (menu "Mais", 17/12) — COMMITADO
+
+Escuta e familiarização, separada da Biblioteca (que é para tocar junto). 19 ritmos em 3 grupos (Brasileiros, Percussivos, Internacionais): samba, samba-reggae, baião, xote, maracatu, ijexá, bossa, tribal 4/4 e 6/8, afrobeat, funk, soul, reggae one-drop, jazz, big band, gospel/spiritual 12/8, R&B, rock e disco. Cada cartão: nome, BPM (com seletor global 100/75/50%), fórmula de compasso, onde está o pulso/acento, aula da trilha e **Tocar/Parar** em loop (um som por vez; cala o preview e o playback do app).
+- **Gravação real** (loops de bateria CC BY 3.0 já aprovados no acervo, com atribuição no cartão): bossa, funk, jazz e big band. O andamento lento usa `playbackRate` com altura preservada.
+- **Sintetizada** (bateria do app; passo a passo em `src/core/rhythms.ts`, agendada no relógio de áudio em `src/audio/rhythmLoop.ts`; ganhou o som `tom`): os outros 15. Sem downloads.
+- Não usei os loops de reggae/house do Lote 2: ainda estão só com QA provisória do próprio agente.
+- Limites: as grades são modelos simples (uma bateria sintetizada não soa como percussão real de samba ou maracatu); o swing do jazz/blues vem só dos loops reais; nada foi ouvido por um percussionista.
 
 ## Ajustes após o teste visual (17/12) — feitos, SEM commit ainda
 - "Projetos salvos:" saiu do topo do Laboratório (aparecia em qualquer música/base). Os salvos ficam só em Biblioteca › Minhas músicas (abrir, renomear, apagar com confirmação) e na Home.
