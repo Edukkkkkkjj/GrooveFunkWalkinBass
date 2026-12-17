@@ -1,0 +1,399 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PPQ, barTicks, beatTicks, parseKey, pitchName, positionLabel, spellPc, spelledName, chordTones, parseChord, pcOf, DEGREE_NAME } from '../core/music';
+import { Artic, Note, VERSIONS, noteName } from '../core/generator';
+import { chooseFingering, fingeringText, playable } from '../core/cello';
+import { Project, buildSong, lineFor, transposeProject } from '../core/project';
+import { toMidi, toMusicXml } from '../core/export';
+import { CHANNELS, ChannelId, Mix, defaultMix, engine } from '../audio/engine';
+import { renderWav } from '../audio/render';
+import { BASES } from '../data/bases';
+import { Why } from '../learn/Why';
+import { Score } from './Score';
+import { Grid } from './Grid';
+import { Fingerboard } from './Fingerboard';
+import { download, getAudio, saveProject } from './store';
+
+const KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'Am', 'Em', 'Bm', 'F#m', 'C#m', 'Dm', 'Gm', 'Cm', 'Fm'];
+const METERS = ['4/4', '3/4', '2/4', '5/4', '6/8', '12/8', '7/8'];
+
+export interface Focus { title: string; todo: string[]; versions: string[]; toLab: () => void; back: () => void }
+interface Props { project: Project; change: (p: Project) => void; undo: () => void; redo: () => void; advanced: boolean; focus?: Focus }
+
+export function Studio({ project, change, undo, redo, advanced, focus }: Props) {
+  const [playing, setPlaying] = useState(false);
+  const [mix, setMix] = useState<Mix>(defaultMix);
+  const [loop, setLoop] = useState(true);
+  const [countIn, setCountIn] = useState(true);
+  const [ramp, setRamp] = useState(0);
+  const [selection, select] = useState<[number, number] | null>(null);
+  const [selTick, setSelTick] = useState<number | null>(null);
+  const [now, setNow] = useState({ active: -1 as number, chord: 0, label: '' });
+  const [compare, setCompare] = useState<string[]>(['raiz', 'two']);
+  const [comparing, setComparing] = useState(false);
+  const [status, setStatus] = useState('');
+  const [insertLen, setInsertLen] = useState(PPQ);
+  const [insertAt, setInsertAt] = useState(0);
+  const passRef = useRef({ compare, comparing, ramp, project });
+  passRef.current = { compare, comparing, ramp, project };
+
+  const bar = barTicks(project.meter);
+  const notes = useMemo(() => lineFor(project), [project]);
+  const musicKey = useMemo(() => parseKey(project.key), [project.key]);
+  const chords = useMemo(() => [...project.chords].sort((a, b) => a.tick - b.tick), [project.chords]);
+  const song = useMemo(() => buildSong(project), [project]);
+
+  // gravação real (biblioteca ou arquivo local)
+  useEffect(() => {
+    let url = '', dead = false;
+    const r = project.recording;
+    void (async () => {
+      if (!r) return engine.setRecording(null);
+      if (r.source === 'biblioteca') url = '/library/' + r.ref;
+      else {
+        const blob = await getAudio(r.ref);
+        if (!blob) return setStatus('Áudio importado não encontrado neste navegador; importe novamente.');
+        url = URL.createObjectURL(blob);
+      }
+      if (!dead) engine.setRecording({ url, baseBpm: r.baseBpm, offsetSec: r.offsetSec, beats: r.beats, shiftBeats: r.shiftBeats });
+    })();
+    return () => { dead = true; };
+  }, [project.recording?.ref, project.recording?.baseBpm, project.recording?.offsetSec, project.recording?.shiftBeats]);
+
+  useEffect(() => { engine.setSong(song); }, [song]);
+  useEffect(() => { engine.setMix(mix); }, [mix]);
+  useEffect(() => {
+    const total = project.bars * bar;
+    const [a, b] = selection ?? [0, project.bars - 1];
+    engine.setLoop(loop, a * bar, Math.min(total, (b + 1) * bar));
+  }, [loop, selection, project.bars, bar]);
+
+  useEffect(() => {
+    engine.onStop = () => { setPlaying(false); setComparing(false); };
+    // decidido no agendador, na virada exata do loop (mesma grade de tempo)
+    engine.nextPass = pass => {
+      const s = passRef.current;
+      if (s.comparing && s.compare.length) return buildSong(s.project, s.compare[pass % s.compare.length] as Project['version']);
+      if (s.ramp) return buildSong({ ...s.project, bpm: Math.min(240, s.project.bpm + s.ramp) });
+      return null;
+    };
+    engine.onPass = pass => {
+      const s = passRef.current;
+      if (s.comparing && s.compare.length) change({ ...s.project, version: s.compare[pass % s.compare.length] as Project['version'] });
+      else if (s.ramp) change({ ...s.project, bpm: Math.min(240, s.project.bpm + s.ramp) });
+    };
+    return () => { engine.onPass = engine.nextPass = null; engine.onStop = null; engine.stop(); };
+  }, [change]);
+
+  // UI lê a posição do relógio de áudio a cada quadro
+  useEffect(() => {
+    let raf = 0;
+    const frame = () => {
+      const pos = engine.position();
+      let active = -1, chord = 0;
+      for (let i = 0; i < notes.length && notes[i].tick <= pos + 1; i++) active = i;
+      if (active >= 0 && notes[active].tick + notes[active].dur < pos) active = -1;
+      for (let i = 0; i < chords.length && chords[i].tick <= pos + 1; i++) chord = i;
+      const beat = Math.floor((pos % bar) / beatTicks(project.meter)) + 1;
+      const label = `compasso ${Math.floor(pos / bar) + 1} · tempo ${beat}${(pos % beatTicks(project.meter)) >= beatTicks(project.meter) / 2 ? ' e' : ''}`;
+      setNow(o => (o.active === active && o.chord === chord && o.label === label ? o : { active, chord, label }));
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [notes, chords, bar, project.meter]);
+
+  const starting = useRef(false);
+  const toggle = useCallback(async () => {
+    if (starting.current) return;
+    if (engine.playing) { engine.pause(); setPlaying(false); return; }
+    starting.current = true;
+    setStatus('Carregando instrumentos…');
+    await engine.init();
+    const ok = await engine.load([project.cello, 'double-bass', 'piano']);
+    setStatus(ok.every(Boolean) ? '' : 'Samples não encontrados: tocando sons sintéticos. Rode "npm run instrumentos".');
+    engine.setSong(buildSong(project));
+    await engine.play(countIn ? 1 : 0);
+    setPlaying(true);
+    starting.current = false;
+  }, [project, countIn]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); void toggle(); }
+      if (e.ctrlKey && e.key === 'z') undo();
+      if (e.ctrlKey && e.key === 'y') redo();
+    };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, [toggle, undo, redo]);
+
+  const current = now.active >= 0 ? notes[now.active] : null;
+  const upcoming = notes[now.active + 1];
+  const selected = notes.find(n => n.tick === selTick) ?? null;
+  const version = VERSIONS.find(v => v.id === project.version);
+
+  function editNote(n: Note, patch: Partial<Note> | null) {
+    if (project.version === 'minha') {
+      change({ ...project, myLine: patch ? project.myLine.map(x => (x.tick === n.tick ? { ...x, ...patch } : x)) : project.myLine.filter(x => x.tick !== n.tick) });
+      return;
+    }
+    const pins = { ...(project.pins[project.version] ?? {}) };
+    pins[n.tick] = patch ? { ...n, ...patch } : null;
+    change({ ...project, pins: { ...project.pins, [project.version]: pins } });
+  }
+
+  function repitch(n: Note, midi: number) {
+    if (!playable(midi)) return;
+    const chord = parseChord(n.chord);
+    const tone = chord && chordTones(chord).find(t => pcOf(t.note) === midi % 12);
+    const spelled = tone?.note ?? spellPc(midi, musicKey.tonic.alter < 0);
+    editNote(n, { midi, spelled, fingering: chooseFingering(midi)!, role: tone ? DEGREE_NAME[tone.degree] : 'nota fora do acorde', why: tone ? `Você escolheu a ${DEGREE_NAME[tone.degree]} de ${n.chord}.` : `Você escolheu ${spelledName(spelled)}, que não pertence a ${n.chord}: ouça se resolve como passagem ou se soa como erro.` });
+    void engine.preview(midi, project.cello);
+  }
+
+  function insert(midi: number) {
+    void engine.preview(midi, project.cello);
+    if (project.version !== 'minha') return;
+    const chordAt = [...chords].reverse().find(c => c.tick <= insertAt) ?? chords[0];
+    const total = project.bars * bar;
+    if (!chordAt || insertAt >= total) return;
+    const note: Note = { tick: insertAt, dur: Math.min(insertLen, total - insertAt), midi, spelled: spellPc(midi, musicKey.tonic.alter < 0), vel: 0.8, artic: 'normal', role: 'sua escolha', why: '', fingering: chooseFingering(midi)!, chord: chordAt.symbol };
+    const chord = parseChord(chordAt.symbol)!;
+    const tone = chordTones(chord).find(t => pcOf(t.note) === midi % 12);
+    if (tone) Object.assign(note, { spelled: tone.note, role: DEGREE_NAME[tone.degree], why: `${spelledName(tone.note)} é a ${DEGREE_NAME[tone.degree]} de ${chordAt.symbol}.` });
+    else note.why = `Não pertence a ${chordAt.symbol}: funciona melhor em tempo fraco, resolvendo por semitom ou tom.`;
+    const rest = project.myLine.filter(n => n.tick + n.dur <= insertAt || n.tick >= insertAt + note.dur);
+    change({ ...project, myLine: [...rest, note] });
+    setInsertAt(Math.min(total - 1, insertAt + note.dur));
+  }
+
+  async function exportWav() {
+    setStatus('Renderizando WAV…');
+    const blob = await renderWav(buildSong(project), mix);
+    download(`${project.id}-${project.version}-${project.bpm}bpm.wav`, blob, 'audio/wav');
+    setStatus(project.recording ? 'WAV exportado só com as linhas e o metrônomo: a gravação original não é incluída.' : '');
+  }
+  const exportMidi = () => {
+    const s = buildSong(project);
+    const pick = (kind: 'bass' | 'key') => s.events.flatMap(e => (e.kind === kind ? [{ tick: e.tick, dur: e.dur, midi: e.midi, vel: e.vel }] : []));
+    const drumMap: Record<string, number> = { kick: 36, snare: 38, hat: 42, ride: 51, rim: 37 };
+    const tracks = [
+      { name: 'Violoncelo', channel: 0, program: 42, notes: pick('bass') },
+      { name: 'Teclado', channel: 1, program: 0, notes: pick('key') },
+      { name: 'Bateria', channel: 9, notes: s.events.flatMap(e => (e.kind === 'drum' ? [{ tick: e.tick, dur: 60, midi: drumMap[e.drum], vel: e.vel }] : [])) },
+    ];
+    download(`${project.id}-${project.version}.mid`, toMidi(tracks, project.bpm, project.meter, project.swing) as BlobPart, 'audio/midi');
+  };
+
+  const channel = (id: ChannelId, patch: Partial<Mix[ChannelId]>) => setMix(m => ({ ...m, [id]: { ...m[id], ...patch } }));
+
+  return (
+    <div>
+      {focus && (
+        <div className="panel">
+          <div className="row between"><button onClick={focus.back}>← Praticar</button><button onClick={focus.toLab}>Abrir no Laboratório (todas as ferramentas)</button></div>
+          <h2>{focus.title}</h2>
+          <ol>{focus.todo.map(t => <li key={t}>{t}</li>)}</ol>
+        </div>
+      )}
+      {!focus && <h2>{project.title}</h2>}
+      <div className="transport">
+        <button className="primary" onClick={() => void toggle()}>{playing ? '⏸ Pausar' : '▶ Tocar'}</button>
+        <button onClick={() => { engine.stop(); setPlaying(false); }}>⏹ Parar</button>
+        <button onClick={() => engine.seek(selection ? selection[0] * bar : 0)}>⏮ Reiniciar</button>
+        <label><input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} /> Loop</label>
+        <label><input type="checkbox" checked={countIn} onChange={e => setCountIn(e.target.checked)} /> Contagem</label>
+        <label>BPM <BpmInput value={project.bpm} onCommit={bpm => change({ ...project, bpm })} /></label>
+        <button onClick={() => change({ ...project, bpm: Math.round((project.recording?.baseBpm ?? BASES.find(b => b.id === project.baseId)?.bpm ?? project.bpm) * 0.7) })}>Lento (70%)</button>
+        {(project.recording || BASES.some(b => b.id === project.baseId)) && <button onClick={() => change({ ...project, bpm: Math.round(project.recording?.baseBpm ?? BASES.find(b => b.id === project.baseId)!.bpm) })}>Original</button>}
+        {!focus && <label title="Opcional: só use se as repetições anteriores saíram limpas">+BPM por volta <select value={ramp} onChange={e => setRamp(+e.target.value)}><option value={0}>não</option><option value={2}>2</option><option value={4}>4</option></select></label>}
+        <label>Metrônomo <select value={project.subdivision} onChange={e => change({ ...project, subdivision: +e.target.value })}><option value={1}>pulso</option><option value={2}>colcheias (1 e 2 e)</option><option value={3}>tercinas</option><option value={4}>semicolcheias</option></select></label>
+        <span className="pos">{now.label}</span>
+      </div>
+      {status && <p className="warn">{status}</p>}
+      {project.recording && (
+        <div className="row wrap panel">
+          <span>Gravação: <b>{project.recording.name}</b></span>
+          <span>Alinhar o tempo 1:</span>
+          {[-1, 1].map(d => <button key={d} onClick={() => change({ ...project, recording: { ...project.recording!, shiftBeats: (project.recording!.shiftBeats ?? 0) + d } })}>{d > 0 ? '+1 pulso' : '−1 pulso'}</button>)}
+          {!project.recording.beats && <label>1º tempo (s) <input type="number" step={0.05} value={project.recording.offsetSec} onChange={e => change({ ...project, recording: { ...project.recording!, offsetSec: +e.target.value } })} /></label>}
+          <span className="hint">Confira com o metrônomo ligado. Os pulsos e acordes foram estimados por algoritmo.</span>
+          {project.recording.beats && <span className="warn">⚠ ANDAMENTO VARIÁVEL: esta gravação não mantém um BPM constante (é assim no arquivo). O clique e a grade podem não coincidir. Para treinar andamento, use outra base.</span>}
+        </div>
+      )}
+
+      <div className="now-chords">
+        <div><small>acorde atual</small><strong>{chords[now.chord]?.symbol ?? '—'}</strong></div>
+        <div><small>próximo</small><span>{(chords[now.chord + 1] ?? chords[0])?.symbol ?? '—'}</span></div>
+        <div><small>nota</small><strong>{current ? noteName(current) : '—'}</strong><span>{current ? `${current.role} · ${fingeringText(current.fingering)}` : ''}</span></div>
+      </div>
+
+      {focus && <Why musicKey={musicKey} chords={chords} at={now.chord} notes={notes} current={current} barLength={bar} total={project.bars * bar} />}
+
+      <h3>Linha de baixo sobre a mesma base</h3>
+      <div className="row wrap">
+        {VERSIONS.filter(v => (focus ? focus.versions.includes(v.id) : advanced || v.level <= 3) || v.id === project.version).map(v => (
+          <button key={v.id} className={project.version === v.id ? 'active' : ''} title={v.desc} onClick={() => change({ ...project, version: v.id })}>{v.name} <small>nível {v.level}</small></button>
+        ))}
+        {!focus && <button className={project.version === 'minha' ? 'active' : ''} onClick={() => change({ ...project, version: 'minha' })}>✎ Minha linha</button>}
+      </div>
+      {focus ? <p className="hint">{version?.desc}</p> : <>
+      <p className="hint">{version?.desc ?? 'Escolha a posição e a duração e clique no braço para escrever suas notas.'}{' '}
+        <button onClick={() => change({ ...project, seed: project.seed + 1, barSeeds: {} })}>Gerar outra variação</button>
+        <button disabled={project.version === 'minha'} onClick={() => change({ ...project, myLine: notes, version: 'minha' })}>Copiar para Minha linha</button>
+        <button onClick={() => change({ ...project, pins: { ...project.pins, [project.version]: {} } })}>Desfazer minhas edições nesta versão</button></p>
+
+      <details className="panel">
+        <summary><b>COMPARAR LINHAS</b></summary>
+        <div className="row wrap">{[...VERSIONS.map(v => [v.id, v.name]), ['minha', 'Minha linha']].map(([id, name]) => (
+          <label key={id}><input type="checkbox" checked={compare.includes(id)} onChange={e => setCompare(e.target.checked ? [...compare, id] : compare.filter(x => x !== id))} />{name}</label>
+        ))}</div>
+        <div className="row">
+          <button className={comparing ? 'active' : ''} disabled={compare.length < 2} onClick={async () => {
+            if (comparing) return setComparing(false);
+            engine.stop(); setLoop(true); setComparing(true);
+            const next = { ...project, version: compare[0] as Project['version'] };
+            change(next);
+            await engine.init(); await engine.load([project.cello, 'double-bass', 'piano']);
+            engine.setSong(buildSong(next)); await engine.play(countIn ? 1 : 0); setPlaying(true);
+          }}>{comparing ? 'Parar de alternar' : 'Alternar a cada volta'}</button>
+          {compare.slice(0, 4).map((id, i) => <button key={id} onClick={() => change({ ...project, version: id as Project['version'] })}>{'ABCD'[i]}: {VERSIONS.find(v => v.id === id)?.name ?? 'Minha linha'}</button>)}
+          <button onClick={() => channel('guia', { mute: !mix.guia.mute })}>{mix.guia.mute ? 'Ligar a linha' : 'Silenciar a linha'}</button>
+          <button onClick={() => channel('guia', { solo: !mix.guia.solo })}>{mix.guia.solo ? 'Voltar a base' : 'Só a linha'}</button>
+        </div>
+        <p className="hint">Para repetir só um trecho, selecione os compassos na grade.</p>
+      </details>
+
+      </>}
+
+      <div className="split">
+        <div className="main">
+          <Score notes={notes} chords={chords} bars={project.bars} meter={project.meter} musicKey={musicKey} selected={selTick} onSelect={setSelTick} />
+          <p className="hint">Sob cada nota: dedo·corda (0 = solta).{notes.some(n => n.artic === 'ghost') && ' Cabeça em "x" = ghost note.'} Clique numa nota para ver o porquê.</p>
+          {project.version === 'minha' && (
+            <div className="panel row wrap">
+              <label>Inserir em (compasso) <input type="number" min={1} max={project.bars} value={Math.floor(insertAt / bar) + 1} onChange={e => setInsertAt((Math.max(1, +e.target.value) - 1) * bar + (insertAt % bar))} /></label>
+              <label>posição <select value={insertAt % bar} onChange={e => setInsertAt(insertAt - (insertAt % bar) + +e.target.value)}>
+                {Array.from({ length: bar / (PPQ / 4) }, (_, i) => <option key={i} value={(i * PPQ) / 4}>{positionLabel((i * PPQ) / 4, project.meter).split(', ')[1]}</option>)}
+              </select></label>
+              <label>duração <select value={insertLen} onChange={e => setInsertLen(+e.target.value)}><option value={PPQ * 2}>mínima</option><option value={PPQ}>semínima</option><option value={PPQ / 2}>colcheia</option><option value={PPQ / 4}>semicolcheia</option></select></label>
+              <button onClick={() => setInsertAt(Math.min(project.bars * bar - 1, insertAt + insertLen))}>Pausa →</button>
+              <button onClick={() => change({ ...project, myLine: [] })}>Limpar linha</button>
+            </div>
+          )}
+          {selected && (
+            <div className="panel">
+              <h4>POR QUE TOCAR ESTA NOTA?</h4>
+              <p><b>{noteName(selected)}</b> · {selected.role} sobre {selected.chord} · {positionLabel(selected.tick, project.meter)} · duração {selected.dur / PPQ} semínima(s) · {fingeringText(selected.fingering)}</p>
+              {selected.fingering.note && <p className="warn">{selected.fingering.note}</p>}
+              <p>{selected.why}</p>
+              <div className="row wrap">
+                <button onClick={() => repitch(selected, selected.midi - 1)}>− semitom</button>
+                <button onClick={() => repitch(selected, selected.midi + 1)}>+ semitom</button>
+                <button onClick={() => repitch(selected, selected.midi - 12)}>8ª abaixo</button>
+                <button onClick={() => repitch(selected, selected.midi + 12)}>8ª acima</button>
+                <select value={selected.artic} onChange={e => editNote(selected, { artic: e.target.value as Artic })}>
+                  <option value="normal">normal</option><option value="staccato">staccato</option><option value="ghost">ghost</option><option value="acento">acento</option><option value="slide">slide</option>
+                </select>
+                <button onClick={() => editNote(selected, {})}>📌 Fixar nota</button>
+                <button onClick={() => { editNote(selected, null); setSelTick(null); }}>Remover</button>
+                {project.version !== 'minha' && <button onClick={() => { const b = Math.floor(selected.tick / bar); change({ ...project, barSeeds: { ...project.barSeeds, [b]: (project.barSeeds[b] ?? project.seed) + 1 } }); }}>Outra ideia só para este compasso</button>}
+              </div>
+            </div>
+          )}
+        </div>
+        <aside>
+          <Fingerboard active={current?.fingering ?? selected?.fingering ?? null} next={upcoming?.fingering} onPick={insert} />
+          <p className="hint">Laranja: nota atual. Contorno: próxima.</p>
+        </aside>
+      </div>
+
+      {focus ? (
+        <div className="row">
+          <button onClick={() => channel('guia', { mute: !mix.guia.mute })}>{mix.guia.mute ? 'Ouvir a linha-guia' : 'Silenciar a linha e tocar sozinho(a)'}</button>
+        </div>
+      ) : <>
+      <h3>Mixer</h3>
+      <div className="mixer">{CHANNELS.map(c => (
+        <div key={c.id} className="strip">
+          <span>{c.name}</span>
+          <input type="range" min={0} max={1.2} step={0.05} value={mix[c.id].volume} onChange={e => channel(c.id, { volume: +e.target.value })} aria-label={'Volume ' + c.name} />
+          <div><button className={mix[c.id].mute ? 'active' : ''} onClick={() => channel(c.id, { mute: !mix[c.id].mute })}>M</button><button className={mix[c.id].solo ? 'active' : ''} onClick={() => channel(c.id, { solo: !mix[c.id].solo })}>S</button></div>
+        </div>
+      ))}</div>
+
+      </>}
+
+      <Recorder />
+
+      {!focus && <>
+      <h3>Grade de acordes</h3>
+      <div className="row wrap">
+        <label>Tonalidade <select value={project.key} onChange={e => change(transposeProject(project, e.target.value))} title="Transpõe os acordes">{KEYS.map(k => <option key={k}>{k}</option>)}</select></label>
+        <label>Compasso <select value={`${project.meter.num}/${project.meter.den}`} onChange={e => {
+          const [num, den] = e.target.value.split('/').map(Number);
+          const meter = { num, den };
+          engine.stop(); setPlaying(false); select(null);
+          change({ ...project, meter, chords: project.chords.map(c => ({ ...c, tick: Math.floor(c.tick / bar) * barTicks(meter) + Math.min(c.tick % bar, barTicks(meter) - PPQ / 2) })), pins: {}, myLine: [] });
+        }}>{METERS.map(m => <option key={m}>{m}</option>)}</select></label>
+        <label>Levada <select value={project.style} onChange={e => change({ ...project, style: e.target.value as Project['style'], swing: e.target.value === 'swing' ? 0.64 : 0.5 })}><option value="simples">simples</option><option value="swing">swing</option><option value="funk">funk</option><option value="soul">soul</option><option value="bossa">bossa</option></select></label>
+        <label>Swing <input type="range" min={0.5} max={0.72} step={0.01} value={project.swing} onChange={e => change({ ...project, swing: +e.target.value })} />{Math.round(project.swing * 100)}%</label>
+        <label>Timbre do cello <select value={project.cello} onChange={e => change({ ...project, cello: e.target.value as Project['cello'] })}><option value="cello">pizzicato</option><option value="cello-arco">arco</option></select></label>
+        <label>Teclado <select value={project.keysSound} onChange={e => change({ ...project, keysSound: e.target.value as Project['keysSound'] })}><option value="piano">piano (sample)</option><option value="epiano">elétrico (sintético)</option></select></label>
+        <button onClick={undo}>↶ Desfazer</button><button onClick={redo}>↷ Refazer</button>
+      </div>
+      <Grid project={project} change={change} selection={selection} select={select} />
+
+      <h3>Salvar e exportar</h3>
+      <div className="row wrap">
+        <button onClick={() => { saveProject(project); setStatus('Projeto salvo neste navegador.'); }}>Salvar projeto</button>
+        <button onClick={() => download(project.id + '.groovelab.json', JSON.stringify(project), 'application/json')}>Exportar projeto</button>
+        <button onClick={exportMidi}>MIDI</button>
+        <button onClick={() => void exportWav()}>WAV</button>
+        <button onClick={() => download(project.id + '.musicxml', toMusicXml(project.title, notes, chords, project.bars, project.meter, musicKey), 'application/xml')}>MusicXML</button>
+        <button onClick={() => window.print()}>Partitura em PDF (imprimir)</button>
+        <span className="hint">MP4: não implementado.</span>
+      </div>
+      <p className="hint">Nota: nomes em altura científica real (Ré solta = {pitchName(50, spellPc(50))}).</p>
+      </>}
+    </div>
+  );
+}
+
+/** Só aplica o número quando a digitação termina (Enter ou sair do campo). */
+function BpmInput({ value, onCommit }: { value: number; onCommit: (v: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  const commit = () => {
+    const n = Math.round(Number(text));
+    const v = n > 0 ? Math.max(30, Math.min(240, n)) : value;
+    setText(String(v));
+    if (v !== value) onCommit(v);
+  };
+  return <input type="number" min={30} max={240} value={text} onChange={e => setText(e.target.value)} onBlur={commit} onKeyDown={e => e.key === 'Enter' && commit()} />;
+}
+
+function Recorder() {
+  const [rec, setRec] = useState<MediaRecorder | null>(null);
+  const [url, setUrl] = useState('');
+  const [error, setError] = useState('');
+  return (
+    <div className="row wrap">
+      <button onClick={async () => {
+        if (rec) { rec.stop(); setRec(null); return; }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+          const m = new MediaRecorder(stream);
+          const chunks: Blob[] = [];
+          m.ondataavailable = e => chunks.push(e.data);
+          m.onstop = () => { setUrl(URL.createObjectURL(new Blob(chunks, { type: m.mimeType }))); stream.getTracks().forEach(t => t.stop()); };
+          m.start(); setRec(m); setError('');
+        } catch { setError('Microfone indisponível ou sem permissão.'); }
+      }}>{rec ? '⏺ Parar gravação' : '🎙 Gravar minha execução'}</button>
+      {url && <audio controls src={url} />}
+      <span className="hint">Fica só na memória desta página (use fones para não captar a base). Avaliação automática de ritmo/afinação: não implementada.</span>
+      {error && <span className="warn">{error}</span>}
+    </div>
+  );
+}

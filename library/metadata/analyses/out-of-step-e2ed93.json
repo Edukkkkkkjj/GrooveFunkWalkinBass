@@ -1,0 +1,2555 @@
+{
+ "file": "out-of-step-e2ed93-sem-baixo.mp3",
+ "durationSec": 370.1,
+ "bpm": 108.0,
+ "constantTempo": true,
+ "tempoResidualMs": 16,
+ "bpmConfidence": "média",
+ "beatJitter": 0.0,
+ "firstBeatSec": 0.042,
+ "beats": [
+  0.042,
+  0.597,
+  1.153,
+  1.708,
+  2.264,
+  2.819,
+  3.375,
+  3.93,
+  4.486,
+  5.042,
+  5.597,
+  6.153,
+  6.708,
+  7.264,
+  7.819,
+  8.375,
+  8.93,
+  9.486,
+  10.041,
+  10.597,
+  11.152,
+  11.708,
+  12.263,
+  12.819,
+  13.375,
+  13.93,
+  14.486,
+  15.041,
+  15.597,
+  16.152,
+  16.708,
+  17.263,
+  17.819,
+  18.374,
+  18.93,
+  19.485,
+  20.041,
+  20.596,
+  21.152,
+  21.708,
+  22.263,
+  22.819,
+  23.374,
+  23.93,
+  24.485,
+  25.041,
+  25.596,
+  26.152,
+  26.707,
+  27.263,
+  27.818,
+  28.374,
+  28.929,
+  29.485,
+  30.041,
+  30.596,
+  31.152,
+  31.707,
+  32.263,
+  32.818,
+  33.374,
+  33.929,
+  34.485,
+  35.04,
+  35.596,
+  36.151,
+  36.707,
+  37.262,
+  37.818,
+  38.374,
+  38.929,
+  39.485,
+  40.04,
+  40.596,
+  41.151,
+  41.707,
+  42.262,
+  42.818,
+  43.373,
+  43.929,
+  44.484,
+  45.04,
+  45.595,
+  46.151,
+  46.706,
+  47.262,
+  47.818,
+  48.373,
+  48.929,
+  49.484,
+  50.04,
+  50.595,
+  51.151,
+  51.706,
+  52.262,
+  52.817,
+  53.373,
+  53.928,
+  54.484,
+  55.039,
+  55.595,
+  56.151,
+  56.706,
+  57.262,
+  57.817,
+  58.373,
+  58.928,
+  59.484,
+  60.039,
+  60.595,
+  61.15,
+  61.706,
+  62.261,
+  62.817,
+  63.372,
+  63.928,
+  64.484,
+  65.039,
+  65.595,
+  66.15,
+  66.706,
+  67.261,
+  67.817,
+  68.372,
+  68.928,
+  69.483,
+  70.039,
+  70.594,
+  71.15,
+  71.705,
+  72.261,
+  72.817,
+  73.372,
+  73.928,
+  74.483,
+  75.039,
+  75.594,
+  76.15,
+  76.705,
+  77.261,
+  77.816,
+  78.372,
+  78.927,
+  79.483,
+  80.038,
+  80.594,
+  81.15,
+  81.705,
+  82.261,
+  82.816,
+  83.372,
+  83.927,
+  84.483,
+  85.038,
+  85.594,
+  86.149,
+  86.705,
+  87.26,
+  87.816,
+  88.371,
+  88.927,
+  89.483,
+  90.038,
+  90.594,
+  91.149,
+  91.705,
+  92.26,
+  92.816,
+  93.371,
+  93.927,
+  94.482,
+  95.038,
+  95.593,
+  96.149,
+  96.704,
+  97.26,
+  97.816,
+  98.371,
+  98.927,
+  99.482,
+  100.038,
+  100.593,
+  101.149,
+  101.704,
+  102.26,
+  102.815,
+  103.371,
+  103.926,
+  104.482,
+  105.037,
+  105.593,
+  106.149,
+  106.704,
+  107.26,
+  107.815,
+  108.371,
+  108.926,
+  109.482,
+  110.037,
+  110.593,
+  111.148,
+  111.704,
+  112.259,
+  112.815,
+  113.37,
+  113.926,
+  114.482,
+  115.037,
+  115.593,
+  116.148,
+  116.704,
+  117.259,
+  117.815,
+  118.37,
+  118.926,
+  119.481,
+  120.037,
+  120.592,
+  121.148,
+  121.703,
+  122.259,
+  122.815,
+  123.37,
+  123.926,
+  124.481,
+  125.037,
+  125.592,
+  126.148,
+  126.703,
+  127.259,
+  127.814,
+  128.37,
+  128.925,
+  129.481,
+  130.036,
+  130.592,
+  131.148,
+  131.703,
+  132.259,
+  132.814,
+  133.37,
+  133.925,
+  134.481,
+  135.036,
+  135.592,
+  136.147,
+  136.703,
+  137.258,
+  137.814,
+  138.369,
+  138.925,
+  139.481,
+  140.036,
+  140.592,
+  141.147,
+  141.703,
+  142.258,
+  142.814,
+  143.369,
+  143.925,
+  144.48,
+  145.036,
+  145.591,
+  146.147,
+  146.702,
+  147.258,
+  147.814,
+  148.369,
+  148.925,
+  149.48,
+  150.036,
+  150.591,
+  151.147,
+  151.702,
+  152.258,
+  152.813,
+  153.369,
+  153.924,
+  154.48,
+  155.035,
+  155.591,
+  156.147,
+  156.702,
+  157.258,
+  157.813,
+  158.369,
+  158.924,
+  159.48,
+  160.035,
+  160.591,
+  161.146,
+  161.702,
+  162.257,
+  162.813,
+  163.368,
+  163.924,
+  164.48,
+  165.035,
+  165.591,
+  166.146,
+  166.702,
+  167.257,
+  167.813,
+  168.368,
+  168.924,
+  169.479,
+  170.035,
+  170.59,
+  171.146,
+  171.701,
+  172.257,
+  172.812,
+  173.368,
+  173.924,
+  174.479,
+  175.035,
+  175.59,
+  176.146,
+  176.701,
+  177.257,
+  177.812,
+  178.368,
+  178.923,
+  179.479,
+  180.034,
+  180.59,
+  181.145,
+  181.701,
+  182.257,
+  182.812,
+  183.368,
+  183.923,
+  184.479,
+  185.034,
+  185.59,
+  186.145,
+  186.701,
+  187.256,
+  187.812,
+  188.367,
+  188.923,
+  189.478,
+  190.034,
+  190.59,
+  191.145,
+  191.701,
+  192.256,
+  192.812,
+  193.367,
+  193.923,
+  194.478,
+  195.034,
+  195.589,
+  196.145,
+  196.7,
+  197.256,
+  197.811,
+  198.367,
+  198.923,
+  199.478,
+  200.034,
+  200.589,
+  201.145,
+  201.7,
+  202.256,
+  202.811,
+  203.367,
+  203.922,
+  204.478,
+  205.033,
+  205.589,
+  206.144,
+  206.7,
+  207.256,
+  207.811,
+  208.367,
+  208.922,
+  209.478,
+  210.033,
+  210.589,
+  211.144,
+  211.7,
+  212.255,
+  212.811,
+  213.366,
+  213.922,
+  214.477,
+  215.033,
+  215.589,
+  216.144,
+  216.7,
+  217.255,
+  217.811,
+  218.366,
+  218.922,
+  219.477,
+  220.033,
+  220.588,
+  221.144,
+  221.699,
+  222.255,
+  222.81,
+  223.366,
+  223.922,
+  224.477,
+  225.033,
+  225.588,
+  226.144,
+  226.699,
+  227.255,
+  227.81,
+  228.366,
+  228.921,
+  229.477,
+  230.032,
+  230.588,
+  231.143,
+  231.699,
+  232.255,
+  232.81,
+  233.366,
+  233.921,
+  234.477,
+  235.032,
+  235.588,
+  236.143,
+  236.699,
+  237.254,
+  237.81,
+  238.365,
+  238.921,
+  239.476,
+  240.032,
+  240.588,
+  241.143,
+  241.699,
+  242.254,
+  242.81,
+  243.365,
+  243.921,
+  244.476,
+  245.032,
+  245.587,
+  246.143,
+  246.698,
+  247.254,
+  247.809,
+  248.365,
+  248.921,
+  249.476,
+  250.032,
+  250.587,
+  251.143,
+  251.698,
+  252.254,
+  252.809,
+  253.365,
+  253.92,
+  254.476,
+  255.031,
+  255.587,
+  256.142,
+  256.698,
+  257.254,
+  257.809,
+  258.365,
+  258.92,
+  259.476,
+  260.031,
+  260.587,
+  261.142,
+  261.698,
+  262.253,
+  262.809,
+  263.364,
+  263.92,
+  264.475,
+  265.031,
+  265.587,
+  266.142,
+  266.698,
+  267.253,
+  267.809,
+  268.364,
+  268.92,
+  269.475,
+  270.031,
+  270.586,
+  271.142,
+  271.697,
+  272.253,
+  272.808,
+  273.364,
+  273.92,
+  274.475,
+  275.031,
+  275.586,
+  276.142,
+  276.697,
+  277.253,
+  277.808,
+  278.364,
+  278.919,
+  279.475,
+  280.03,
+  280.586,
+  281.141,
+  281.697,
+  282.253,
+  282.808,
+  283.364,
+  283.919,
+  284.475,
+  285.03,
+  285.586,
+  286.141,
+  286.697,
+  287.252,
+  287.808,
+  288.363,
+  288.919,
+  289.474,
+  290.03,
+  290.586,
+  291.141,
+  291.697,
+  292.252,
+  292.808,
+  293.363,
+  293.919,
+  294.474,
+  295.03,
+  295.585,
+  296.141,
+  296.696,
+  297.252,
+  297.807,
+  298.363,
+  298.919,
+  299.474,
+  300.03,
+  300.585,
+  301.141,
+  301.696,
+  302.252,
+  302.807,
+  303.363,
+  303.918,
+  304.474,
+  305.029,
+  305.585,
+  306.14,
+  306.696,
+  307.251,
+  307.807,
+  308.363,
+  308.918,
+  309.474,
+  310.029,
+  310.585,
+  311.14,
+  311.696,
+  312.251,
+  312.807,
+  313.362,
+  313.918,
+  314.473,
+  315.029,
+  315.584,
+  316.14,
+  316.696,
+  317.251,
+  317.807,
+  318.362,
+  318.918,
+  319.473,
+  320.029,
+  320.584,
+  321.14,
+  321.695,
+  322.251,
+  322.806,
+  323.362,
+  323.917,
+  324.473,
+  325.029,
+  325.584,
+  326.14,
+  326.695,
+  327.251,
+  327.806,
+  328.362,
+  328.917,
+  329.473,
+  330.028,
+  330.584,
+  331.139,
+  331.695,
+  332.25,
+  332.806,
+  333.362,
+  333.917,
+  334.473,
+  335.028,
+  335.584,
+  336.139,
+  336.695,
+  337.25,
+  337.806,
+  338.361,
+  338.917,
+  339.472,
+  340.028,
+  340.583,
+  341.139,
+  341.695,
+  342.25,
+  342.806,
+  343.361,
+  343.917,
+  344.472,
+  345.028,
+  345.583,
+  346.139,
+  346.694,
+  347.25,
+  347.805,
+  348.361,
+  348.916,
+  349.472,
+  350.028,
+  350.583,
+  351.139,
+  351.694,
+  352.25,
+  352.805,
+  353.361,
+  353.916,
+  354.472,
+  355.027,
+  355.583,
+  356.138,
+  356.694,
+  357.249,
+  357.805,
+  358.361,
+  358.916,
+  359.472,
+  360.027,
+  360.583,
+  361.138,
+  361.694,
+  362.249,
+  362.805,
+  363.36,
+  363.916,
+  364.471,
+  365.027,
+  365.582,
+  366.138,
+  366.694,
+  367.249,
+  367.805,
+  368.36,
+  368.916,
+  369.471,
+  370.027
+ ],
+ "key": "Am",
+ "keyConfidence": 0.79,
+ "keyAlternatives": [
+  "C",
+  "A"
+ ],
+ "bars": 167,
+ "chords": [
+  {
+   "bar": 1,
+   "time": 0.04,
+   "symbol": "Am",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "F",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 2,
+   "time": 2.26,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "F",
+    "Dm7",
+    "C"
+   ]
+  },
+  {
+   "bar": 3,
+   "time": 4.49,
+   "symbol": "Em",
+   "confidence": "média",
+   "alternatives": [
+    "G",
+    "Em7",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 4,
+   "time": 6.71,
+   "symbol": "Fmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "A",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 5,
+   "time": 8.93,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cmaj7",
+    "C",
+    "Am"
+   ]
+  },
+  {
+   "bar": 6,
+   "time": 11.15,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Fmaj7",
+    "C"
+   ]
+  },
+  {
+   "bar": 7,
+   "time": 13.37,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "C7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 8,
+   "time": 15.6,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 9,
+   "time": 17.82,
+   "symbol": "Cmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "C",
+    "C7"
+   ]
+  },
+  {
+   "bar": 10,
+   "time": 20.04,
+   "symbol": "C7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Cmaj7",
+    "C"
+   ]
+  },
+  {
+   "bar": 11,
+   "time": 22.26,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "A",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 12,
+   "time": 24.49,
+   "symbol": "C",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cmaj7",
+    "Am7",
+    "C7"
+   ]
+  },
+  {
+   "bar": 13,
+   "time": 26.71,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "C",
+    "C7"
+   ]
+  },
+  {
+   "bar": 14,
+   "time": 28.93,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Fmaj7",
+    "C7"
+   ]
+  },
+  {
+   "bar": 15,
+   "time": 31.15,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Fmaj7",
+    "C"
+   ]
+  },
+  {
+   "bar": 16,
+   "time": 33.37,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Amaj7",
+    "Am7",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 17,
+   "time": 35.6,
+   "symbol": "D7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Am7",
+    "Dm7"
+   ]
+  },
+  {
+   "bar": 18,
+   "time": 37.82,
+   "symbol": "Amaj7",
+   "confidence": "alta",
+   "alternatives": [
+    "A",
+    "A7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 19,
+   "time": 40.04,
+   "symbol": "Amaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "Am7",
+    "D7"
+   ]
+  },
+  {
+   "bar": 20,
+   "time": 42.26,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "Am",
+    "D7"
+   ]
+  },
+  {
+   "bar": 21,
+   "time": 44.48,
+   "symbol": "Am",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "F",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 22,
+   "time": 46.71,
+   "symbol": "Dbmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "C",
+    "F"
+   ]
+  },
+  {
+   "bar": 23,
+   "time": 48.93,
+   "symbol": "Em",
+   "confidence": "média",
+   "alternatives": [
+    "G",
+    "Am7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 24,
+   "time": 51.15,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Fmaj7",
+    "A",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 25,
+   "time": 53.37,
+   "symbol": "Amaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 26,
+   "time": 55.6,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "A7",
+    "F"
+   ]
+  },
+  {
+   "bar": 27,
+   "time": 57.82,
+   "symbol": "Amaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 28,
+   "time": 60.04,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Cmaj7",
+    "C",
+    "A7"
+   ]
+  },
+  {
+   "bar": 29,
+   "time": 62.26,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "A7",
+    "Amaj7",
+    "D"
+   ]
+  },
+  {
+   "bar": 30,
+   "time": 64.48,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "A7",
+    "Cmaj7",
+    "Em7"
+   ]
+  },
+  {
+   "bar": 31,
+   "time": 66.71,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "A7",
+    "Amaj7",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 32,
+   "time": 68.93,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "Am",
+    "F",
+    "D7"
+   ]
+  },
+  {
+   "bar": 33,
+   "time": 71.15,
+   "symbol": "Dm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "D7",
+    "Am7",
+    "Cm7"
+   ]
+  },
+  {
+   "bar": 34,
+   "time": 73.37,
+   "symbol": "F7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cm",
+    "Dm7",
+    "D7"
+   ]
+  },
+  {
+   "bar": 35,
+   "time": 75.59,
+   "symbol": "D7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "Dm7",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 36,
+   "time": 77.82,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "D7",
+    "Amaj7",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 37,
+   "time": 80.04,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "A7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 38,
+   "time": 82.26,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "A7",
+    "D"
+   ]
+  },
+  {
+   "bar": 39,
+   "time": 84.48,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 40,
+   "time": 86.7,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "F#m",
+    "Am"
+   ]
+  },
+  {
+   "bar": 41,
+   "time": 88.93,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "F7",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 42,
+   "time": 91.15,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "A",
+    "D"
+   ]
+  },
+  {
+   "bar": 43,
+   "time": 93.37,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "D7",
+    "Dm7",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 44,
+   "time": 95.59,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "A7",
+    "Am",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 45,
+   "time": 97.82,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "C",
+    "C7"
+   ]
+  },
+  {
+   "bar": 46,
+   "time": 100.04,
+   "symbol": "F7",
+   "confidence": "alta",
+   "alternatives": [
+    "Fmaj7",
+    "F",
+    "Bbmaj7"
+   ]
+  },
+  {
+   "bar": 47,
+   "time": 102.26,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "C7",
+    "Cmaj7",
+    "Cm7"
+   ]
+  },
+  {
+   "bar": 48,
+   "time": 104.48,
+   "symbol": "Emaj7",
+   "confidence": "alta",
+   "alternatives": [
+    "Cmaj7",
+    "Fmaj7",
+    "F7"
+   ]
+  },
+  {
+   "bar": 49,
+   "time": 106.7,
+   "symbol": "Cm7",
+   "confidence": "média",
+   "alternatives": [
+    "C7",
+    "Cm",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 50,
+   "time": 108.93,
+   "symbol": "Cm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Ebmaj7",
+    "Eb",
+    "Cm"
+   ]
+  },
+  {
+   "bar": 51,
+   "time": 111.15,
+   "symbol": "Cm7",
+   "confidence": "alta",
+   "alternatives": [
+    "Cm",
+    "C7",
+    "Abmaj7"
+   ]
+  },
+  {
+   "bar": 52,
+   "time": 113.37,
+   "symbol": "Cm7",
+   "confidence": "alta",
+   "alternatives": [
+    "C7",
+    "F7",
+    "Cm"
+   ]
+  },
+  {
+   "bar": 53,
+   "time": 115.59,
+   "symbol": "Am",
+   "confidence": "média",
+   "alternatives": [
+    "F7",
+    "Dm7",
+    "Cm"
+   ]
+  },
+  {
+   "bar": 54,
+   "time": 117.81,
+   "symbol": "Emaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "Fmaj7",
+    "Bbmaj7"
+   ]
+  },
+  {
+   "bar": 55,
+   "time": 120.04,
+   "symbol": "Gm",
+   "confidence": "média",
+   "alternatives": [
+    "Ebmaj7",
+    "Bbmaj7",
+    "Gm7"
+   ]
+  },
+  {
+   "bar": 56,
+   "time": 122.26,
+   "symbol": "Ebmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Em7",
+    "Cm",
+    "G"
+   ]
+  },
+  {
+   "bar": 57,
+   "time": 124.48,
+   "symbol": "Em7",
+   "confidence": "baixa",
+   "alternatives": [
+    "G",
+    "Em",
+    "Gmaj7"
+   ]
+  },
+  {
+   "bar": 58,
+   "time": 126.7,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Cmaj7",
+    "C",
+    "C7"
+   ]
+  },
+  {
+   "bar": 59,
+   "time": 128.93,
+   "symbol": "Cmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "C",
+    "C7",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 60,
+   "time": 131.15,
+   "symbol": "C",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cmaj7",
+    "Am7",
+    "C7"
+   ]
+  },
+  {
+   "bar": 61,
+   "time": 133.37,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "Am",
+    "Fmaj7",
+    "D7"
+   ]
+  },
+  {
+   "bar": 62,
+   "time": 135.59,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Fmaj7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 63,
+   "time": 137.81,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "A7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 64,
+   "time": 140.04,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "A7",
+    "Cmaj7",
+    "Abmaj7"
+   ]
+  },
+  {
+   "bar": 65,
+   "time": 142.26,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "A7",
+    "Am",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 66,
+   "time": 144.48,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "A7",
+    "F"
+   ]
+  },
+  {
+   "bar": 67,
+   "time": 146.7,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Fmaj7",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 68,
+   "time": 148.92,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "Am",
+    "Cmaj7",
+    "C"
+   ]
+  },
+  {
+   "bar": 69,
+   "time": 151.15,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "Am",
+    "C",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 70,
+   "time": 153.37,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "A7",
+    "Amaj7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 71,
+   "time": 155.59,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "C",
+    "Cmaj7",
+    "C7"
+   ]
+  },
+  {
+   "bar": 72,
+   "time": 157.81,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "Am",
+    "C",
+    "A7"
+   ]
+  },
+  {
+   "bar": 73,
+   "time": 160.04,
+   "symbol": "Amaj7",
+   "confidence": "alta",
+   "alternatives": [
+    "Am7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 74,
+   "time": 162.26,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "A7",
+    "Am",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 75,
+   "time": 164.48,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "Fmaj7",
+    "F"
+   ]
+  },
+  {
+   "bar": 76,
+   "time": 166.7,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Amaj7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 77,
+   "time": 168.92,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "D7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 78,
+   "time": 171.15,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 79,
+   "time": 173.37,
+   "symbol": "Am",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "Fmaj7",
+    "A"
+   ]
+  },
+  {
+   "bar": 80,
+   "time": 175.59,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "D7",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 81,
+   "time": 177.81,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Am7",
+    "D7"
+   ]
+  },
+  {
+   "bar": 82,
+   "time": 180.03,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "A7",
+    "D"
+   ]
+  },
+  {
+   "bar": 83,
+   "time": 182.26,
+   "symbol": "Amaj7",
+   "confidence": "alta",
+   "alternatives": [
+    "A",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 84,
+   "time": 184.48,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Fmaj7",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 85,
+   "time": 186.7,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Fmaj7",
+    "F"
+   ]
+  },
+  {
+   "bar": 86,
+   "time": 188.92,
+   "symbol": "F",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Amaj7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 87,
+   "time": 191.15,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "F",
+    "Am",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 88,
+   "time": 193.37,
+   "symbol": "Cmaj7",
+   "confidence": "média",
+   "alternatives": [
+    "C7",
+    "Am",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 89,
+   "time": 195.59,
+   "symbol": "Cm",
+   "confidence": "baixa",
+   "alternatives": [
+    "C",
+    "Cm7",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 90,
+   "time": 197.81,
+   "symbol": "Cmaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Cm",
+    "F",
+    "Cm7"
+   ]
+  },
+  {
+   "bar": 91,
+   "time": 200.03,
+   "symbol": "Bbmaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Gm7",
+    "Cm7",
+    "Bb"
+   ]
+  },
+  {
+   "bar": 92,
+   "time": 202.26,
+   "symbol": "Bbmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bb",
+    "Bb7",
+    "Bmaj7"
+   ]
+  },
+  {
+   "bar": 93,
+   "time": 204.48,
+   "symbol": "Cm",
+   "confidence": "média",
+   "alternatives": [
+    "Cm7",
+    "Ab",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 94,
+   "time": 206.7,
+   "symbol": "Cm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Gm7",
+    "C7",
+    "Gm"
+   ]
+  },
+  {
+   "bar": 95,
+   "time": 208.92,
+   "symbol": "Cm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "C7",
+    "Gm",
+    "Bb7"
+   ]
+  },
+  {
+   "bar": 96,
+   "time": 211.14,
+   "symbol": "Cmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cm7",
+    "Bmaj7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 97,
+   "time": 213.37,
+   "symbol": "Cm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cm",
+    "C7",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 98,
+   "time": 215.59,
+   "symbol": "Cm7",
+   "confidence": "média",
+   "alternatives": [
+    "Cm",
+    "F7",
+    "Abmaj7"
+   ]
+  },
+  {
+   "bar": 99,
+   "time": 217.81,
+   "symbol": "Bbmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Gm",
+    "Bb",
+    "Ebmaj7"
+   ]
+  },
+  {
+   "bar": 100,
+   "time": 220.03,
+   "symbol": "C7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cmaj7",
+    "Cm7",
+    "Bmaj7"
+   ]
+  },
+  {
+   "bar": 101,
+   "time": 222.25,
+   "symbol": "Cm",
+   "confidence": "média",
+   "alternatives": [
+    "Cm7",
+    "Ab",
+    "Abmaj7"
+   ]
+  },
+  {
+   "bar": 102,
+   "time": 224.48,
+   "symbol": "Cm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Ebmaj7",
+    "Eb7",
+    "C7"
+   ]
+  },
+  {
+   "bar": 103,
+   "time": 226.7,
+   "symbol": "Bbmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bb7",
+    "Ebmaj7",
+    "Gm"
+   ]
+  },
+  {
+   "bar": 104,
+   "time": 228.92,
+   "symbol": "Bm7",
+   "confidence": "média",
+   "alternatives": [
+    "Bbmaj7",
+    "D7",
+    "D"
+   ]
+  },
+  {
+   "bar": 105,
+   "time": 231.14,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 106,
+   "time": 233.37,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "A7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 107,
+   "time": 235.59,
+   "symbol": "D",
+   "confidence": "baixa",
+   "alternatives": [
+    "Dm",
+    "Dmaj7",
+    "D7"
+   ]
+  },
+  {
+   "bar": 108,
+   "time": 237.81,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Am7",
+    "A7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 109,
+   "time": 240.03,
+   "symbol": "Amaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "A7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 110,
+   "time": 242.25,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 111,
+   "time": 244.48,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "D7",
+    "F"
+   ]
+  },
+  {
+   "bar": 112,
+   "time": 246.7,
+   "symbol": "G",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bm7",
+    "Em7",
+    "Gmaj7"
+   ]
+  },
+  {
+   "bar": 113,
+   "time": 248.92,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Fmaj7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 114,
+   "time": 251.14,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "Fmaj7",
+    "C"
+   ]
+  },
+  {
+   "bar": 115,
+   "time": 253.36,
+   "symbol": "D7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Am",
+    "Dm7"
+   ]
+  },
+  {
+   "bar": 116,
+   "time": 255.59,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "A7",
+    "Cmaj7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 117,
+   "time": 257.81,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Amaj7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 118,
+   "time": 260.03,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 119,
+   "time": 262.25,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Fmaj7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 120,
+   "time": 264.48,
+   "symbol": "Bm7",
+   "confidence": "média",
+   "alternatives": [
+    "Amaj7",
+    "Bbmaj7",
+    "D"
+   ]
+  },
+  {
+   "bar": 121,
+   "time": 266.7,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Amaj7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 122,
+   "time": 268.92,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "Amaj7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 123,
+   "time": 271.14,
+   "symbol": "A7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "A",
+    "Bbmaj7"
+   ]
+  },
+  {
+   "bar": 124,
+   "time": 273.36,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "A7",
+    "Am7",
+    "A"
+   ]
+  },
+  {
+   "bar": 125,
+   "time": 275.59,
+   "symbol": "Am",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "Fmaj7",
+    "A"
+   ]
+  },
+  {
+   "bar": 126,
+   "time": 277.81,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Amaj7",
+    "A7",
+    "Am"
+   ]
+  },
+  {
+   "bar": 127,
+   "time": 280.03,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "A7",
+    "Am",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 128,
+   "time": 282.25,
+   "symbol": "Bm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "E7",
+    "Amaj7",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 129,
+   "time": 284.47,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "A7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 130,
+   "time": 286.7,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "A7",
+    "Am",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 131,
+   "time": 288.92,
+   "symbol": "Am7",
+   "confidence": "alta",
+   "alternatives": [
+    "Am",
+    "D7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 132,
+   "time": 291.14,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "Amaj7",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 133,
+   "time": 293.36,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "D7",
+    "A7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 134,
+   "time": 295.59,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Amaj7",
+    "Am",
+    "A7"
+   ]
+  },
+  {
+   "bar": 135,
+   "time": 297.81,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cmaj7",
+    "C",
+    "D7"
+   ]
+  },
+  {
+   "bar": 136,
+   "time": 300.03,
+   "symbol": "Am7",
+   "confidence": "média",
+   "alternatives": [
+    "Am",
+    "Amaj7",
+    "A7"
+   ]
+  },
+  {
+   "bar": 137,
+   "time": 302.25,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "Fmaj7",
+    "Amaj7"
+   ]
+  },
+  {
+   "bar": 138,
+   "time": 304.47,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am",
+    "Amaj7",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 139,
+   "time": 306.7,
+   "symbol": "Amaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "F",
+    "Bbmaj7",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 140,
+   "time": 308.92,
+   "symbol": "Amaj7",
+   "confidence": "média",
+   "alternatives": [
+    "Bbmaj7",
+    "Am7",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 141,
+   "time": 311.14,
+   "symbol": "Abm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bbm7",
+    "B7",
+    "Bb7"
+   ]
+  },
+  {
+   "bar": 142,
+   "time": 313.36,
+   "symbol": "Bbmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Ebmaj7",
+    "Em7",
+    "Gm7"
+   ]
+  },
+  {
+   "bar": 143,
+   "time": 315.58,
+   "symbol": "Bbmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Eb7",
+    "Cm7",
+    "Bbm7"
+   ]
+  },
+  {
+   "bar": 144,
+   "time": 317.81,
+   "symbol": "Bm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "E7",
+    "Bmaj7",
+    "Db7"
+   ]
+  },
+  {
+   "bar": 145,
+   "time": 320.03,
+   "symbol": "G7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Em7",
+    "E7",
+    "Bm7"
+   ]
+  },
+  {
+   "bar": 146,
+   "time": 322.25,
+   "symbol": "B7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bmaj7",
+    "Abm7",
+    "Emaj7"
+   ]
+  },
+  {
+   "bar": 147,
+   "time": 324.47,
+   "symbol": "Bmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Cmaj7",
+    "Db7",
+    "Cm7"
+   ]
+  },
+  {
+   "bar": 148,
+   "time": 326.7,
+   "symbol": "Amaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Dbm7",
+    "E7",
+    "Fmaj7"
+   ]
+  },
+  {
+   "bar": 149,
+   "time": 328.92,
+   "symbol": "Bm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Gmaj7",
+    "Cmaj7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 150,
+   "time": 331.14,
+   "symbol": "Bbmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bm7",
+    "B7",
+    "Bmaj7"
+   ]
+  },
+  {
+   "bar": 151,
+   "time": 333.36,
+   "symbol": "Bb7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Gm7",
+    "Abmaj7",
+    "Bbm7"
+   ]
+  },
+  {
+   "bar": 152,
+   "time": 335.58,
+   "symbol": "Cmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Em7",
+    "G7",
+    "Gmaj7"
+   ]
+  },
+  {
+   "bar": 153,
+   "time": 337.81,
+   "symbol": "Emaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bmaj7",
+    "B7",
+    "Abm7"
+   ]
+  },
+  {
+   "bar": 154,
+   "time": 340.03,
+   "symbol": "Em7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bm7",
+    "Bbmaj7",
+    "G7"
+   ]
+  },
+  {
+   "bar": 155,
+   "time": 342.25,
+   "symbol": "Db7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Abm7",
+    "Gmaj7",
+    "Abmaj7"
+   ]
+  },
+  {
+   "bar": 156,
+   "time": 344.47,
+   "symbol": "D7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Gmaj7",
+    "Bm7",
+    "Cm7"
+   ]
+  },
+  {
+   "bar": 157,
+   "time": 346.69,
+   "symbol": "Dm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bbmaj7",
+    "Bm7",
+    "D7"
+   ]
+  },
+  {
+   "bar": 158,
+   "time": 348.92,
+   "symbol": "Gmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bm7",
+    "Bb7",
+    "Bmaj7"
+   ]
+  },
+  {
+   "bar": 159,
+   "time": 351.14,
+   "symbol": "Abm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bb7",
+    "Bmaj7",
+    "Bbm7"
+   ]
+  },
+  {
+   "bar": 160,
+   "time": 353.36,
+   "symbol": "Bbm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Eb7",
+    "Db7",
+    "Gm7"
+   ]
+  },
+  {
+   "bar": 161,
+   "time": 355.58,
+   "symbol": "Bbm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Db7",
+    "Bb7",
+    "Dbmaj7"
+   ]
+  },
+  {
+   "bar": 162,
+   "time": 357.81,
+   "symbol": "Emaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "E7",
+    "Amaj7",
+    "Dbm7"
+   ]
+  },
+  {
+   "bar": 163,
+   "time": 360.03,
+   "symbol": "G7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Bbmaj7",
+    "Gm7",
+    "Bb7"
+   ]
+  },
+  {
+   "bar": 164,
+   "time": 362.25,
+   "symbol": "Bm7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Am7",
+    "B7",
+    "Gmaj7"
+   ]
+  },
+  {
+   "bar": 165,
+   "time": 364.47,
+   "symbol": "Bbmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "Fmaj7",
+    "Bm7",
+    "Am7"
+   ]
+  },
+  {
+   "bar": 166,
+   "time": 366.69,
+   "symbol": "Am7",
+   "confidence": "baixa",
+   "alternatives": [
+    "C7",
+    "A7",
+    "Cmaj7"
+   ]
+  },
+  {
+   "bar": 167,
+   "time": 368.92,
+   "symbol": "Gmaj7",
+   "confidence": "baixa",
+   "alternatives": [
+    "G7",
+    "Bm7",
+    "Gm7"
+   ]
+  }
+ ],
+ "rhythm": {
+  "onsets": 1335,
+  "onsetsPerBeat": 2.0,
+  "slotHistogram_1_e_2_4": [
+   536,
+   133,
+   486,
+   180
+  ],
+  "medianOffbeatPosition": 0.51,
+  "medianDownbeatDeviationMs": -1.0
+ },
+ "lowEnergyRatio": 0.09,
+ "observado": [
+  "duração",
+  "instantes dos ataques (detector de onset sobre a mistura)"
+ ],
+ "estimado": [
+  "BPM e pulsos",
+  "tonalidade",
+  "acordes por compasso",
+  "posição dos ataques na grade",
+  "energia grave"
+ ],
+ "naoConfirmado": [
+  "onde fica o tempo 1 do compasso",
+  "fórmula de compasso (assumida 4 tempos)",
+  "presença de baixo (energia grave também vem do bumbo)",
+  "ghost notes, articulação e notas individuais do baixo"
+ ]
+}

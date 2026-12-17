@@ -1,0 +1,520 @@
+{
+ "esquema": {
+  "status": [
+   "CANDIDATO",
+   "LICENCA_OK",
+   "REPROVADO_LICENCA",
+   "BAIXADO",
+   "REPROVADO_ARQUIVO",
+   "ANALISADO",
+   "REPROVADO_BPM",
+   "AUTENTICADO",
+   "REPROVADO_QA",
+   "IMPORTADO"
+  ],
+  "campos": "id, genero, titulo, autor, pageUrl, fileUrl, licenca, licencaUrl, atribuicao, arquivo, bpm, residuoTempoMs, tom, compasso, baixoPresente, acordes[{bar,symbol,confidence}], status, motivo, historico[{estacao,agente,data,resultado}]",
+  "regra": "nenhum agente aprova o próprio trabalho; cada estação lê só o seu status"
+ },
+ "lote": 1,
+ "itens": [
+  {
+   "id": "ccmixter-30769",
+   "genero": "soul-rnb",
+   "titulo": "Just Foolish",
+   "autor": "admiralbob77",
+   "pageUrl": "https://ccmixter.org/files/admiralbob77/30769",
+   "fileUrl": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_Foolish.mp3",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "Just Foolish — admiralbob77 — CC BY 3.0 — https://ccmixter.org/files/admiralbob77/30769",
+   "baixoPresente": "nao",
+   "status": "ANALISADO",
+   "motivo": "API e página: Attribution (3.0), sem fontes/samples de terceiros; mix, 5 stems mp3 e MIDI de rhodes no mesmo upload, mesma licença. Gênero: tags incluem soul, mas também blues/chill e descrição 'non-twelve bar blues' — soul-rnb com base parcial. Tag ccplus = licença comercial extra opcional, não restringe o CC BY. | E3: Mix e 5 stems decodificam sem erro. Sem-baixo = guitar+drums+rhythm guitar+rhodes (106,8 s). Rhodes vinha ~25 ms atrasado (atraso de codificação MP3): cortadas 1104 amostras do início. A prévia (96,6 s) é um corte a partir de ~6,56 s dos stems; com rhodes e baixo alinhados o ajuste dos 5 stems dá resíduo ~-10 dB, todos presentes. Nenhum stem mantido é o baixo: energia <100 Hz de no máximo 5% (guitar, rhythm guitar, rhodes) contra 57% no bass; drums tem 41% (bumbo). MIDI de rhodes não baixado; a API não lista stem _5 (numeração pula). Não ouvido. | E4: Análise íntegra (gerada após o sem-baixo final de 21:15; sha256 confere), mas CORRIGIDA: o detector deu 139,93 BPM, o dobro. OBSERVADO: no stem de bateria (mesma base de tempo, defasagem 12 ms) caixa e bumbo fortes caem uma vez a cada 4 pulsos de 140 e as mudanças de croma do stem de baixo a cada 8; a 70 BPM a caixa fica no 2 e 4, o bumbo no 1, e o baixo original muda de nota no tempo 1 (C/F alternando por compasso, depois trecho em G/D). Fase da grade constante em 20 janelas de 10 s: desvio-padrão 20 ms, máximo 36 ms, 11,9 ms em torno da reta; a inclinação (-34 ms/min) só indica andamento 140,01 no dobro, ou seja 70,0; sem curvatura, então não acelera. Resíduo do rastreador 31 ms (no dobro), abaixo de 40 ms nas duas medidas. Gravei na análise: bpm 70,0, tempo 1 em 0,0 s (estimado -0,02 s, limitado a zero), grade, 31 compassos, acordes e ritmo recalculados com as funções do analyze_audio. Baixo no arquivo tocado: coerência espectral 30-250 Hz com o stem bass = 0,02 no sem-baixo contra 0,52 na mix original; grave sustentado 0,24 contra 0,56. ESTIMADO: tom C (0,94; alternativas Am, F), subdivisão em semicolcheias com swing leve. NÃO CONFIRMADO: fase absoluta (~±40 ms), leitura 70 contra 140 em meio-tempo (equivalentes; escolhi a da caixa no 2 e 4). Não ouvido.",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&ids=30769",
+   "stems": [
+    {
+     "nome": "bass",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_Foolish_6.mp3",
+     "baixo": true
+    },
+    {
+     "nome": "guitar",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_Foolish_1.mp3",
+     "baixo": false
+    },
+    {
+     "nome": "drums",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_Foolish_2.mp3",
+     "baixo": false
+    },
+    {
+     "nome": "rhythm guitar",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_Foolish_3.mp3",
+     "baixo": false
+    },
+    {
+     "nome": "rhodes",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_Foolish_4.mp3",
+     "baixo": false
+    }
+   ],
+   "evidenciaGenero": "ccMixter, tags do autor: soul, blues, chill, rhodes, bass, drums.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-16",
+     "resultado": "Candidato. Stem de baixo separado; fileUrl é a prévia completa. Curta (1:37 a 1:47). BPM declarado 70. Há também um MIDI de rhodes, fora de stems. Não ouvido. Stem de baixo (1:45) mais curto que os demais (1:47); não usar a prévia como referência de alinhamento."
+    },
+    {
+     "estacao": 2,
+     "agente": "license-auditor",
+     "data": "2026-12-16",
+     "resultado": "LICENCA_OK: CC BY 3.0 confirmado na API e na página; obra original sem fontes (sources=30769 vazio); vale para mix, stems e MIDI."
+    },
+    {
+     "estacao": 3,
+     "agente": "audio-engineer",
+     "data": "2026-12-16",
+     "resultado": "BAIXADO: Mix e 5 stems decodificam sem erro. Sem-baixo = guitar+drums+rhythm guitar+rhodes (106,8 s). Rhodes vinha ~25 ms atrasado (atraso de codificação MP3): cortadas 1104 amostras do início. A prévia (96,6 s) é um corte a partir de ~6,56 s dos stems; com rhodes e baixo alinhados o ajuste dos 5 stems dá resíduo ~-10 dB, todos presentes. Nenhum stem mantido é o baixo: energia <100 Hz de no máximo 5% (guitar, rhythm guitar, rhodes) contra 57% no bass; drums tem 41% (bumbo). MIDI de rhodes não baixado; a API não lista stem _5 (numeração pula). Não ouvido."
+    },
+    {
+     "estacao": 4,
+     "agente": "audio-analyst",
+     "data": "2026-12-16",
+     "resultado": "ANALISADO: Análise íntegra (gerada após o sem-baixo final de 21:15; sha256 confere), mas CORRIGIDA: o detector deu 139,93 BPM, o dobro. OBSERVADO: no stem de bateria (mesma base de tempo, defasagem 12 ms) caixa e bumbo fortes caem uma vez a cada 4 pulsos de 140 e as mudanças de croma do stem de baixo a cada 8; a 70 BPM a caixa fica no 2 e 4, o bumbo no 1, e o baixo original muda de nota no tempo 1 (C/F alternando por compasso, depois trecho em G/D). Fase da grade constante em 20 janelas de 10 s: desvio-padrão 20 ms, máximo 36 ms, 11,9 ms em torno da reta; a inclinação (-34 ms/min) só indica andamento 140,01 no dobro, ou seja 70,0; sem curvatura, então não acelera. Resíduo do rastreador 31 ms (no dobro), abaixo de 40 ms nas duas medidas. Gravei na análise: bpm 70,0, tempo 1 em 0,0 s (estimado -0,02 s, limitado a zero), grade, 31 compassos, acordes e ritmo recalculados com as funções do analyze_audio. Baixo no arquivo tocado: coerência espectral 30-250 Hz com o stem bass = 0,02 no sem-baixo contra 0,52 na mix original; grave sustentado 0,24 contra 0,56. ESTIMADO: tom C (0,94; alternativas Am, F), subdivisão em semicolcheias com swing leve. NÃO CONFIRMADO: fase absoluta (~±40 ms), leitura 70 contra 140 em meio-tempo (equivalentes; escolhi a da caixa no 2 e 4). Não ouvido."
+    }
+   ],
+   "arquivo": "inbox/ccmixter-30769/ccmixter-30769-sem-baixo.mp3",
+   "arquivoOriginal": "inbox/ccmixter-30769/admiralbob77_-_Just_Foolish.mp3",
+   "sha256": "87a4cbd294074cd1b9458dc5a45a696204442bcaab6d47624f30633efa1942a9",
+   "duracaoSec": 106.83,
+   "stemsUsados": [
+    "guitar",
+    "drums",
+    "rhythm guitar",
+    "rhodes"
+   ],
+   "bpm": 70.0,
+   "residuoTempoMs": 31,
+   "tom": "C",
+   "compasso": "4/4",
+   "analiseArquivo": "metadata/analyses/ccmixter-30769-sem-baixo.json"
+  },
+  {
+   "id": "commons-in-the-pot",
+   "genero": "soul-rnb",
+   "titulo": "In The Pot",
+   "autor": "Michael Huber",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:In_The_Pot_by_Michael_Huber.ogg",
+   "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9a/In_The_Pot_by_Michael_Huber.ogg",
+   "licenca": "CC BY-SA 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "atribuicao": "In The Pot — Michael Huber (MHM Michael Huber Musik) — CC BY-SA 3.0 Unported — https://commons.wikimedia.org/wiki/File:In_The_Pot_by_Michael_Huber.ogg",
+   "baixoPresente": "nao_confirmado",
+   "status": "ANALISADO",
+   "motivo": "API e página: CC BY-SA 3.0, 'I, the copyright holder', categoria Self-published work; Huber declarado compositor, arranjador e executante de todos os instrumentos; uploader Mhm2 corresponde a MHM Michael Huber Musik (sem ticket VRT, sem pedido de remoção). Único arquivo = fileUrl. BY-SA: derivados publicados (base sem baixo etc.) devem sair em CC BY-SA 3.0 ou compatível. Gênero: descrição 'Soul - Blues Titel' sustenta soul-rnb. | E3: Original decodifica sem erro. Sem stems: tocar a mixagem original; presença de baixo não confirmada. Não ouvido. | E4: Análise íntegra, mas CORRIGIDA: o detector deu 155,19 BPM, o dobro. Sem stems: verificação feita sobre a própria mixagem. OBSERVADO: fase da grade constante em 54 janelas de 10 s: desvio-padrão 5,3 ms, 3,7 ms em torno da reta, sem inclinação (-2,9 ms/min) nem curvatura; resíduo do rastreador 19 ms (no dobro). A banda média/aguda acentua os pulsos 2 e 6 de cada 8 (de 155) e quase nada no 4 e 8; o grave acentua 1 e 4. A 77,6 BPM isso é caixa no 2 e 4 e bumbo no 1, com antecipação. A mudança de croma marca o pulso 4 de cada 8 (razão 2,15 contra no máximo 1,52). Gravei na análise: bpm 77,6, tempo 1 em 1,402 s (antes, introdução com anacruse de 1 tempo), grade, 90 compassos, acordes (vamp Cm7/C7-F7, um acorde por compasso) e ritmo recalculados. Grave sustentado 0,46 (C1-B2; F, C e G mais comuns), entre os controles sem baixo (0,24) e com baixo (0,56): inconclusivo. ESTIMADO: tom C (0,89; alternativas F, Cm; blues com terça maior e menor). NÃO CONFIRMADO: acentos da caixa medidos na mix, sem stem de bateria (a leitura 77,6 vem de duas pistas independentes: acento e mudança de acorde); se há baixo, pedal de órgão ou mão esquerda (só o ouvido confirma); fase absoluta (~±40 ms). Não ouvido.",
+   "apiUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=extmetadata%7Curl&titles=File%3AIn%20The%20Pot%20by%20Michael%20Huber.ogg",
+   "stems": [],
+   "evidenciaGenero": "Commons, descrição: 'Instrumentaler Hammond Organ Sound. Soul - Blues Titel'.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-16",
+     "resultado": "Candidato. 4:40, sem stems; autor tocou todos os instrumentos, pode haver linha de baixo no órgão. Andamento não informado. Não ouvido. Risco: no Hammond o baixo costuma vir da mão esquerda ou pedaleira."
+    },
+    {
+     "estacao": 2,
+     "agente": "license-auditor",
+     "data": "2026-12-16",
+     "resultado": "LICENCA_OK: CC BY-SA 3.0 autopublicado pelo autor; share-alike obrigatório nos derivados publicados."
+    },
+    {
+     "estacao": 3,
+     "agente": "audio-engineer",
+     "data": "2026-12-16",
+     "resultado": "BAIXADO: Original decodifica sem erro. Sem stems: tocar a mixagem original; presença de baixo não confirmada. Não ouvido."
+    },
+    {
+     "estacao": 4,
+     "agente": "audio-analyst",
+     "data": "2026-12-16",
+     "resultado": "ANALISADO: Análise íntegra, mas CORRIGIDA: o detector deu 155,19 BPM, o dobro. Sem stems: verificação feita sobre a própria mixagem. OBSERVADO: fase da grade constante em 54 janelas de 10 s: desvio-padrão 5,3 ms, 3,7 ms em torno da reta, sem inclinação (-2,9 ms/min) nem curvatura; resíduo do rastreador 19 ms (no dobro). A banda média/aguda acentua os pulsos 2 e 6 de cada 8 (de 155) e quase nada no 4 e 8; o grave acentua 1 e 4. A 77,6 BPM isso é caixa no 2 e 4 e bumbo no 1, com antecipação. A mudança de croma marca o pulso 4 de cada 8 (razão 2,15 contra no máximo 1,52). Gravei na análise: bpm 77,6, tempo 1 em 1,402 s (antes, introdução com anacruse de 1 tempo), grade, 90 compassos, acordes (vamp Cm7/C7-F7, um acorde por compasso) e ritmo recalculados. Grave sustentado 0,46 (C1-B2; F, C e G mais comuns), entre os controles sem baixo (0,24) e com baixo (0,56): inconclusivo. ESTIMADO: tom C (0,89; alternativas F, Cm; blues com terça maior e menor). NÃO CONFIRMADO: acentos da caixa medidos na mix, sem stem de bateria (a leitura 77,6 vem de duas pistas independentes: acento e mudança de acorde); se há baixo, pedal de órgão ou mão esquerda (só o ouvido confirma); fase absoluta (~±40 ms). Não ouvido."
+    }
+   ],
+   "arquivo": "inbox/commons-in-the-pot/In_The_Pot_by_Michael_Huber.ogg",
+   "arquivoOriginal": "inbox/commons-in-the-pot/In_The_Pot_by_Michael_Huber.ogg",
+   "sha256": "137341d899e18862bcda63c9231ebdfe308864f54b49ca85d6e4c65a35b65856",
+   "duracaoSec": 279.72,
+   "stemsUsados": [],
+   "bpm": 77.6,
+   "residuoTempoMs": 19,
+   "tom": "C",
+   "compasso": "4/4",
+   "analiseArquivo": "metadata/analyses/In_The_Pot_by_Michael_Huber.json"
+  },
+  {
+   "id": "commons-angry-mind",
+   "genero": "soul-rnb",
+   "titulo": "003 angry mind",
+   "autor": "BluepianoHuber",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:003_angry_mind_Bluepiano.flac",
+   "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ea/003_angry_mind_Bluepiano.flac",
+   "licenca": "CC BY-SA 4.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "atribuicao": "003 angry mind — BluepianoHuber — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:003_angry_mind_Bluepiano.flac",
+   "baixoPresente": "nao_confirmado",
+   "status": "ANALISADO",
+   "motivo": "API e página: CC BY-SA 4.0, Own work, 'I, the copyright holder', uploader = autor BluepianoHuber; sem pedido de remoção. Único arquivo = fileUrl. BY-SA: derivados publicados devem sair em CC BY-SA 4.0. Gênero: descrição cita Soul/Motown, mas também Easy Listening/Soulrock — base para soul-rnb apenas parcial. | E3: Original decodifica sem erro (188,0 s). Sem stems: tocar a mixagem original; presença de baixo não confirmada. Não ouvido. | E4: Análise íntegra, reaproveitada. Sem stems: verificação feita sobre a própria mixagem. OBSERVADO: fase da grade constante em 36 janelas de 10 s: desvio-padrão 4,7 ms, sem inclinação (-1,3 ms/min); detector 10 ms. Banda grave (bumbo) forte nos tempos 1 (e 5) e banda média/aguda nos tempos pares: contratempo no 2 e 4 a 120 BPM, metade/dobro descartados, tempo 1 no primeiro pulso (0,24 s). Offbeat mediano 0,50: colcheias retas. Grave sustentado (segunda metade de cada pulso, C1-B2) = 0,90 da energia, com D em 44% dos pulsos e G em 20%; controles: 0,24 num arquivo sem baixo e 0,56 com baixo (ccmixter-30769), mas o grave de bateria também pesa nessa medida. O grave por tempo forma o padrão D-F#-G-D / D-D-G-D, com D no tempo 1 em quase todos os compassos e G no 3, coerente com o bumbo no 1. A mudança de croma favorece de leve o deslocamento 2 (1,31 contra 1,18), mas o bumbo (100/95 contra ~20) e o D no tempo 1 decidem pelo 0. ESTIMADO: tom G (0,81; alternativa D, e o grave mais comum é D, então D mixolídio é possível). NÃO CONFIRMADO: presença de baixo como instrumento (provável linha grave de órgão: pedal ou mão esquerda; só o ouvido confirma), tom G contra D, fase absoluta (~±40 ms). Não ouvido.",
+   "apiUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=extmetadata%7Curl&titles=File%3A003%20angry%20mind%20Bluepiano.flac",
+   "stems": [],
+   "evidenciaGenero": "Commons, descrição: 'Soul / Motown Hammond B3 Music / Instrumental Music / Easy Listening / Soulrock'.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-16",
+     "resultado": "Candidato com evidência de gênero mista (também Soulrock/easy listening). 3:08, sem stems. Andamento não informado. Não ouvido. Risco: no Hammond o baixo costuma vir da mão esquerda ou pedaleira."
+    },
+    {
+     "estacao": 2,
+     "agente": "license-auditor",
+     "data": "2026-12-16",
+     "resultado": "LICENCA_OK: CC BY-SA 4.0 own work; share-alike obrigatório; gênero soul-rnb com base parcial."
+    },
+    {
+     "estacao": 3,
+     "agente": "audio-engineer",
+     "data": "2026-12-16",
+     "resultado": "BAIXADO: Original decodifica sem erro (188,0 s). Sem stems: tocar a mixagem original; presença de baixo não confirmada. Não ouvido."
+    },
+    {
+     "estacao": 4,
+     "agente": "audio-analyst",
+     "data": "2026-12-16",
+     "resultado": "ANALISADO: Análise íntegra, reaproveitada. Sem stems: verificação feita sobre a própria mixagem. OBSERVADO: fase da grade constante em 36 janelas de 10 s: desvio-padrão 4,7 ms, sem inclinação (-1,3 ms/min); detector 10 ms. Banda grave (bumbo) forte nos tempos 1 (e 5) e banda média/aguda nos tempos pares: contratempo no 2 e 4 a 120 BPM, metade/dobro descartados, tempo 1 no primeiro pulso (0,24 s). Offbeat mediano 0,50: colcheias retas. Grave sustentado (segunda metade de cada pulso, C1-B2) = 0,90 da energia, com D em 44% dos pulsos e G em 20%; controles: 0,24 num arquivo sem baixo e 0,56 com baixo (ccmixter-30769), mas o grave de bateria também pesa nessa medida. O grave por tempo forma o padrão D-F#-G-D / D-D-G-D, com D no tempo 1 em quase todos os compassos e G no 3, coerente com o bumbo no 1. A mudança de croma favorece de leve o deslocamento 2 (1,31 contra 1,18), mas o bumbo (100/95 contra ~20) e o D no tempo 1 decidem pelo 0. ESTIMADO: tom G (0,81; alternativa D, e o grave mais comum é D, então D mixolídio é possível). NÃO CONFIRMADO: presença de baixo como instrumento (provável linha grave de órgão: pedal ou mão esquerda; só o ouvido confirma), tom G contra D, fase absoluta (~±40 ms). Não ouvido."
+    }
+   ],
+   "arquivo": "inbox/commons-angry-mind/003_angry_mind_Bluepiano.flac",
+   "arquivoOriginal": "inbox/commons-angry-mind/003_angry_mind_Bluepiano.flac",
+   "sha256": "747b62046f088ad7a5b84655bf22858beef40fefff19906c4c2dd27fa20e06e4",
+   "duracaoSec": 188.0,
+   "stemsUsados": [],
+   "bpm": 119.99,
+   "residuoTempoMs": 10,
+   "tom": "G",
+   "compasso": "4/4",
+   "analiseArquivo": "metadata/analyses/003_angry_mind_Bluepiano.json"
+  },
+  {
+   "id": "ccmixter-57029",
+   "genero": "funk",
+   "titulo": "Winter Fusion (Instrumental)",
+   "autor": "tobias_weber",
+   "pageUrl": "https://ccmixter.org/files/tobias_weber/57029",
+   "fileUrl": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Winter_Fusion_(Instrumental).mp3",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "Winter Fusion (Instrumental) — Tobias Weber (tobias_weber / Aussens@iter) — CC BY 3.0 — https://ccmixter.org/files/tobias_weber/57029",
+   "baixoPresente": "nao",
+   "status": "ANALISADO",
+   "motivo": "API e página: Attribution (3.0), 2017; sem 'Uses samples from' e sources=57029 vazio; autor gravou, arranjou e mixou. Mix mp3, flac alternativo e 7 stems flac no mesmo upload, mesma licença. Gênero: tags funk, funky, fusion, groove — funk com base (inclinação fusion). | E3: Mix e 7 stems decodificam sem erro, todos com 175,2 s. Soma dos 7 stems ajusta à mix (resíduo ~-17 dB, ganhos 1,4 a 1,6): nenhum instrumento principal faltando e Clean Guitar (left) é stem real. Sem-baixo = 6 stems, solos incluídos (Lead Guitar, Rhodes Solo). FLAC alternativo da mix (_8) não baixado. Fração de energia 30-200 Hz: stems melódicos mantidos no máximo 0,27 e bateria 0,74, contra 0,95 no Bass removido. Não ouvido. | E4: Análise íntegra, reaproveitada (gerada após o sem-baixo; sha256 confere). OBSERVADO: no stem de bateria (mesma base de tempo, defasagem 6 ms) a caixa cai nos tempos pares (2 e 4) a 133,33 e o bumbo no 1; fase da grade constante em 34 janelas de 10 s: desvio-padrão 2,4 ms, sem inclinação (-0,3 ms/min) nem curvatura; detector 9 ms. Metade/dobro descartados pela caixa no 2 e 4. Subdivisão em tercinas (ataques a cada 1/3 de tempo; offbeat mediano 0,68): shuffle. Baixo no arquivo tocado: coerência espectral 30-250 Hz com o stem Bass = 0,07 no sem-baixo contra 0,80 na mix original. ESTIMADO: tempo 1 = primeiro pulso (0,184 s), pela mudança de croma do stem de baixo (razão 1,6 no deslocamento 0, contra 1,16/0,29/0,95); tom F#m de confiança baixa (0,63; alternativas D, A; acordes Gmaj7/Fmaj7/Dmaj7/F#m7 e graves F#, F, E, G na mix original, então F natural fora do campo). Conferência do tempo 1 pelas notas do stem Bass por tempo: a linha se repete em ciclos de 8 compassos e o tempo 1 cai quase sempre em F# (também B, D, E), enquanto o tempo 3 traz A, C# e C, o que sustenta o deslocamento 0 e F#m. Pesam contra, sem decidir: os ataques mais fortes do baixo ficam nos tempos 3 e 4 (linha ligada, que muda de nota a cada tempo) e a nota grave por compasso coincide com a raiz do acorde estimado em só 5 de 97 compassos, porque a linha é cromática (A#, D#, C#) e os acordes detectados (Gmaj7/Fmaj7) não batem com ela. NÃO CONFIRMADO: tom, fase absoluta da grade (incerteza ~±40 ms entre métodos de onset), se o 133,33 é o tempo de contagem preferível (tercinas permitem ler 66,67 com sextinas; mantido 133,33 pela caixa no 2 e 4). Não ouvido.",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&ids=57029",
+   "stems": [
+    {
+     "nome": "Lead Guitar",
+     "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Winter_Fusion_(Instrumental)_4.flac",
+     "baixo": false,
+     "solo": true
+    },
+    {
+     "nome": "Clean Guitar (left)",
+     "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Winter_Fusion_(Instrumental).flac",
+     "baixo": false
+    },
+    {
+     "nome": "Clean Guitar (right)",
+     "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Winter_Fusion_(Instrumental)_1.flac",
+     "baixo": false
+    },
+    {
+     "nome": "Drums",
+     "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Winter_Fusion_(Instrumental)_2.flac",
+     "baixo": false
+    },
+    {
+     "nome": "Bass",
+     "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Winter_Fusion_(Instrumental)_3.flac",
+     "baixo": true
+    },
+    {
+     "nome": "E-Piano",
+     "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Winter_Fusion_(Instrumental)_5.flac",
+     "baixo": false
+    },
+    {
+     "nome": "Rhodes Solo",
+     "url": "https://ccmixter.org/content/tobias_weber/tobias_weber_-_Winter_Fusion_(Instrumental)_6.flac",
+     "baixo": false,
+     "solo": true
+    }
+   ],
+   "evidenciaGenero": "ccMixter, tags do autor: funk, fusion, funky, groove, instrumental.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-16",
+     "resultado": "Candidato. Stems de baixo e bateria separados; Lead Guitar e Rhodes Solo marcados como solo (mixagem decide). 2:55, BPM declarado 100. fileUrl é a mixagem completa, com baixo. Não ouvido."
+    },
+    {
+     "estacao": 2,
+     "agente": "license-auditor",
+     "data": "2026-12-16",
+     "resultado": "LICENCA_OK: CC BY 3.0 na API e na página; obra original sem fontes; vale para mix e todos os stems."
+    },
+    {
+     "estacao": 3,
+     "agente": "audio-engineer",
+     "data": "2026-12-16",
+     "resultado": "BAIXADO: Mix e 7 stems decodificam sem erro, todos com 175,2 s. Soma dos 7 stems ajusta à mix (resíduo ~-17 dB, ganhos 1,4 a 1,6): nenhum instrumento principal faltando e Clean Guitar (left) é stem real. Sem-baixo = 6 stems, solos incluídos (Lead Guitar, Rhodes Solo). FLAC alternativo da mix (_8) não baixado. Fração de energia 30-200 Hz: stems melódicos mantidos no máximo 0,27 e bateria 0,74, contra 0,95 no Bass removido. Não ouvido."
+    },
+    {
+     "estacao": 4,
+     "agente": "audio-analyst",
+     "data": "2026-12-16",
+     "resultado": "ANALISADO: Análise íntegra, reaproveitada (gerada após o sem-baixo; sha256 confere). OBSERVADO: no stem de bateria (mesma base de tempo, defasagem 6 ms) a caixa cai nos tempos pares (2 e 4) a 133,33 e o bumbo no 1; fase da grade constante em 34 janelas de 10 s: desvio-padrão 2,4 ms, sem inclinação (-0,3 ms/min) nem curvatura; detector 9 ms. Metade/dobro descartados pela caixa no 2 e 4. Subdivisão em tercinas (ataques a cada 1/3 de tempo; offbeat mediano 0,68): shuffle. Baixo no arquivo tocado: coerência espectral 30-250 Hz com o stem Bass = 0,07 no sem-baixo contra 0,80 na mix original. ESTIMADO: tempo 1 = primeiro pulso (0,184 s), pela mudança de croma do stem de baixo (razão 1,6 no deslocamento 0, contra 1,16/0,29/0,95); tom F#m de confiança baixa (0,63; alternativas D, A; acordes Gmaj7/Fmaj7/Dmaj7/F#m7 e graves F#, F, E, G na mix original, então F natural fora do campo). Conferência do tempo 1 pelas notas do stem Bass por tempo: a linha se repete em ciclos de 8 compassos e o tempo 1 cai quase sempre em F# (também B, D, E), enquanto o tempo 3 traz A, C# e C, o que sustenta o deslocamento 0 e F#m. Pesam contra, sem decidir: os ataques mais fortes do baixo ficam nos tempos 3 e 4 (linha ligada, que muda de nota a cada tempo) e a nota grave por compasso coincide com a raiz do acorde estimado em só 5 de 97 compassos, porque a linha é cromática (A#, D#, C#) e os acordes detectados (Gmaj7/Fmaj7) não batem com ela. NÃO CONFIRMADO: tom, fase absoluta da grade (incerteza ~±40 ms entre métodos de onset), se o 133,33 é o tempo de contagem preferível (tercinas permitem ler 66,67 com sextinas; mantido 133,33 pela caixa no 2 e 4). Não ouvido."
+    }
+   ],
+   "arquivo": "inbox/ccmixter-57029/ccmixter-57029-sem-baixo.mp3",
+   "arquivoOriginal": "inbox/ccmixter-57029/tobias_weber_-_Winter_Fusion_(Instrumental).mp3",
+   "sha256": "1025e192a7cbad9bf930fa7f82d1b6c2cd1ca5160ef1229869bd432c519779f1",
+   "duracaoSec": 175.2,
+   "stemsUsados": [
+    "Lead Guitar",
+    "Clean Guitar (left)",
+    "Clean Guitar (right)",
+    "Drums",
+    "E-Piano",
+    "Rhodes Solo"
+   ],
+   "bpm": 133.33,
+   "residuoTempoMs": 9,
+   "tom": "F#m",
+   "compasso": "4/4",
+   "analiseArquivo": "metadata/analyses/ccmixter-57029-sem-baixo.json"
+  },
+  {
+   "id": "ccmixter-64107",
+   "genero": "funk",
+   "titulo": "Just a Day Off",
+   "autor": "admiralbob77",
+   "pageUrl": "https://ccmixter.org/files/admiralbob77/64107",
+   "fileUrl": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_a_Day_Off.mp3",
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "Just a Day Off — admiralbob77 — CC BY 3.0 — https://ccmixter.org/files/admiralbob77/64107",
+   "baixoPresente": "nao_confirmado",
+   "status": "ANALISADO",
+   "motivo": "API e página: Attribution (3.0), sem fontes (sources=64107 vazio); mix e 6 stems no mesmo upload, mesma licença. Gênero: tags funk, vintage — funk com base (stem 'blues guitar' sugere mistura com blues). | E3: Mix e 6 stems decodificam sem erro. Não há stem de baixo, então não gerei sem-baixo: arquivo = mixagem original. A soma dos stems não reconstitui bem a mix (resíduo ~-3 dB; pode ser masterização ou faixa não publicada) e o stem Rhodes tem muito grave (22% abaixo de 100 Hz), possível linha grave; baixo não confirmado, conferir de ouvido. Stems 207,9 a 215,5 s; mix 215,5 s. Não ouvido. | E4: Análise íntegra, reaproveitada. OBSERVADO: stem de bateria (defasagem 0 ms em relação à mix) com bumbo nos tempos 1 e 3 e caixa no 2 e 4 a 100 BPM (metade/dobro descartados); fase da grade constante em 41 janelas de 10 s: desvio-padrão 6 ms, 1,2 ms em torno da reta; deriva linear de 22 ms em 215 s (o andamento real fica entre 100,00 e 100,01; não corrigi). O resíduo do detector (32 ms) é tremor do rastreador, abaixo de 40 ms nas duas medidas. Mudança de croma marca o tempo 1 no primeiro pulso (razão 1,94 contra 0,61 a 0,77). Offbeat mediano 0,53: colcheias retas. Baixo: não há stem de baixo; o stem Rhodes tem 65% da energia abaixo de 200 Hz, com notas que mudam a cada pulso na oitava 2 (C2-B2); a soma dos stems deixa resíduo de -2,6 dB abaixo de 200 Hz (contra -7,6 dB acima). ESTIMADO: tom C (0,78; alternativa Am; ciclo Fmaj7-Em7-C-Am). NÃO CONFIRMADO: se a linha grave é baixo, mão esquerda do Rhodes ou faixa não publicada (só o ouvido confirma); fase absoluta (~±40 ms). Não ouvido.",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&ids=64107",
+   "stems": [
+    {
+     "nome": "blues guitar",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_a_Day_Off_1.mp3",
+     "baixo": false
+    },
+    {
+     "nome": "drums",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_a_Day_Off_2.mp3",
+     "baixo": false
+    },
+    {
+     "nome": "organ",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_a_Day_Off_3.mp3",
+     "baixo": false
+    },
+    {
+     "nome": "Reverse guitar",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_a_Day_Off_4.mp3",
+     "baixo": false
+    },
+    {
+     "nome": "Rhodes",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_a_Day_Off_5.mp3",
+     "baixo": false
+    },
+    {
+     "nome": "vibro guitar",
+     "url": "https://ccmixter.org/content/admiralbob77/admiralbob77_-_Just_a_Day_Off_6.mp3",
+     "baixo": false
+    }
+   ],
+   "evidenciaGenero": "ccMixter, tags do autor: funk, vintage, drums, rhodes, organ, guitar.",
+   "historico": [
+    {
+     "estacao": 1,
+     "agente": "playback-scout",
+     "data": "2026-12-16",
+     "resultado": "Candidato. Nenhum stem de baixo listado: somar os stems deve dar base sem baixo (conferir de ouvido, inclusive grave do órgão). 3:36, BPM declarado 100."
+    },
+    {
+     "estacao": 2,
+     "agente": "license-auditor",
+     "data": "2026-12-16",
+     "resultado": "LICENCA_OK: CC BY 3.0 na API e na página; obra original sem fontes; vale para mix e stems."
+    },
+    {
+     "estacao": 3,
+     "agente": "audio-engineer",
+     "data": "2026-12-16",
+     "resultado": "BAIXADO: Mix e 6 stems decodificam sem erro. Não há stem de baixo, então não gerei sem-baixo: arquivo = mixagem original. A soma dos stems não reconstitui bem a mix (resíduo ~-3 dB; pode ser masterização ou faixa não publicada) e o stem Rhodes tem muito grave (22% abaixo de 100 Hz), possível linha grave; baixo não confirmado, conferir de ouvido. Stems 207,9 a 215,5 s; mix 215,5 s. Não ouvido."
+    },
+    {
+     "estacao": 4,
+     "agente": "audio-analyst",
+     "data": "2026-12-16",
+     "resultado": "ANALISADO: Análise íntegra, reaproveitada. OBSERVADO: stem de bateria (defasagem 0 ms em relação à mix) com bumbo nos tempos 1 e 3 e caixa no 2 e 4 a 100 BPM (metade/dobro descartados); fase da grade constante em 41 janelas de 10 s: desvio-padrão 6 ms, 1,2 ms em torno da reta; deriva linear de 22 ms em 215 s (o andamento real fica entre 100,00 e 100,01; não corrigi). O resíduo do detector (32 ms) é tremor do rastreador, abaixo de 40 ms nas duas medidas. Mudança de croma marca o tempo 1 no primeiro pulso (razão 1,94 contra 0,61 a 0,77). Offbeat mediano 0,53: colcheias retas. Baixo: não há stem de baixo; o stem Rhodes tem 65% da energia abaixo de 200 Hz, com notas que mudam a cada pulso na oitava 2 (C2-B2); a soma dos stems deixa resíduo de -2,6 dB abaixo de 200 Hz (contra -7,6 dB acima). ESTIMADO: tom C (0,78; alternativa Am; ciclo Fmaj7-Em7-C-Am). NÃO CONFIRMADO: se a linha grave é baixo, mão esquerda do Rhodes ou faixa não publicada (só o ouvido confirma); fase absoluta (~±40 ms). Não ouvido."
+    }
+   ],
+   "arquivo": "inbox/ccmixter-64107/admiralbob77_-_Just_a_Day_Off.mp3",
+   "arquivoOriginal": "inbox/ccmixter-64107/admiralbob77_-_Just_a_Day_Off.mp3",
+   "sha256": "49b3cb6365d7fb6c8533c9d0ffeca4cd98104dd8a31db917f28ae16738318082",
+   "duracaoSec": 215.46,
+   "stemsUsados": [],
+   "bpm": 100.01,
+   "residuoTempoMs": 32,
+   "tom": "C",
+   "compasso": "4/4",
+   "analiseArquivo": "metadata/analyses/admiralbob77_-_Just_a_Day_Off.json"
+  },
+  {
+   "id": "drums-keeprunning",
+   "genero": "funk",
+   "tipo": "loop-bateria",
+   "titulo": "Keep Running Multitrack Drums",
+   "autor": "boxboy333",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/47935",
+   "fileUrl": "https://ccmixter.org/content/boxboy333/boxboy333_-_Keep_Running_Multitrack_Drums.zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&ids=47935",
+   "bpm": 129.72,
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "\"Keep Running Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47935), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+   "evidenciaHumano": "Tags do uploader \"drums, live, acoustic, multitrack, stems\"; ZIP com stems separados (na pagina: kick/snare/overheads ou faixas numeradas). Descricao vazia: nao ha declaracao textual de baterista; confirmar de ouvido.",
+   "status": "BAIXADO",
+   "approved": true,
+   "motivo": "Pagina e API (2026-12-16): CC BY 3.0 no MP3 e no ZIP 'Stems Dry' (Kick/Snare/Overheads), upload proprio do autor, sem secao 'Uses samples from' (sem fontes de terceiros). ccplus_nooptin nao restringe CC BY; rodape BY-NC do site vale so para texto/imagens. Humano: evidencia moderada (stems de kit microfonado + tags live/acoustic + perfil 'i am an aspiring drummer'); confirmar de ouvido. Genero FRACO: 'funk' e palpite, nem titulo nem tags indicam. | AUDIO: trecho 33.23s do take, soma dos stems sem EQ. Tempo 1 por bumbo nos tempos 1/3 e caixa nos 2/4. 8 compassos reprovados por quebra de levada no trecho; usado 4. Groove com variacao entre compassos (correlacao baixa), ouvir. ZIP sha256 f139a46aa2b1",
+   "observacoes": "Genero inferido pelo titulo, nao declarado pela fonte. Take completo em stems MP3, ainda precisa cortar o loop. BPM apenas declarado; medir constancia.",
+   "arquivo": "inbox/drums/drums-keeprunning/loop.flac",
+   "residuoTempoMs": 17.7,
+   "compassos": 4,
+   "duracaoSec": 7.401,
+   "stemsUsados": [
+    "Keep Running - Kick.mp3",
+    "Keep Running - Overheads.mp3",
+    "Keep Running - Snare.mp3"
+   ],
+   "sha256": "f76eadd42d79b1219056061405b1fe400baeb04760c8da4bb9f8f3ed8deff3ab",
+   "analiseArquivo": null
+  },
+  {
+   "id": "drums-jazztaketwo",
+   "genero": "jazz",
+   "tipo": "loop-bateria",
+   "titulo": "Jazz Take Two Multitrack Drums",
+   "autor": "boxboy333",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/47941",
+   "fileUrl": "https://ccmixter.org/content/boxboy333/boxboy333_-_Jazz_Take_Two_Multitrack_Drums.zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&ids=47941",
+   "bpm": 105.83,
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "\"Jazz Take Two Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47941), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+   "evidenciaHumano": "Tags do uploader \"drums, live, acoustic, multitrack, stems\"; ZIP com stems separados (na pagina: kick/snare/overheads ou faixas numeradas). Descricao vazia: nao ha declaracao textual de baterista; confirmar de ouvido.",
+   "status": "BAIXADO",
+   "approved": true,
+   "motivo": "Pagina e API (2026-12-16): CC BY 3.0 no MP3 e no ZIP 'Stems Dry' (Snare/Kick/Overheads), upload proprio do autor, sem fontes de terceiros. Humano: evidencia moderada (stems de kit microfonado + tags live/acoustic + perfil de baterista; review 'thanks for uploading your drum tracks'). Genero OK: tag 'jazz' do proprio uploader; estilo (swing/brushes) confirmar de ouvido. | AUDIO: trecho 45.00s do take, soma dos stems sem EQ. Tempo 1 inferido pela grade desde o primeiro ataque do take; confianca BAIXA (rastreador escorregou meio tempo na introducao), confirmar de ouvido. ZIP sha256 90d2f65dd11f",
+   "observacoes": "Genero inferido pelo titulo, nao declarado pela fonte. Take completo em stems MP3, ainda precisa cortar o loop. BPM apenas declarado; medir constancia.",
+   "arquivo": "inbox/drums/drums-jazztaketwo/loop.flac",
+   "residuoTempoMs": 13.1,
+   "compassos": 4,
+   "duracaoSec": 9.071,
+   "stemsUsados": [
+    "Jazz Take Two - Kick.mp3",
+    "Jazz Take Two - Overheads.mp3",
+    "Jazz Take Two - Snare.mp3"
+   ],
+   "sha256": "81e42c116f51e853d4c723904cab835ea8308d68ea56f46fca39357ecba93d97",
+   "analiseArquivo": null
+  },
+  {
+   "id": "drums-bossanova",
+   "genero": "jazz",
+   "tipo": "loop-bateria",
+   "titulo": "Bossa Nova Multitrack Drums",
+   "autor": "boxboy333",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/47937",
+   "fileUrl": "https://ccmixter.org/content/boxboy333/boxboy333_-_Bossa_Nova_Multitrack_Drums.zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&ids=47937",
+   "bpm": 150.44,
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "\"Bossa Nova Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47937), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+   "evidenciaHumano": "Tags do uploader \"drums, live, acoustic, multitrack, stems\"; ZIP com stems separados (na pagina: kick/snare/overheads ou faixas numeradas). Descricao vazia: nao ha declaracao textual de baterista; confirmar de ouvido.",
+   "status": "BAIXADO",
+   "approved": true,
+   "motivo": "Pagina e API (2026-12-16): CC BY 3.0 no MP3 e no ZIP 'Stems Dry' (Snare/Kick/Overheads), upload proprio do autor, sem fontes de terceiros. Humano: evidencia moderada (stems de kit microfonado + tags live/acoustic + perfil de baterista); confirmar de ouvido. Genero: o campo diz 'jazz', mas o titulo indica BOSSA NOVA (sem tag de genero na fonte); reclassificar como bossa. | AUDIO: trecho 105.49s do take, soma dos stems sem EQ. Bossa (reclassificar genero). Tempo 1 pelo bumbo e desenho da clave no aro; confianca baixa/media (pode estar deslocado 2 ou 4 tempos; ciclo da clave tem 2 compassos; o unico ponto sem ataque e pausa, a ~198 ms), ouvir. ZIP sha256 3ceb6170d4dd",
+   "observacoes": "Genero inferido pelo titulo, nao declarado pela fonte. Take completo em stems MP3, ainda precisa cortar o loop. BPM apenas declarado; medir constancia.",
+   "arquivo": "inbox/drums/drums-bossanova/loop.flac",
+   "residuoTempoMs": 22.4,
+   "compassos": 4,
+   "duracaoSec": 6.381,
+   "stemsUsados": [
+    "Bossa Nova - Kick.mp3",
+    "Bossa Nova - Overheads.mp3",
+    "Bossa Nova - Snare.mp3"
+   ],
+   "sha256": "61091fcc3490550bb59bd3b240bb46928fe9ee9fd5155338ab9a0523e8e4e6f6",
+   "analiseArquivo": null
+  },
+  {
+   "id": "drums-bigband",
+   "genero": "jazz",
+   "tipo": "loop-bateria",
+   "titulo": "Big Band Multitrack Drums",
+   "autor": "boxboy333",
+   "pageUrl": "https://ccmixter.org/files/boxboy333/47936",
+   "fileUrl": "https://ccmixter.org/content/boxboy333/boxboy333_-_Big_Band_Multitrack_Drums.zip",
+   "apiUrl": "https://ccmixter.org/api/query?f=json&ids=47936",
+   "bpm": 156.45,
+   "licenca": "CC BY 3.0",
+   "licencaUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "atribuicao": "\"Big Band Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47936), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+   "evidenciaHumano": "Tags do uploader \"drums, live, acoustic, multitrack, stems\"; ZIP com stems separados (na pagina: kick/snare/overheads ou faixas numeradas). Descricao vazia: nao ha declaracao textual de baterista; confirmar de ouvido.",
+   "status": "BAIXADO",
+   "approved": true,
+   "motivo": "Pagina e API (2026-12-16): CC BY 3.0 no MP3 e no ZIP 'Stems Dry' (Snare/Kick/Overheads), upload proprio do autor, sem fontes de terceiros. Humano: evidencia moderada (stems de kit microfonado + tags live/acoustic + perfil de baterista); confirmar de ouvido. Genero: jazz/big band apoiado so pelo titulo (sem tag de genero); swing confirmar de ouvido. | AUDIO: trecho 44.64s do take, soma dos stems sem EQ. Tempo 1 pelo golpe de kit completo seguido de silencio no tempo 136 da grade (136-116 multiplo de 4); dinamica em crescendo, pode haver degrau de volume na volta, ouvir. ZIP sha256 3a01af1778ab",
+   "observacoes": "Genero inferido pelo titulo, nao declarado pela fonte. Take completo em stems MP3, ainda precisa cortar o loop. BPM apenas declarado; medir constancia.",
+   "arquivo": "inbox/drums/drums-bigband/loop.flac",
+   "residuoTempoMs": 17.6,
+   "compassos": 4,
+   "duracaoSec": 6.136,
+   "stemsUsados": [
+    "Big Band - Kick.mp3",
+    "Big Band - Overheads.mp3",
+    "Big Band - Snare.mp3"
+   ],
+   "sha256": "e20619bb0d2b01ec9a7bea6ed5fb0a5bcc5c291064321cd9382644f3856fcfdd",
+   "analiseArquivo": null
+  }
+ ],
+ "fontesIndisponiveis": [
+  {
+   "fonte": "Freesound",
+   "motivo": "exige login",
+   "data": "2026-12-16"
+  }
+ ]
+}
