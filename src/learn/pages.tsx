@@ -30,7 +30,7 @@ export function Home({ go, start }: { go: (tab: string) => void; start: (lessonI
   const last = ALL.find(l => l.id === state.last?.id);
   return (
     <div className="narrow">
-      <p className="kind">Nível 1 · Fundamentos da notação</p>
+      <p className="kind">Nível {level.level} · {level.title}</p>
       <progress max={level.lessons.length} value={done} aria-label="Progresso do nível" />
       <p className="hint">{done} de {level.lessons.length} aulas concluídas</p>
       <div className="next">
@@ -43,9 +43,9 @@ export function Home({ go, start }: { go: (tab: string) => void; start: (lessonI
           </>
         ) : (
           <>
-            <small>Nível 1 concluído</small>
+            <small>Trilha concluída</small>
             <h2>Hora de tocar</h2>
-            <p>O Nível 2 ainda está em construção. Aplique a leitura nas atividades práticas.</p>
+            <p>Você terminou as aulas dos Níveis 1 a 10. Aplique tudo nas músicas da Biblioteca e no Laboratório, e volte à trilha quando quiser revisar.</p>
             <button className="primary big" onClick={() => go('Praticar')}>Praticar</button>
           </>
         )}
