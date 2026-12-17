@@ -1,0 +1,149 @@
+GROOVE LAB (GrooveFunkWalkinBass) - O QUE FOI FEITO, DO ZERO ATE 17/12/2026
+=====================================================================================
+Aplicativo local (React + Vite + TypeScript) para aprender a tocar linhas de baixo
+no violoncelo (cordas C2 G2 D3 A3): teoria, ritmo, harmonia, groove, estilos e pratica
+sobre bases. Interface em portugues do Brasil. Repositorio local, branch master.
+(Escrito a pedido do usuario ao fim do dia 17/12/2026.)
+
+IMPORTANTE - O QUE ESTE DOCUMENTO NAO PROVA
+- Os testes automaticos (167) e as conferencias no navegador mostram que o app funciona
+  e que os gabaritos sao coerentes. NADA disso foi ouvido nem tocado por um aluno
+  iniciante, nem revisado por professor, percussionista ou baixista.
+- Detalhes por rodada: docs/PENDENCIAS.md. Arquitetura: docs/ARQUITETURA.md.
+
+-------------------------------------------------------------------------------------
+1. BASE DO APP (inicio ate o checkpoint de 16/12)
+-------------------------------------------------------------------------------------
+- Estrutura do projeto, motor de audio (agendamento no relogio de audio, mixer com canais
+  guia/baixo/teclado/bateria/metronomo, gravacao e sincronia do cursor) e telas:
+  Inicio, Aprender, Praticar, Laboratorio e menu "Mais" (Fases e conceitos, Tecnica,
+  Biblioteca, Importar, Agentes, Configuracoes).
+- Timbres: cello solo (pizzicato e arco, Karoryfer x bigcat, CC0), contrabaixo e piano
+  (VSCO 2 CE, CC0); bateria, piano eletrico e cliques sintetizados.
+- Gerador de linhas de baixo (versoes: raiz, dois, arpejo, walking, groove, inversoes...),
+  grade de acordes, partitura em clave de fa, braco do cello com digitacao, exportacao.
+- Bases originais (31) e modulos de estudo; Praticar com atividades focadas.
+- Trilha de aulas animadas em camadas (palco com pauta, braco, som, quiz com gabarito
+  calculado e teste de nivelamento): Niveis 1 a 4 (81 testes) - notacao, ritmo e figuras,
+  fundamentos da harmonia, arpejos e linhas de baixo.
+- Equipe de agentes especialistas do projeto (musical-qa, cello-pedagogue, bass-pedagogue,
+  harmony-analyst, license-auditor, playback-scout, etc.) e skills de apoio.
+
+-------------------------------------------------------------------------------------
+2. RODADA 1 (17/12): AUDIO E PEDAGOGIA
+-------------------------------------------------------------------------------------
+- Timbre de arco mais natural; ajustes finos nos testes de ouvido com arco.
+- Aula 2 com piano; polimento das aulas 3.8 e 4.6.
+- Roda Harmonica (circulo das quintas) como ferramenta e dentro da aula 3.8.
+
+-------------------------------------------------------------------------------------
+3. RODADA 2 (17/12): ACERVO DE PLAYBACKS E MESTRES (LOTE 1)
+-------------------------------------------------------------------------------------
+- Esteira de playbacks com estacoes e fila (library/metadata/pipeline_queue.json):
+  candidato > licenca > download > analise (BPM, tom, grade) > QA > importacao,
+  com historico por item e registro de acoes.
+- Lote 1 fechado: 2 playbacks importados (Just Foolish - soul 70 BPM; Winter Fusion -
+  funk shuffle 133 BPM, ambos sem baixo), 4 loops de bateria acustica real (CC BY 3.0,
+  normalizados) e 3 itens reprovados por adequacao musical.
+- Estudos de mestres (12 bases, "estudo de mestre") integrados em Praticar e Biblioteca;
+  textos corrigidos (ex.: Ron Carter, Duck Dunn) e tessitura conferida por teste.
+- Importador melhorado: tom estimado pelos acordes, seletor de tom, MusicXML com a
+  armadura escrita, "Tom da musica" x "Transpor para", bemois no braco em tons com bemois.
+
+-------------------------------------------------------------------------------------
+4. PRESETS, ESTILO RECOMENDADO E BIBLIOTECA PESSOAL
+-------------------------------------------------------------------------------------
+- Ao abrir uma base, mestre ou exemplo, o app escolhe levada, linha, andamento e swing
+  coerentes com o estilo (sempre com liberdade total de trocar).
+- Destaque "Estilo recomendado": borda vermelha fina + etiqueta flutuante, no cabecalho
+  da musica, nos cartoes da Biblioteca e nas importadas/salvas; permanece depois de trocar.
+- Sugestao de estilo para cifras importadas a partir dos acordes (heuristica, com o motivo
+  visivel; nao trava a troca manual).
+- Biblioteca pessoal: salvar com nome, "Minhas musicas", renomear, apagar com confirmacao
+  (Cancelar/Apagar), busca no topo (sem acento e sem diferenca de maiuscula).
+- "Projetos salvos" restrito a Biblioteca/Inicio (saiu do topo do Laboratorio).
+
+-------------------------------------------------------------------------------------
+5. TRILHA COMPLETA: NIVEIS 5 A 10 (17/12)
+-------------------------------------------------------------------------------------
+Todas com audio, pauta sem rolagem, quiz com gabarito calculado e metronomo.
+- Nivel 5 - Groove e ritmo aplicado (5.1-5.6): tempo forte/fraco, antecipacao, ghost
+  notes, espaco, articulacao, construcao de grooves.
+- Nivel 6 - Walking bass (6.1-6.7): conceito, fundamental no 1, notas do acorde,
+  aproximacao, cromatismo/cerco, ii-V-I, blues de 12 compassos.
+- Nivel 7 - Harmonia aplicada ao baixo (7.1-7.6): inversoes, notas de passagem, conducao
+  suave, baixos alternativos, fundamental x baixo tocado, tensoes.
+- Nivel 8 - Vocabulario musical (8.1-8.6): motivos, ostinatos, frases de ligacao e fills,
+  licks, riffs, cliches e variacao.
+- Nivel 9 - Estilos (9.1-9.14): blues, jazz, soul/Motown, funk, R&B/neo-soul, bossa e samba,
+  rock/pop/disco, reggae e quadro dos estilos; samba (surdo, batuque, partido alto),
+  samba-reggae/Olodum (3+3+2), ritmos tribais (4/4 e 6/8), baiao/xote/maracatu,
+  gospel/R&B/Negro Spiritual/ijexa (6/8 e 12/8, apoio no 2 e 4), afrobeat e fusion.
+- Nivel 10 - Criacao e improvisacao (10.1-10.6): linhas proprias (regras conferidas pelo
+  app), variar ritmos, antecipacoes, frases abertas/fechadas, improvisacao guiada,
+  identidade musical.
+- Tela Aprender: lista dos niveis 1 a 10; aviso de "ainda sem aula" removido (trilha completa).
+- Demonstracoes de ritmo com notas fantasma, staccato e swing.
+
+-------------------------------------------------------------------------------------
+6. ESCADA DE SOLFEJO RITMICO (AULAS 2.8 A 2.12, DENTRO DA TRILHA)
+-------------------------------------------------------------------------------------
+- Motor de ritmo ampliado: tercinas (contas exatas), 6/8 e 12/8, contagem "1 la li",
+  metronomo de pulso composto, formula de compasso na pauta.
+- 2.8 entradas no contratempo (pausa de colcheia + nota de 1 tempo, em todos os tempos);
+  2.9 ligaduras, sincopes e antecipacoes do 1 e do 3; 2.10 semicolcheias e celulas
+  sincopadas; 2.11 tercinas e colcheia reta x swing; 2.12 compassos 6/8 e 12/8.
+- Em todas: contagem escrita sob a pauta (tempo 1 em negrito), clique forte no 1,
+  botao "Ouvir o solfejo antes" e andamento 100% / 75% / 50%.
+
+-------------------------------------------------------------------------------------
+7. ABA "RITMOS" (MENU MAIS) - ESCUTA
+-------------------------------------------------------------------------------------
+- 19 ritmos (Brasileiros, Percussivos, Internacionais) em loop, com BPM, seletor de
+  andamento (100/75/50%), onde esta o pulso/acento e a aula correspondente.
+- Gravacao real (loops de bateria aprovados, com atribuicao): bossa, funk, jazz, big band.
+  Bateria sintetizada do app nos outros 15 (sem downloads).
+
+-------------------------------------------------------------------------------------
+8. LOTE 2 DE PLAYBACKS (AGENTE, SEM IMPORTAR PARA O APP)
+-------------------------------------------------------------------------------------
+- Garimpo, download em quarentena (library/inbox/lote2/) e analise/QA feitos por agente:
+  12 baixados (2 novos), nenhum importado. Aprovados provisorios (a QA foi do proprio
+  agente, com autorizacao): 58293, 47938 (loop house); com ressalvas: 45470, 47940 (loop
+  reggae), 45546, 29684 (bossa). Reprovados: 30491 (stems deslocados), Rhythm Ace 080/090/
+  100/120 (autoria nao confirmada), Bethel Jubilee Quartet (sem pulso).
+- Negro Spiritual: nenhuma gravacao utilizavel (problemas de licenca ou andamento).
+- Alerta: ccmixter-30769 (Lote 1) tem o mesmo autor/kit do 30491 reprovado: reouvir.
+- Metadados e analises commitados; audio da quarentena nao entrou no repositorio.
+- Separacao de baixo por IA (Demucs) adiada de proposito.
+
+-------------------------------------------------------------------------------------
+9. ATALHO E INICIALIZACAO
+-------------------------------------------------------------------------------------
+- Atalho "Groove Lab" na area de trabalho com o icone do violoncelo (scripts/groove-lab.ico).
+- iniciar.bat: porta fixa 5178; se o servidor ja esta no ar, so abre o navegador;
+  se der erro, a janela fica aberta com a mensagem. (O progresso das aulas e guardado
+  por endereco do navegador, entao localhost:5178 e sempre o mesmo.)
+- Progresso das aulas zerado a pedido do usuario no navegador usado nos testes.
+
+-------------------------------------------------------------------------------------
+10. NUMEROS E COMMITS
+-------------------------------------------------------------------------------------
+- 167 testes automaticos passando; typecheck e build limpos no ultimo commit (66f8325).
+- Commits: 944c42d (Niveis 1-4), ae1b5f6 (Roda Harmonica), b63a651 (Lote 1 e mestres),
+  8ec005d (Niveis 5-10 e Biblioteca pessoal), 0c96c35 (motor de ritmo), 3c72708 (solfejo),
+  afa3598 (ritmos do Nivel 9), 83e6e04 e b3f00a3 (PENDENCIAS e Lote 2), 6ffe1c8 (Inicio),
+  981f747 e a0e169d (iniciar.bat), 0b14a3a (aula 9.14), 66f8325 (aba Ritmos).
+
+-------------------------------------------------------------------------------------
+11. O QUE AINDA FALTA OU E LIMITE
+-------------------------------------------------------------------------------------
+- Ouvir e tocar tudo de verdade (aulas, loops, swing, fantasmas); revisao por professor
+  de cello/baixo e por um percussionista (samba, samba-reggae, baiao, maracatu, ijexa,
+  afrobeat sao modelos de estudo simplificados).
+- Contagem das semicolcheias esta como "1 i e a" (o pedido citava "1 e u a"); facil de trocar.
+- Aula 9.8 (quadro dos estilos) ainda nao inclui as celulas brasileiras.
+- Nivel 10 sem widget de composicao livre ("Minha linha" no Estudio e o proximo passo).
+- Nao existe ainda camada de bateria real nas bases do Praticar (loops tem andamento fixo).
+- Lote 2: decidir sobre os aprovados provisorios (ouvir), os Rhythm Ace e novas buscas.
+- Enviar ao GitHub (privado) e, se quiser, publicar um site (ex.: GitHub Pages) - ainda nao feito.
