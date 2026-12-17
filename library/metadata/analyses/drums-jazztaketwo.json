@@ -1,0 +1,24 @@
+{
+ "id": "drums-jazztaketwo",
+ "dur": 9.071,
+ "sr": 44100,
+ "canais": 2,
+ "bpm_decl": 105.83,
+ "compassos": 4.0,
+ "n_ataques": 38,
+ "residuo_grade_ms": 16.5,
+ "max_ms": 60.7,
+ "bpm_regressao": 105.74,
+ "pico": 0.563,
+ "rms": 0.028,
+ "clip": 0,
+ "borda_ini": 0.0614,
+ "borda_fim": 0.0036,
+ "corr_compassos": [
+  0.49,
+  0.62,
+  0.67
+ ],
+ "sha": "81e42c116f51",
+ "sha_queue": "81e42c116f51"
+}

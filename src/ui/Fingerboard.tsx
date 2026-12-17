@@ -9,10 +9,12 @@ interface Props {
   active: Fingering | null; next?: Fingering | null; onPick?: (midi: number) => void; color?: string; hideNames?: boolean;
   /** Aulas: limitar à 1ª posição, esconder acidentes ou mostrar só as cordas soltas. */
   maxOffset?: number; naturalsOnly?: boolean;
+  /** Tonalidades com bemóis: Bb, Eb, Ab, Db, Gb em vez de A#, D#, G#, C#, F#. */
+  flats?: boolean;
 }
 
 /** Braço do cello visto pelo instrumentista: Dó (grave) à esquerda, pestana em cima. */
-export function Fingerboard({ active, next, onPick, color, hideNames, maxOffset = 10, naturalsOnly }: Props) {
+export function Fingerboard({ active, next, onPick, color, hideNames, maxOffset = 10, naturalsOnly, flats }: Props) {
   const y = (o: number) => (o === 0 ? 34 : 50 + o * 27);
   const height = maxOffset >= 7 ? 345 : maxOffset === 0 ? 150 : y(maxOffset) + 24;
   return (
@@ -33,7 +35,7 @@ export function Fingerboard({ active, next, onPick, color, hideNames, maxOffset 
               return (
                 <g key={o} className="dot" data-midi={midi} onClick={() => onPick?.(midi)}>
                   <circle cx={x} cy={y(o)} r="11" className={on ? 'on' : soon ? 'soon' : ''} style={on && color ? { fill: color, stroke: color } : undefined} />
-                  <text x={x} y={y(o) + 3.5} textAnchor="middle">{on ? active!.finger : hideNames ? '' : pitchName(midi, spellPc(midi)).replace(/\d/, '')}</text>
+                  <text x={x} y={y(o) + 3.5} textAnchor="middle">{on ? active!.finger : hideNames ? '' : pitchName(midi, spellPc(midi, flats)).replace(/\d/, '')}</text>
                 </g>
               );
             })}

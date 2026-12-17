@@ -1,0 +1,24 @@
+{
+ "id": "drums-bigband",
+ "dur": 6.136,
+ "sr": 44100,
+ "canais": 2,
+ "bpm_decl": 156.45,
+ "compassos": 4.0,
+ "n_ataques": 31,
+ "residuo_grade_ms": 22.7,
+ "max_ms": 44.2,
+ "bpm_regressao": 156.11,
+ "pico": 0.209,
+ "rms": 0.0101,
+ "clip": 0,
+ "borda_ini": 0.0003,
+ "borda_fim": 0.0008,
+ "corr_compassos": [
+  0.29,
+  0.8,
+  0.72
+ ],
+ "sha": "e20619bb0d2b",
+ "sha_queue": "e20619bb0d2b"
+}

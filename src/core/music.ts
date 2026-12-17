@@ -170,6 +170,8 @@ export function parseKey(s: string): Key {
 export const keyName = (k: Key) => spelledName(k.tonic) + (k.mode === 'menor' ? 'm' : '');
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const MINOR = [0, 2, 3, 5, 7, 8, 10];
+/** Tonalidades com bemóis na armadura (F, B♭, Dm, Gm...) escrevem as notas com bemol em vez de sustenido. */
+export const prefersFlats = (k: Key) => scaleOf(k).some(n => n.alter < 0);
 export const scaleOf = (k: Key): Spelled[] => (k.mode === 'maior' ? MAJOR : MINOR).map((s, i) => interval(k.tonic, i, s));
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];

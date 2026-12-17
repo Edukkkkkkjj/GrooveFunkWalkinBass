@@ -1,5 +1,5 @@
 // Importação de cifra colada (acordes sobre a letra ou barras) e ChordPro.
-import { ChordEvent, Meter, barTicks, beatTicks, beatsPerBar, parseChord } from './music';
+import { ChordEvent, Meter, barTicks, beatTicks, beatsPerBar, mod, parseChord, pcOf } from './music';
 
 export interface Imported { events: ChordEvent[]; bars: number; sections: { bar: number; name: string }[]; ignored: string[] }
 
@@ -40,4 +40,49 @@ export function importChords(text: string, meter: Meter): Imported {
     } else for (const t of tokens) parseChord(t) ? addBar([t]) : ignored.push(t);
   }
   return { events, bars: bar, sections, ignored };
+}
+
+// ---------- Tonalidade a partir das cifras ----------
+
+const MAJOR_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const MINOR_NAMES = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];
+export const ALL_KEYS = [...MAJOR_NAMES, ...MINOR_NAMES];
+type Quality = 'M' | 'm' | 'd';
+// graus (em semitons acima da tônica) e qualidade dos acordes do campo de cada modo
+const FIELD: Record<'maior' | 'menor', [number, Quality][]> = {
+  maior: [[0, 'M'], [2, 'm'], [4, 'm'], [5, 'M'], [7, 'M'], [9, 'm'], [11, 'd']],
+  // menor natural + dominante e vii° da harmônica
+  menor: [[0, 'm'], [2, 'd'], [3, 'M'], [5, 'm'], [7, 'm'], [7, 'M'], [8, 'M'], [10, 'M'], [11, 'd']],
+};
+
+export interface KeyGuess { key: string; confidence: number; alternatives: string[] }
+
+/**
+ * Estima a tonalidade pelos acordes: quantos pertencem ao campo harmônico, mais peso para o primeiro e o último
+ * acordes e para a cadência V→I. É uma estimativa: relativos (C e Am) dependem de onde a música começa e termina.
+ */
+export function estimateKey(symbols: string[]): KeyGuess | null {
+  const chords = symbols.map(s => parseChord(s)).filter((c): c is NonNullable<typeof c> => !!c).map(c => {
+    const d = c.degrees as string[];
+    return { root: pcOf(c.root), q: (d.includes('b3') ? (d.includes('b5') ? 'd' : 'm') : 'M') as Quality };
+  });
+  if (!chords.length) return null;
+  const scores: { key: string; score: number }[] = [];
+  for (const mode of ['maior', 'menor'] as const) for (let t = 0; t < 12; t++) {
+    const field = FIELD[mode];
+    const isTonic = (c: { root: number; q: Quality }) => c.root === t && c.q === (mode === 'maior' ? 'M' : 'm');
+    let score = 0;
+    chords.forEach((c, i) => {
+      const degree = mod(c.root - t, 12);
+      const inField = field.some(([d, q]) => d === degree && q === c.q);
+      score += inField ? 2 : field.some(([d]) => d === degree) ? 0.5 : -1;
+      if (isTonic(c)) score += 0.3;
+      if (i + 1 < chords.length && c.q === 'M' && degree === 7 && isTonic(chords[i + 1])) score += 1; // V → I
+    });
+    if (isTonic(chords[0])) score += 3;
+    if (isTonic(chords[chords.length - 1])) score += 3;
+    scores.push({ key: (mode === 'maior' ? MAJOR_NAMES : MINOR_NAMES)[t], score });
+  }
+  scores.sort((a, b) => b.score - a.score);
+  return { key: scores[0].key, confidence: Math.max(0, Math.min(1, (scores[0].score - scores[1].score) / (Math.abs(scores[0].score) + 1))), alternatives: scores.slice(1, 3).map(s => s.key) };
 }

@@ -2,11 +2,13 @@
 import { Meter, progression } from '../core/music';
 import type { Style } from '../core/backing';
 import type { VersionId } from '../core/generator';
+import { MASTERS } from './masters';
 
 export interface Base {
   id: string; title: string; genre: 'Módulos' | 'Jazz' | 'Funk' | 'Soul/R&B';
   style: Style; key: string; bpm: number; slowBpm: number; meter: Meter; level: 1 | 2 | 3 | 4;
   chart: string; swing: number; teaches: string;
+  master?: boolean; // estudo inspirado em um mestre (harmonia genérica e original)
 }
 
 const M44: Meter = { num: 4, den: 4 };
@@ -48,6 +50,7 @@ export const BASES: Base[] = [
   b('so08', 'Pocket em Fá', 'Soul/R&B', 'soul', 'F', 88, 2, 'Fmaj7 | Em7 A7 | Dm7 | Gm7 C7', 'Dominante secundária.'),
   b('so09', 'Motown feel em Mib', 'Soul/R&B', 'soul', 'Eb', 108, 3, 'Eb | Cm7 | Fm7 | Bb7', 'Linha melódica em bemóis.'),
   b('so10', 'Vamp gospel', 'Soul/R&B', 'soul', 'G', 92, 3, 'G G/B | C C#dim7 | G/D E7 | Am7 D7', 'Turnaround com baixo cromático.'),
+  ...MASTERS, // estudos "inspirados em mestres" (src/data/masters.ts)
 ];
 
 export const chartOf = (base: Base) => progression(base.chart, base.meter);

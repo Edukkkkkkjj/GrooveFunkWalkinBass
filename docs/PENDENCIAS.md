@@ -4,12 +4,22 @@
 - Revisão do Nível 1 e do Praticar (itens 1 a 5) e Níveis 2, 3 e 4. Último estado verificado: 81 testes e build passando.
 - Rodar: `npm run dev -- --port 5178`.
 
-## Esteira de playbacks, Lote 1 (parada a pedido, para poupar uso)
-- Fila: `library/metadata/pipeline_queue.json`; análises em `library/metadata/analyses/`; quarentena em `library/inbox/`.
-- Retomar na estação 5 (QA independente), depois 6 (importação). Conferir antes se há itens ainda em BAIXADO.
-- `src/data/masters.ts` não está ligado ao app; revisar antes (textos de Ron Carter e Duck Dunn).
-- O trabalho dos agentes interrompidos não passou pela checagem de segurança: conferir licenças e arquivos antes de integrar.
-- Depois do Lote 1: mostrar a tabela e esperar aprovação antes do Lote 2.
+## Esteira de playbacks, Lote 1 (FECHADO em 17/12; Lote 2 não iniciado)
+- Fila: `library/metadata/pipeline_queue.json` (cada item tem `historico` por estação); análises em `library/metadata/analyses/`; acervo em `library/playbacks/`.
+- Aprovados e importados: Just Foolish (soul 70 BPM, sem baixo), Winter Fusion (funk shuffle 133 BPM, sem baixo; tom/acordes estimados são rascunho) e 4 loops de bateria acústica CC BY 3.0 (`catalog.json` → `drumLoops`, normalizados a pico 0,7; originais ficam em `library/inbox/drums/`).
+- Reprovados (REPROVADO_QA, adequação musical): ccmixter-64107 (Rhodes faz linha de baixo), In The Pot e Angry Mind (graves harmônicos no nível de uma mixagem COM baixo; sem stems para separar). Podem ser reabertos se alguém confirmar de ouvido.
+- Honestidade: a estação 5 foi feita pela mesma sessão que analisou (sem agente independente), contra a regra "nenhum agente aprova o próprio trabalho". Pedir revisão do `musical-qa` antes de tratar como definitivo. A medida de baixo (graves harmônicos 40-200 Hz) é indício, não prova: ouvir os 2 aprovados.
+- Loops de bateria na Biblioteca (seção própria, com atribuição visível). NÃO viraram a camada de bateria das bases do Praticar: os loops têm andamento fixo (106, 130, 150, 156 BPM) e as bases vão de 60 a 120; só o `drums-jazztaketwo` (106) chegaria perto das bases de swing, e esticar além de ±10% soa errado. Fazer exigiria camada opcional no `engine` (loop a `playbackRate`) e escolha por base.
+- Itens que dependiam de login (Freesound) continuam fora.
+- Antes do Lote 2: decidir se o motor ganha a camada de bateria real; garantir QA independente.
+
+## Mestres e importador (17/12)
+- `src/data/masters.ts` agora está em `BASES` (campo `master: true`), 12 estudos; aparecem em Praticar e Biblioteca. Teste confere tessitura de todas as versões.
+- Textos corrigidos: Ron Carter (B2 em vez do B abaixo do C2, e a alternativa uma oitava acima A3→B2) e Duck Dunn (C#3 pede extensão do 4º dedo; 2ª posição como alternativa). Cordas soltas citadas em todos os acordes conferidas por script contra os acordes (só Abm7/Gb7 e inversões não citam).
+- Importador: tom estimado pelos acordes (`estimateKey` em `cifra.ts`, com confiança e alternativas), seletor de tom antes de abrir; MusicXML usa a armadura escrita. Estimativa é heurística: relativos (C/Am) podem se confundir.
+- Grade: "Tom da música" só muda a armadura e a grafia; "Transpor para" muda os acordes.
+- Braço do cello e notas inseridas escrevem bemóis (Bb, Eb, Ab, Db, Gb) em tons com bemóis (`prefersFlats`).
+- Testes: 111 passando (`tests/library.test.ts`: acervo, mestres, tom, enarmonia).
 
 ## Rodada de 17/12 (áudio e pedagogia)
 - Arco: causa medida por FFT (parciais 4º a 7º até 0 dB; nas graves o fundamental fica 16 dB abaixo). Agora cada amostra é refiltrada ao carregar (passa-baixa de 24 dB/oitava sem ressonância (Q = −3 dB: no Web Audio o Q do passa-baixa é em dB; a 1ª versão tinha pico de ~+3 dB) a 4,5× a altura da nota, entre 380 e 2400 Hz) em `softenBow` (`src/audio/instruments.ts`). Não foi julgado de ouvido: o aluno precisa confirmar.

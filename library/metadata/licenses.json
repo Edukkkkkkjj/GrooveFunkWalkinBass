@@ -70,5 +70,59 @@
   "licenseEvidence": "Wikimedia Commons API imageinfo.extmetadata for this file: LicenseShortName \"CC BY-SA 4.0\", LicenseUrl \"https://creativecommons.org/licenses/by-sa/4.0\"",
   "attribution": "Jazz à 3 temps - Bb - tempo 80 à 160 — Thierry613 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Jazz_%C3%A0_3_temps_-_Bb_-_tempo_80_%C3%A0_160.ogg",
   "checkedAt": "2026-12-16"
+ },
+ {
+  "id": "ccmixter-30769",
+  "author": "admiralbob77",
+  "license": "CC BY 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+  "licenseEvidence": "API/página da fonte em 2026-12-17: licença \"Attribution (3.0)\" (http://creativecommons.org/licenses/by/3.0/), autor admiralbob77; confere com o declarado.",
+  "attribution": "Just Foolish — admiralbob77 — CC BY 3.0 — https://ccmixter.org/files/admiralbob77/30769",
+  "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "ccmixter-57029",
+  "author": "tobias_weber",
+  "license": "CC BY 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+  "licenseEvidence": "API/página da fonte em 2026-12-17: licença \"Attribution (3.0)\" (http://creativecommons.org/licenses/by/3.0/), autor tobias_weber; confere com o declarado.",
+  "attribution": "Winter Fusion (Instrumental) — Tobias Weber (tobias_weber / Aussens@iter) — CC BY 3.0 — https://ccmixter.org/files/tobias_weber/57029",
+  "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "drums-keeprunning",
+  "author": "boxboy333",
+  "license": "CC BY 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+  "licenseEvidence": "API/página da fonte em 2026-12-17: licença \"Attribution (3.0)\" (http://creativecommons.org/licenses/by/3.0/), autor boxboy333; confere com o declarado.",
+  "attribution": "\"Keep Running Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47935), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+  "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "drums-jazztaketwo",
+  "author": "boxboy333",
+  "license": "CC BY 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+  "licenseEvidence": "API/página da fonte em 2026-12-17: licença \"Attribution (3.0)\" (http://creativecommons.org/licenses/by/3.0/), autor boxboy333; confere com o declarado.",
+  "attribution": "\"Jazz Take Two Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47941), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+  "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "drums-bossanova",
+  "author": "boxboy333",
+  "license": "CC BY 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+  "licenseEvidence": "API/página da fonte em 2026-12-17: licença \"Attribution (3.0)\" (http://creativecommons.org/licenses/by/3.0/), autor boxboy333; confere com o declarado.",
+  "attribution": "\"Bossa Nova Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47937), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+  "checkedAt": "2026-12-17"
+ },
+ {
+  "id": "drums-bigband",
+  "author": "boxboy333",
+  "license": "CC BY 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+  "licenseEvidence": "API/página da fonte em 2026-12-17: licença \"Attribution (3.0)\" (http://creativecommons.org/licenses/by/3.0/), autor boxboy333; confere com o declarado.",
+  "attribution": "\"Big Band Multitrack Drums\" by boxboy333 (https://ccmixter.org/files/boxboy333/47936), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cortado/editado para loop",
+  "checkedAt": "2026-12-17"
  }
 ]

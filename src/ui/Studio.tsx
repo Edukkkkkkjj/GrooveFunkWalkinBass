@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PPQ, barTicks, beatTicks, parseKey, pitchName, positionLabel, spellPc, spelledName, chordTones, parseChord, pcOf, DEGREE_NAME } from '../core/music';
+import { PPQ, barTicks, beatTicks, parseKey, prefersFlats, pitchName, positionLabel, spellPc, spelledName, chordTones, parseChord, pcOf, DEGREE_NAME } from '../core/music';
 import { Artic, Note, VERSIONS, noteName } from '../core/generator';
 import { chooseFingering, fingeringText, playable } from '../core/cello';
 import { Project, buildSong, lineFor, transposeProject } from '../core/project';
@@ -11,9 +11,10 @@ import { Why } from '../learn/Why';
 import { Score } from './Score';
 import { Grid } from './Grid';
 import { Fingerboard } from './Fingerboard';
+import { ALL_KEYS } from '../core/cifra';
 import { download, getAudio, saveProject } from './store';
 
-const KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'Am', 'Em', 'Bm', 'F#m', 'C#m', 'Dm', 'Gm', 'Cm', 'Fm'];
+const KEYS = ALL_KEYS;
 const METERS = ['4/4', '3/4', '2/4', '5/4', '6/8', '12/8', '7/8'];
 
 export interface Focus { title: string; todo: string[]; versions: string[]; toLab: () => void; back: () => void }
@@ -147,7 +148,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
     if (!playable(midi)) return;
     const chord = parseChord(n.chord);
     const tone = chord && chordTones(chord).find(t => pcOf(t.note) === midi % 12);
-    const spelled = tone?.note ?? spellPc(midi, musicKey.tonic.alter < 0);
+    const spelled = tone?.note ?? spellPc(midi, prefersFlats(musicKey));
     editNote(n, { midi, spelled, fingering: chooseFingering(midi)!, role: tone ? DEGREE_NAME[tone.degree] : 'nota fora do acorde', why: tone ? `Você escolheu a ${DEGREE_NAME[tone.degree]} de ${n.chord}.` : `Você escolheu ${spelledName(spelled)}, que não pertence a ${n.chord}: ouça se resolve como passagem ou se soa como erro.` });
     void engine.preview(midi, project.cello);
   }
@@ -158,7 +159,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
     const chordAt = [...chords].reverse().find(c => c.tick <= insertAt) ?? chords[0];
     const total = project.bars * bar;
     if (!chordAt || insertAt >= total) return;
-    const note: Note = { tick: insertAt, dur: Math.min(insertLen, total - insertAt), midi, spelled: spellPc(midi, musicKey.tonic.alter < 0), vel: 0.8, artic: 'normal', role: 'sua escolha', why: '', fingering: chooseFingering(midi)!, chord: chordAt.symbol };
+    const note: Note = { tick: insertAt, dur: Math.min(insertLen, total - insertAt), midi, spelled: spellPc(midi, prefersFlats(musicKey)), vel: 0.8, artic: 'normal', role: 'sua escolha', why: '', fingering: chooseFingering(midi)!, chord: chordAt.symbol };
     const chord = parseChord(chordAt.symbol)!;
     const tone = chordTones(chord).find(t => pcOf(t.note) === midi % 12);
     if (tone) Object.assign(note, { spelled: tone.note, role: DEGREE_NAME[tone.degree], why: `${spelledName(tone.note)} é a ${DEGREE_NAME[tone.degree]} de ${chordAt.symbol}.` });
@@ -304,7 +305,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
           )}
         </div>
         <aside>
-          <Fingerboard active={current?.fingering ?? selected?.fingering ?? null} next={upcoming?.fingering} onPick={insert} />
+          <Fingerboard flats={prefersFlats(musicKey)} active={current?.fingering ?? selected?.fingering ?? null} next={upcoming?.fingering} onPick={insert} />
           <p className="hint">Laranja: nota atual. Contorno: próxima.</p>
         </aside>
       </div>
@@ -330,7 +331,8 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
       {!focus && <>
       <h3>Grade de acordes</h3>
       <div className="row wrap">
-        <label>Tonalidade <select value={project.key} onChange={e => change(transposeProject(project, e.target.value))} title="Transpõe os acordes">{KEYS.map(k => <option key={k}>{k}</option>)}</select></label>
+        <label>Tom da música <select value={project.key} onChange={e => change({ ...project, key: e.target.value })} title="Só muda a armadura e a grafia das notas; os acordes ficam como estão">{KEYS.map(k => <option key={k}>{k}</option>)}</select></label>
+        <label>Transpor para <select value="" onChange={e => e.target.value && change(transposeProject(project, e.target.value))} title="Muda os acordes e o tom"><option value="">—</option>{KEYS.filter(k => k !== project.key).map(k => <option key={k}>{k}</option>)}</select></label>
         <label>Compasso <select value={`${project.meter.num}/${project.meter.den}`} onChange={e => {
           const [num, den] = e.target.value.split('/').map(Number);
           const meter = { num, den };

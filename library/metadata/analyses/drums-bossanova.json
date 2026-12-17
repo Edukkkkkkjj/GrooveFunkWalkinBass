@@ -1,0 +1,24 @@
+{
+ "id": "drums-bossanova",
+ "dur": 6.381,
+ "sr": 44100,
+ "canais": 2,
+ "bpm_decl": 150.44,
+ "compassos": 4.0,
+ "n_ataques": 24,
+ "residuo_grade_ms": 11.5,
+ "max_ms": 29.5,
+ "bpm_regressao": 150.68,
+ "pico": 0.117,
+ "rms": 0.0069,
+ "clip": 0,
+ "borda_ini": 0.0052,
+ "borda_fim": 0.0033,
+ "corr_compassos": [
+  0.34,
+  0.65,
+  0.29
+ ],
+ "sha": "61091fcc3490",
+ "sha_queue": "61091fcc3490"
+}

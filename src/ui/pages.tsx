@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PPQ, analyzeBass, chordTones, DEGREE_NAME, parseChord, pcOf, pitchName, spellPc, spelledName, chordTone, interval, Degree, third, seventhOrSixth, degreeSemis } from '../core/music';
 import { chooseFingering, fingeringText, frameHand, playable } from '../core/cello';
 import { nearest, VERSIONS } from '../core/generator';
-import { importChords } from '../core/cifra';
+import { ALL_KEYS, estimateKey, importChords } from '../core/cifra';
 import { BASES, Base, EXERCISES, Exercise, LICKS, MODULE_1, PHASES, SAFETY } from '../data/bases';
 import { Project, fromBase } from '../core/project';
 import { engine, Ev, metronomeEvents } from '../audio/engine';
@@ -14,6 +14,8 @@ export interface CatalogItem {
   file: string; checkedAt: string; attribution: string; bassPresent: string; notes?: string;
   analysis?: { bpm: number; bpmConfidence: string; key: string; keyConfidence: number; firstBeatSec: number; durationSec: number; bars: number; beats?: number[]; constantTempo?: boolean; chords: { bar: number; symbol: string; confidence: number }[] } | null;
 }
+
+export interface DrumLoop { id: string; title: string; author: string; style: string; bpm: number; bars: number; file: string; license: string; licenseUrl: string; attribution: string; pageUrl: string; checkedAt: string; matchesBases: string[]; notes: string }
 
 type Open = (p: Project) => void;
 export const openBase = (b: Base) => loadProjects()[b.id] ?? fromBase(b);
@@ -367,7 +369,8 @@ function detectPitch(b: Float32Array, rate: number): number | null {
 export function Library({ open }: { open: Open }) {
   const [genre, setGenre] = useState('Todos');
   const [catalog, setCatalog] = useState<CatalogItem[] | null>(null);
-  useEffect(() => { fetch('/library/metadata/catalog.json').then(r => r.json()).then(d => setCatalog(d.items)).catch(() => setCatalog([])); }, []);
+  const [loops, setLoops] = useState<DrumLoop[]>([]);
+  useEffect(() => { fetch('/library/metadata/catalog.json').then(r => r.json()).then(d => { setCatalog(d.items); setLoops(d.drumLoops ?? []); }).catch(() => setCatalog([])); }, []);
   const openRecording = (it: CatalogItem) => {
     const a = it.analysis;
     const meter = { num: 4, den: 4 };
@@ -391,6 +394,19 @@ export function Library({ open }: { open: Open }) {
           <button onClick={() => openRecording(it)}>Estudar os primeiros compassos (corrigir acordes na grade)</button>
         </div>
       ))}
+      {loops.length > 0 && (
+        <>
+          <h2>Loops de bateria acústica real ({loops.length})</h2>
+          <p className="hint">Gravações de bateria de verdade (4 compassos, repetindo) para ouvir e tocar junto. Ainda não entram nas bases do Praticar: o andamento é fixo e só o de swing (cerca de 106 BPM) combina com as bases de jazz.</p>
+          <div className="cards">{loops.map(l => (
+            <div className="card" key={l.id}>
+              <b>{l.title}</b> — {l.author} <span className="tag">{l.style}</span> <span className="tag">{l.license}</span>
+              <p className="hint">{l.bpm} BPM · {l.bars} compassos · verificado em {l.checkedAt} · <a href={l.pageUrl} target="_blank" rel="noreferrer">página original</a> · <a href={l.licenseUrl} target="_blank" rel="noreferrer">licença</a><br />Atribuição: {l.attribution}{l.matchesBases.length ? <><br />Combina com as bases: {l.matchesBases.join(', ')}</> : null}</p>
+              <audio controls loop preload="none" src={'/library/' + l.file} style={{ width: '100%' }} />
+            </div>
+          ))}</div>
+        </>
+      )}
       <h2>Bases originais do Groove Lab ({BASES.length})</h2>
       <p className="hint">Geradas pelo app (bateria sintetizada + piano sample). Não são gravações de músicos.</p>
       <div className="row">{['Todos', 'Módulos', 'Jazz', 'Funk', 'Soul/R&B'].map(g => <button key={g} className={genre === g ? 'active' : ''} onClick={() => setGenre(g)}>{g} {g !== 'Todos' && `(${BASES.filter(b => b.genre === g).length})`}</button>)}</div>
@@ -411,7 +427,11 @@ export function Import({ open }: { open: Open }) {
   const [offset, setOffset] = useState(0);
   const [msg, setMsg] = useState('');
   const result = importChords(text, { num: 4, den: 4 });
-  const project = (title: string): Project => ({ ...fromBase(MODULE_1), id: 'imp-' + Date.now(), baseId: 'importado', title, bpm });
+  // tonalidade estimada pelos acordes; o aluno pode trocar (isso NÃO transpõe nada)
+  const guess = estimateKey(result.events.map(e => e.symbol));
+  const [chosen, setChosen] = useState<string | null>(null);
+  const key = chosen ?? guess?.key ?? 'C';
+  const project = (title: string, k = key): Project => ({ ...fromBase(MODULE_1), id: 'imp-' + Date.now(), baseId: 'importado', title, bpm, key: k });
 
   async function musicxml(file: File) {
     if (/\.mxl$/i.test(file.name)) return setMsg('MXL compactado: não implementado. Exporte como .musicxml sem compressão.');
@@ -440,7 +460,11 @@ export function Import({ open }: { open: Open }) {
       }
     });
     if (!chords.length) return setMsg('A partitura não tem cifras (elementos <harmony>). Análise harmônica a partir das notas: não implementada.');
-    open({ ...project(file.name), meter: { num, den }, bars: measures.length, chords });
+    const fifths = doc.querySelector('key > fifths')?.textContent;
+    const pc = fifths === undefined || fifths === null ? null : (((+fifths * 7) % 12) + 12) % 12;
+    const minor = doc.querySelector('key > mode')?.textContent === 'minor';
+    const written = pc === null ? null : minor ? ALL_KEYS[12 + ((pc + 9) % 12)] : ALL_KEYS[pc]; // armadura escrita na partitura
+    open({ ...project(file.name, written ?? estimateKey(chords.map(c => c.symbol))?.key ?? 'C'), meter: { num, den }, bars: measures.length, chords });
   }
 
   async function audio(file: File) {
@@ -456,6 +480,10 @@ export function Import({ open }: { open: Open }) {
         <h3>Cifra em texto ou ChordPro</h3>
         <textarea rows={8} value={text} onChange={e => setText(e.target.value)} />
         <p className="hint">{result.events.length} acordes em {result.bars} compassos. Cifra sem barras não informa duração: assumo um compasso por acorde; ajuste na grade.{result.ignored.length ? ' Ignorados: ' + result.ignored.join(', ') : ''}</p>
+        <p>
+          <label>Tom <select value={key} onChange={e => setChosen(e.target.value)}>{ALL_KEYS.map(k => <option key={k}>{k}</option>)}</select></label>{' '}
+          <span className="hint">{guess ? `Estimado pelos acordes: ${guess.key} (confiança ${Math.round(guess.confidence * 100)}%${guess.alternatives.length ? `; também possível: ${guess.alternatives.join(', ')}` : ''}).` : 'Sem acordes para estimar.'} Trocar o tom aqui só muda a armadura e a grafia; os acordes não são transpostos.</span>
+        </p>
         <button disabled={!result.events.length} onClick={() => open({ ...project('Cifra importada'), bars: result.bars, chords: result.events })}>Abrir na grade</button>
       </div>
       <div className="card">
