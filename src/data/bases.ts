@@ -30,6 +30,8 @@ export const BASES: Base[] = [
   b('jz08', 'Blues menor em Dó', 'Jazz', 'swing', 'Cm', 90, 3, 'Cm7 | % | % | % | Fm7 | % | Cm7 | % | Ab7 | G7 | Cm7 | G7', 'Pedal e cromatismo.'),
   b('jz09', 'Valsa jazz em Sol', 'Jazz', 'swing', 'G', 120, 3, 'Gmaj7 | Em7 | Am7 | D7 | Gmaj7 | Em7 | Am7 | D7', 'Walking em 3/4.', { num: 3, den: 4 }),
   b('jz10', 'Bossa em Ré menor', 'Jazz', 'bossa', 'Dm', 110, 2, 'Dm7 | % | Em7(b5) | A7 | Dm7 | Gm7 | A7 | Dm7', 'Fundamental e quinta em estilo bossa.'),
+  b('bb01', 'Bebop ii–V–I em Sol (escalas e enclosures)', 'Jazz', 'swing', 'G', 116, 3, 'Am7 | D7 | Gmaj7 | E7 | Am7 | D7 | Gmaj7 | %', 'Escalas bebop (Dórica, Dominante, Maior 6th Dim) e enclosures mirando a terça.'),
+  b('bb02', 'Bebop Turnaround em Ré (extensão 1-2-4)', 'Jazz', 'swing', 'D', 120, 3, 'Dmaj7 Bm7 | Em7 A7 | Dmaj7 B7 | Em7 A7', 'Contorno arpejo↑/escala↓ e extensões 1-2-4 ergonômicas no violoncelo.'),
   b('fk01', 'Um acorde: Mi menor', 'Funk', 'funk', 'Em', 88, 1, 'Em7 | % | % | %', 'Pocket sobre um só acorde.'),
   b('fk02', 'Lá menor → Ré', 'Funk', 'funk', 'Am', 92, 2, 'Am7 | D7 | Am7 | D7', 'Ostinato dórico.'),
   b('fk03', 'Dominante em Sol', 'Funk', 'funk', 'G', 96, 2, 'G7 | % | C7 | G7', 'Oitavas e sétima menor.'),
@@ -83,6 +85,8 @@ export const LICKS: Lick[] = [
   { id: 'l3', name: 'Oitava e sétima', chord: 'G7', level: 3, degrees: [['1', 3], ['-', 1], ['8', 2], ['b7', 2], ['5', 4], ['-', 4]], use: 'Funk e soul em acorde dominante.', why: 'A b7 descendo para a 5 dá a cor do dominante; a pausa cria o groove.', vary: 'Troque a pausa por ghost note.' },
   { id: 'l4', name: 'Aproximação dupla', chord: 'C', level: 3, degrees: [['1', 4], ['3', 4], ['5', 4], ['b6', 2], ['6', 2]], use: 'Ligação para o acorde uma quarta acima ou o vi.', why: 'Duas notas cromáticas/diatônicas empurram para o alvo.', vary: 'Mude o alvo e recalcule só as duas últimas notas.' },
   { id: 'l5', name: 'Ostinato 1-5-b7', chord: 'Am7', level: 2, degrees: [['1', 2], ['-', 2], ['1', 2], ['5', 2], ['-', 2], ['b7', 2], ['5', 4]], use: 'Repetir como riff em um só acorde.', why: 'Poucas notas, muito espaço: é um ostinato.', vary: 'Mantenha o ritmo e mude a última nota.' },
+  { id: 'l6', name: 'Descida Bebop Dominante (8 notas)', chord: 'G7', level: 3, degrees: [['8', 2], ['7', 2], ['b7', 2], ['6', 2], ['5', 2], ['4', 2], ['3', 2], ['2', 2]], use: 'Sobre o V7 em ii–V–I para manter as notas do acorde nas cabeças dos tempos.', why: 'A 7ª maior cromática alinha 8, b7, 5 e 3 exatamente nos tempos fortes.', vary: 'Suba antes pelo arpejo 1-3-5-b7 e desça por esta escala.' },
+  { id: 'l7', name: 'Bebop Maior (Barry Harris 6th Dim)', chord: 'C6', level: 3, degrees: [['8', 2], ['7', 2], ['6', 2], ['b6', 2], ['5', 2], ['4', 2], ['3', 2], ['2', 2]], use: 'Sobre o Imaj7 / I6 em cadências de jazz.', why: 'A nota cromática entre 6 e 5 mantém 1, 3, 5 e 6 nos tempos fortes.', vary: 'Termine cercando a fundamental com um enclosure (+2/-1).' },
 ];
 
 export interface Exercise { id: string; title: string; group: 'Mão esquerda' | 'Mão direita (pizzicato)' | 'Arco' | 'Afinação'; bpm: number; pattern: number[]; step: number; why: string; care?: string }

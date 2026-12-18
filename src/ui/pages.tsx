@@ -4,6 +4,7 @@ import { chooseFingering, fingeringText, frameHand, playable } from '../core/cel
 import { nearest, VERSIONS } from '../core/generator';
 import { ALL_KEYS, SUGGEST_STYLES, estimateKey, importChords, suggestStyle } from '../core/cifra';
 import { RecTag } from './RecTag';
+import { BebopLab } from './BebopLab';
 import { BASES, Base, EXERCISES, Exercise, LICKS, MODULE_1, PHASES, SAFETY } from '../data/bases';
 import { Project, fromBase, fromBasePreset, recFor, recForGenre } from '../core/project';
 import { engine, Ev, metronomeEvents } from '../audio/engine';
@@ -53,10 +54,11 @@ export function Learn({ project, open }: { project: Project; open: Open }) {
   const [section, setSection] = useState('Fases');
   return (
     <div>
-      <div className="row">{['Fases', 'Harmonia e inversões', 'Walking e groove', 'Licks'].map(s => <button key={s} className={section === s ? 'active' : ''} onClick={() => setSection(s)}>{s}</button>)}</div>
+      <div className="row">{['Fases', 'Harmonia e inversões', 'Walking e groove', 'Bebop', 'Licks'].map(s => <button key={s} className={section === s ? 'active' : ''} onClick={() => setSection(s)}>{s}</button>)}</div>
       {section === 'Fases' && <Phases project={project} open={open} />}
       {section === 'Harmonia e inversões' && <Harmony open={open} />}
       {section === 'Walking e groove' && <Concepts open={open} />}
+      {section === 'Bebop' && <BebopLab />}
       {section === 'Licks' && <Licks />}
     </div>
   );
