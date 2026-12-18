@@ -2,8 +2,15 @@
 // Pede permissão SOMENTE quando start() é chamado pelo usuário e desliga todas as tracks ao parar/sair.
 import { PITCH_MAX_HZ, PITCH_MIN_HZ, PitchDetection, detectPitchYIN } from '../core/pitch';
 
+export interface MicDetection extends PitchDetection {
+  /** Atraso entre o som na sala e esta leitura (meia janela de análise + entrada), em segundos. */
+  latencySec: number;
+  /** Ataque novo: voltou do silêncio, subiu o volume ou trocou de nota. */
+  onset: boolean;
+}
+
 export interface MicTunerCallbacks {
-  onPitch: (detection: PitchDetection | null) => void;
+  onPitch: (detection: MicDetection | null) => void;
   onError: (message: string) => void;
 }
 
@@ -13,6 +20,8 @@ export class MicTuner {
   private raf = 0;
   private running = false;
   private smoothHz: number | null = null;
+  /** Invalida um start() que ainda espera a permissão quando stop() é chamado. */
+  private token = 0;
 
   get active() {
     return this.running;
@@ -20,6 +29,7 @@ export class MicTuner {
 
   async start(cb: MicTunerCallbacks): Promise<boolean> {
     this.stop();
+    const my = this.token;
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       cb.onError('Este navegador não oferece suporte à captura de microfone.');
       return false;
@@ -32,6 +42,10 @@ export class MicTuner {
           autoGainControl: false,
         },
       });
+      if (my !== this.token) {
+        stream.getTracks().forEach(t => t.stop());
+        return false;
+      }
       const ctx = new AudioContext({ latencyHint: 'interactive' });
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
@@ -48,12 +62,21 @@ export class MicTuner {
 
       let frame = 0;
       let missCount = 0;
+      let prevLevel = 0;
+      let prevHz = 0;
+      const latencySec = analyser.fftSize / 2 / ctx.sampleRate + (ctx.baseLatency || 0);
       const tick = () => {
         if (!this.running) return;
         this.raf = requestAnimationFrame(tick);
         // Roda YIN a ~15–20 Hz (a cada 3 quadros) para manter a UI sedosa e CPU baixa
         if (frame++ % 3 !== 0) return;
         analyser.getFloatTimeDomainData(buf);
+        // Volume só do trecho final do buffer: enxerga o ataque que a janela inteira esconderia
+        let sum = 0;
+        for (let i = buf.length - 2048; i < buf.length; i++) sum += buf[i] * buf[i];
+        const level = Math.sqrt(sum / 2048);
+        const jumped = level > 0.01 && level > prevLevel * 1.4;
+        prevLevel = level;
         const det = detectPitchYIN(buf, ctx.sampleRate, {
           minHz: PITCH_MIN_HZ,
           maxHz: PITCH_MAX_HZ,
@@ -64,6 +87,7 @@ export class MicTuner {
           missCount++;
           if (missCount > 5) {
             this.smoothHz = null;
+            prevHz = 0;
             cb.onPitch(null);
           }
           return;
@@ -75,11 +99,14 @@ export class MicTuner {
         } else {
           this.smoothHz = det.hz;
         }
-        cb.onPitch({ ...det, hz: this.smoothHz });
+        const onset = jumped || !prevHz || Math.abs(12 * Math.log2(det.hz / prevHz)) > 0.7;
+        prevHz = det.hz;
+        cb.onPitch({ ...det, hz: this.smoothHz, latencySec, onset });
       };
       tick();
       return true;
     } catch {
+      if (my !== this.token) return false;
       this.stop();
       cb.onError('Permissão do microfone negada ou dispositivo indisponível.');
       return false;
@@ -87,6 +114,7 @@ export class MicTuner {
   }
 
   stop() {
+    this.token++;
     this.running = false;
     cancelAnimationFrame(this.raf);
     this.raf = 0;

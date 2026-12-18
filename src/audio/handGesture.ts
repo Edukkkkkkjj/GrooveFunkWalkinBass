@@ -29,9 +29,12 @@ export class BandleaderCamera {
   private raf = 0;
   private running = false;
   private videoEl: HTMLVideoElement | null = null;
+  /** Invalida um start() que ainda espera câmera ou modelo quando stop() é chamado. */
+  private token = 0;
 
   async start(videoEl: HTMLVideoElement, cb: BandleaderCallbacks): Promise<boolean> {
     this.stop();
+    const my = this.token;
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       cb.onError('Câmera não suportada neste navegador. Use Espaço ou a tecla C para chamar a Conversa.');
       return false;
@@ -43,11 +46,17 @@ export class BandleaderCamera {
         video: { width: 320, height: 240, facingMode: 'user' },
         audio: false,
       });
+      if (my !== this.token) {
+        stream.getTracks().forEach(t => t.stop());
+        return false;
+      }
       this.stream = stream;
       this.videoEl = videoEl;
       videoEl.srcObject = stream;
       await videoEl.play();
+      if (my !== this.token) return false;
     } catch {
+      if (my !== this.token) return false;
       this.stop();
       cb.onError('Permissão de câmera negada ou indisponível. Use Espaço ou a tecla C.');
       return false;
@@ -59,12 +68,18 @@ export class BandleaderCamera {
       const FilesetResolver = vision.FilesetResolver as { forVisionTasks: (wasm: string) => Promise<unknown> };
       const HandLandmarker = vision.HandLandmarker as { createFromOptions: (fs: unknown, opts: unknown) => Promise<MediaPipeLandmarker> };
       const fileset = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM);
-      this.landmarker = await HandLandmarker.createFromOptions(fileset, {
+      const landmarker = await HandLandmarker.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: HAND_MODEL },
         runningMode: 'VIDEO',
         numHands: 1,
       });
+      if (my !== this.token) {
+        landmarker.close?.();
+        return false;
+      }
+      this.landmarker = landmarker;
     } catch {
+      if (my !== this.token) return false;
       this.stop();
       cb.onError('Não foi possível carregar o modelo MediaPipe Hands (sem internet?). Use Espaço ou C como atalho.');
       return false;
@@ -108,6 +123,7 @@ export class BandleaderCamera {
   }
 
   stop() {
+    this.token++;
     this.running = false;
     cancelAnimationFrame(this.raf);
     this.raf = 0;
