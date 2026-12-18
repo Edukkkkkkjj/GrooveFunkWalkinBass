@@ -6,7 +6,7 @@
 - **Conversa 4×4**: entra e sai na virada de um compasso ainda não agendado (antes o lookahead podia vazar os sopros); na vez da banda um sopro responde por bloco (trompete → sax → trombone).
 - **Prova Final**: compensa o atraso do microfone, ignora o transiente, tolera vibrato, conta ataques (nota presa não vale pulso), avalia o ataque adiantado do compasso 1, mostra trocas no meio do compasso (informativo) e o trecho que mais escapou. Não grava com o guia de baixo ligado.
 - **Correções**: câmera/microfone não ficam ligados se a tela fecha durante o pedido de permissão; Ctrl+C não dispara a Conversa; veredito atrasado cancelado ao parar; emenda do ambiente sem clique.
-- **Testes**: 240 passando (`tests/jazz_palco.test.ts`); `tsc` e build limpos. Verificado no Chrome: as articulações renderizam e a banda toca com a Conversa, sem erro no console.
+- **Testes**: 241 passando (`tests/jazz_palco.test.ts`); `tsc` e build limpos. Verificado no Chrome: as articulações renderizam e a banda toca com a Conversa, sem erro no console.
 - **Falta (honesto)**: nada foi julgado de ouvido; sem revisão independente do `musical-qa`; microfone com violoncelo real e gesto na câmera não testados. O microfone não separa a banda do aluno: usar fones.
 
 ## Fase Final — Clube de Jazz (Improviso Livre ao Vivo, Prova Final YIN e Gestos de Bandleader) (18/12)
