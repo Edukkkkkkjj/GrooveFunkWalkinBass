@@ -73,4 +73,10 @@ export const LEVEL9_RITMOS: Lesson[] = [
     { name: 'fusão (colcheia pontuada + semicolcheia)', rhythm: 'e. s e. s e. s e. s', weight: 'colcheia pontuada e semicolcheia repetidas: cada ataque cai no 1, no “a”, no 2…' },
   ], 'AFROBEAT é um ostinato de baixo e percussão que repete a mesma figura por muito tempo: o groove nasce da repetição, com acentos fora do tempo forte. A FUSION mistura essa base com funk e jazz usando colcheias pontuadas com semicolcheias e muito controle.',
   'Uma nota só (Dó, C2) e a figura inteira: repita 16 vezes sem mudar. Depois troque para a quinta (G2) no meio do compasso.', ['Afrobeat: ostinato repetido com acentos deslocados.', 'Fusão: colcheia pontuada + semicolcheia com controle.', 'A repetição exata é o que sustenta o groove.']),
+  ritmo('9.15', 'Black Gospel, Worship e Corinho de Fogo', 'distinguir o pulso quadrado (worship reto), o redondo (gospel shuffle/12/8) e a síncope reta brasileira (corinho de fogo).', T44, 88, [
+    { name: 'worship reto (quadrado)', rhythm: 'e e e e e e e e', weight: 'colcheias iguais (50/50), sem swing, click firme no 4/4' },
+    { name: 'gospel shuffle (redondo)', rhythm: 't tr t t tr t t tr t t tr t', weight: 'subdivisão em tercina (longa-curta "tum-ta"), palmas no 2 e 4' },
+    { name: 'corinho de fogo (síncope reta)', rhythm: 'e. s e e e. s e e', weight: 'síncope brasileira de matriz baião/forró: não é tercina, o gingado vem da síncope' },
+  ], 'Entender o contraste entre QUADRADO (4/4 reto, como Worship e hino em marcha), REDONDO (subdivisão ternária de 12/8 e Gospel Shuffle) e BALANÇO BRASILEIRO (síncope reta do Corinho de Fogo / baião) muda completamente o seu groove. Explore também o exercício de Troca de Subdivisão e as ferramentas de culto (Vamp, Walk-ups, Step Up) na aba Ritmos!',
+  'Toque a mesma nota (C2) nos três feels: primeiro colcheias retas (worship), depois em tercinas longa-curta (gospel shuffle) e depois na síncope de baião/corinho.', ['Quadrado: 4/4 reto (Worship / marcha).', 'Redondo: tercinas e 12/8 (Black Gospel).', 'Corinho de Fogo: 2/4 acelerado com síncope reta brasileira.']),
 ];

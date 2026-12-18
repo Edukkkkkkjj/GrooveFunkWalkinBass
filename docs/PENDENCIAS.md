@@ -1,4 +1,24 @@
-# Onde paramos (17/12/2026)
+# Onde paramos (18/12/2026)
+
+## Expansão Integrada: Canto de Quarteto, Bebop Instrumental e Black Gospel / Pentecostal (18/12)
+- **Fase 1 — Módulo Canto de Quarteto (Baixo Vocal)** (`src/core/vocal.ts`, `src/audio/vocalEngine.ts`, `src/learn/vocal/{protocols,arrangements,curriculum}.ts`, `src/ui/Canto.tsx`):
+  - Nova aba principal **Canto** (sem braço nem dedilhado de violoncelo), com palco didático em Clave de Fá exibindo altura científica + notação brasileira (`A2 · Lá1 BR`), função harmônica (`T`, `3ª`, `5ª`, `7ª`, `passagem`), sílabas vocais (`dum`, `bop`, `da-ba`, `hm`, `pah`) e indicador de registro esperado (`M0 · Fry`, `M1 · Peito`, `Mix / Passaggio`, `M2 · Cabeça/Falsete`, `Sub-harmônico F0/2`).
+  - Trava de tessitura grave: piso padrão seguro `C2 (65,4 Hz) – E4`, com chave opcional **“Liberar extensão gravíssima (A1 / G1)”** liberando `B1`, `A1 (55 Hz)` e `G1 (49 Hz)` com orientação de baixo fluxo de ar, *chest-fry mix* e sub-harmônicos (`F0/2`).
+  - Âncora fixa obrigatória **"Lá de Referência (Decorar Altura)"** em todas as telas vocais: padrão `A2 = 110,00 Hz (Lá1 BR)`, alternância rápida para `A3 = 220,00 Hz (Lá2 BR · corda Lá do cello)` e `A4 = 440,00 Hz (Lá3 BR · escuta instrumental)`, botão **"♪ Ouvir e cantar o Lá"** (~2,5 s) e chave **"Tocar Lá de referência antes do exercício"** (ligada por padrão) exibindo o intervalo até a 1ª nota e emendando contagem no relógio único (`AudioContext`).
+  - Protocolos guiados de **Aquecimento (5–8 min)** (Appoggio/Farinelli, SOVT, calibração grave + Âncora de Lá), **Desaquecimento / Cool-Down (5–7 min)** (humming `1–3–1`, glissandos descendentes, pré-bocejo `/u/` `/o/`, *yawn-sigh*, lista do que evitar) e **Travas de Saúde Vocal** (lembrete de hidratação a cada 15–20 min + aviso permanente de avaliação médica/fonoaudiológica se rouquidão > 2 semanas).
+  - Trilha curricular **V1–V6** (12 aulas) e motor **Quarteto Minus-One** com mixer de 4 canais (`Tenor 1`, `Tenor 2`, `Barítono`, `Baixo guia` — Volume, Mute, Solo), 4 arranjos originais (Barbershop, Jubilee, Hard Gospel Vamp, Jazz Vocal) e alternância real em Hz entre **12-TET** e **Afinação Justa 7-Limit (`4:5:6:7` · `0`, `+1,96`, `−13,69`, `−31,17` cents)**.
+- **Fase 2 — Bebop Instrumental (Violoncelo `C2–G2–D3–A3`)** (`src/core/bebop.ts`, `src/learn/bebop.ts`, `src/ui/BebopLab.tsx`, `src/data/bases.ts`):
+  - As 5 escalas bebop de 8 notas (Dominante, Maior / Barry Harris *Major 6th Diminished*, Dórica, Menor Melódica e Menor Harmônica), contorno clássico (arpejo ↑ / escala bebop ↓), *targeting*, aproximações cromáticas e 3 estilos de *enclosures* (rotações), com progressões `ii–V–I` e *turnarounds* em `C`, `G`, `D` e `F`, andamento `50% / 75% / 100%` e digitação 100% validada por `src/core/cello.ts` (extensão `1-2-4`).
+  - Integrado na trilha de violoncelo (aulas `8.7`–`8.9` no Nível 8), novas bases (`bb01`, `bb02`) e licks bebop (`l6`, `l7`), além do painel interativo **Bebop** em *Fases e conceitos*.
+- **Fase 3 — Black Gospel, Worship e Corinho de Fogo** (`src/core/rhythms.ts`, `src/core/gospelLab.ts`, `src/audio/rhythmLoop.ts`, `src/ui/Ritmos.tsx`, `src/learn/ritmos.ts`):
+  - Aba **Ritmos** expandida com grupo **Gospel & Culto** (Spirituals & Dr. Watts, Gospel Tradicional / Shuffle, Balada Gospel 12/8, Shout / Praise Break, Gospel Contemporâneo com semicolcheia swingada, Urban / Hip-Hop Gospel, Worship "Parede Preta" reto e Corinho de Fogo 2/4 com pandeiro e síncope reta brasileira), mantendo 100% de samples reais CC0 1.0 e loops reais CC BY 3.0.
+  - Bloco comparativo **"Quadrado vs. Redondo vs. Balanço Brasileiro"**, exercício interativo de **"Troca de Subdivisão em Tempo Real"** (Reto marcha → Gospel Shuffle → Balada 12/8 sobre o mesmo hino base `C | F | C/E | G7` no relógio único `Scheduler`), demonstrações das 4 ferramentas transversais de culto (**Vamp**, **Chamada e Resposta**, **Walk-ups** e **Step Up +½ tom via V7**) e aula `9.15` na trilha.
+- **Testes e validação:** 195 testes automatizados passando em 12 arquivos (`tests/vocal.test.ts`, `tests/bebop.test.ts`, `tests/gospel_ritmos.test.ts` + suíte completa), `tsc --noEmit` e `vite build` limpos.
+- **Limites honestos:** as vozes do Quarteto Minus-One usam síntese vocal por formantes (não samples vocais gravados) justamente para permitir afinação contínua exata em Hz no 7-Limit JI (`−31,17 cents` etc.); validação auditiva humana das mixagens gospel e do *ring* de barbershop continua recomendada.
+
+---
+
+# Histórico anterior (17/12/2026)
 
 ## Pronto
 - Revisão do Nível 1 e do Praticar (itens 1 a 5) e Níveis 2, 3 e 4. Último estado verificado: 81 testes e build passando.
