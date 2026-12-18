@@ -1,6 +1,6 @@
 // Modelo do projeto (eventos musicais estruturados) e montagem da música.
 import { ChordEvent, Meter, barTicks, parseKey, segments, transposeChord } from './music';
-import { GenOptions, Note, VersionId, generateLine } from './generator';
+import { CallResponseMode, GenOptions, Note, VersionId, generateLine, isStudentTurn } from './generator';
 import { frameHand } from './cello';
 import { Style, drums, keys } from './backing';
 import { Base, chartOf } from '../data/bases';
@@ -24,6 +24,8 @@ export interface Project {
   rec?: { style: Style; version: VersionId; why?: string };
   /** Salvo pelo aluno com nome próprio (Biblioteca › Minhas músicas). */
   mine?: boolean;
+  /** Modo de prática ao vivo quando version === 'chamada'. */
+  callMode?: CallResponseMode;
 }
 
 export function fromBase(base: Base): Project {
@@ -89,10 +91,19 @@ export function lineFor(p: Project, version: Project['version'] = p.version): No
   return framed(line.sort((a, b) => a.tick - b.tick).map((n, i, a) => ({ ...n, dur: Math.min(n.dur, (a[i + 1]?.tick ?? total) - n.tick) })), barTicks(p.meter));
 }
 
+/** Filtra os eventos de áudio do baixo no modo Chamada e Resposta para abrir espaço na vez do aluno. */
+export function filterCallResponseAudio(notes: Note[], bar: number, mode: CallResponseMode = 'completo'): Note[] {
+  if (mode === 'completo') return notes;
+  return notes.filter(n => !isStudentTurn(Math.floor(n.tick / bar), mode));
+}
+
 export function buildSong(p: Project, version: Project['version'] = p.version): Song {
   const segs = segmentsOf(p);
-  const total = p.bars * barTicks(p.meter);
-  const events: Ev[] = lineFor(p, version).map(n => ({ tick: n.tick, kind: 'bass', midi: n.midi, dur: n.dur, vel: n.vel, artic: n.artic }));
+  const bar = barTicks(p.meter);
+  const total = p.bars * bar;
+  const fullLine = lineFor(p, version);
+  const audibleLine = version === 'chamada' ? filterCallResponseAudio(fullLine, bar, p.callMode ?? 'completo') : fullLine;
+  const events: Ev[] = audibleLine.map(n => ({ tick: n.tick, kind: 'bass', midi: n.midi, dur: n.dur, vel: n.vel, artic: n.artic }));
   if (!p.recording) { // com gravação real, ela é o acompanhamento
     for (const d of drums(p.style, p.bars, p.meter)) events.push({ tick: d.tick, kind: 'drum', drum: d.drum, vel: d.vel });
     for (const k of keys(p.style, segs, p.meter)) events.push({ kind: 'key', ...k });

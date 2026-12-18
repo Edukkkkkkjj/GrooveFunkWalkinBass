@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Renderer, Stave, StaveNote, Voice, Formatter, Accidental, Beam, Dot, StaveTie, Annotation, Articulation } from 'vexflow';
 import { ChordEvent, Key, Meter, barTicks, beatTicks, keyName } from '../core/music';
-import type { Note } from '../core/generator';
+import { CallResponseMode, Note, barRoleOf, isStudentTurn } from '../core/generator';
 import { notate, Piece } from '../core/export';
 import { engine } from '../audio/engine';
 import { STRINGS } from '../core/cello';
@@ -10,9 +10,18 @@ import { STRINGS } from '../core/cello';
 const DUR: Record<string, string> = { whole: 'w', half: 'h', quarter: 'q', eighth: '8', '16th': '16' };
 interface Anchor { tick: number; x: number; y: number }
 
-interface Props { notes: Note[]; chords: ChordEvent[]; bars: number; meter: Meter; musicKey: Key; selected: number | null; onSelect: (tick: number) => void }
+interface Props {
+  notes: Note[];
+  chords: ChordEvent[];
+  bars: number;
+  meter: Meter;
+  musicKey: Key;
+  selected: number | null;
+  onSelect: (tick: number) => void;
+  callMode?: CallResponseMode | null;
+}
 
-export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect }: Props) {
+export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect, callMode = null }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
   const anchors = useRef<Anchor[]>([]);
@@ -54,6 +63,7 @@ export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect
         if (col === 0) stave.addClef('bass').addKeySignature(spec);
         if (b === 0) stave.addTimeSignature(`${meter.num}/${meter.den}`);
         stave.setContext(ctx).draw();
+        const isGhostBar = callMode !== null && isStudentTurn(b, callMode);
         const vf = pieces.map((p: Piece) => {
           const n = p.note;
           const oct = n ? Math.floor((n.midi - n.spelled.alter) / 12) - 1 : 0;
@@ -68,6 +78,7 @@ export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect
             if (n.artic === 'staccato') sn.addModifier(new Articulation('a.'), 0);
             if (n.artic === 'acento') sn.addModifier(new Articulation('a>'), 0);
             if (n.tick === selected) sn.setStyle({ fillStyle: '#d9480f', strokeStyle: '#d9480f' });
+            else if (isGhostBar) sn.setStyle({ fillStyle: 'rgba(110, 102, 92, 0.38)', strokeStyle: 'rgba(110, 102, 92, 0.38)' });
           }
           return sn;
         });
@@ -98,11 +109,21 @@ export function Score({ notes, chords, bars, meter, musicKey, selected, onSelect
           const cx = at >= 0 ? vf[at].getAbsoluteX() : stave.getNoteStartX() + frac * (stave.getNoteEndX() - stave.getNoteStartX());
           ctx.fillText(c.symbol, cx, row * lineH + 28);
         }
+        if (callMode !== null) {
+          const role = barRoleOf(b);
+          const mine = isStudentTurn(b, callMode);
+          const label = mine
+            ? (role === 'chamada' ? 'SUA VEZ · CHAM.' : 'SUA VEZ · RESP.')
+            : (role === 'chamada' ? 'CHAMADA' : 'RESPOSTA');
+          ctx.setFont('sans-serif', 10, 'bold');
+          ctx.setFillStyle(mine ? '#C56A2E' : '#4A6373');
+          ctx.fillText(label, stave.getX() + stave.getWidth() - Math.min(96, label.length * 6.4), row * lineH + 26);
+        }
         ctx.restore();
       });
     }
     return () => { cancelled = true; };
-  }, [notes, chords, bars, meter, musicKey, width, selected, onSelect]);
+  }, [notes, chords, bars, meter, musicKey, width, selected, onSelect, callMode]);
 
   useEffect(() => {
     let raf = 0;

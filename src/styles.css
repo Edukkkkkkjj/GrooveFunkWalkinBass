@@ -1402,6 +1402,65 @@ h2 > .rec { font-family: var(--font-sans); font-size: 14px; font-weight: 500; ma
 .ext-span.show { opacity: 0.9; }
 .ext-span.hide { opacity: 0; }
 
+/* Laboratório — Chamada e Resposta (faixa de vez sincronizada ao relógio único) */
+.call-panel {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+  background: linear-gradient(155deg, var(--surface) 0%, color-mix(in srgb, var(--bg-deep) 48%, var(--surface)) 100%);
+}
+.call-turn-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  min-width: 220px;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease;
+}
+.call-turn-badge strong {
+  font-size: 13.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.call-turn-badge.your-turn {
+  border-color: var(--good);
+  background: rgba(74, 139, 100, 0.22);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(74, 139, 100, 0.4), 0 0 20px rgba(74, 139, 100, 0.22);
+  transform: scale(1.02);
+}
+.call-turn-badge.band-turn {
+  border-color: #3C7A92;
+  background: rgba(29, 75, 94, 0.28);
+  color: var(--ink);
+}
+.call-turn-badge.chamada {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.call-turn-badge.resposta {
+  border-color: #3C7A92;
+  background: rgba(29, 75, 94, 0.24);
+}
+.call-beat-dots {
+  display: flex;
+  gap: 6px;
+}
+.call-beat-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition: transform 0.08s ease, background-color 0.08s ease;
+}
+.call-beat-dots i.on {
+  background: var(--accent-bright);
+  transform: scale(1.35);
+  box-shadow: 0 0 8px var(--accent-bright);
+}
+
 /* Detector de Afinação YIN em Tempo Real */
 .tuner-box {
   border: 1px solid var(--line-strong);

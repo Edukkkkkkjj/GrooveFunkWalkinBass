@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PPQ, barTicks, beatTicks, parseKey, prefersFlats, pitchName, positionLabel, spellPc, spelledName, chordTones, parseChord, pcOf, DEGREE_NAME } from '../core/music';
-import { Artic, Note, VERSIONS, noteName } from '../core/generator';
+import { Artic, CallResponseMode, Note, VERSIONS, barRoleOf, isStudentTurn, noteName } from '../core/generator';
 import { chooseFingering, fingeringText, playable } from '../core/cello';
 import { Project, buildSong, lineFor, transposeProject } from '../core/project';
 import { toMidi, toMusicXml } from '../core/export';
@@ -30,7 +30,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
   const [ramp, setRamp] = useState(0);
   const [selection, select] = useState<[number, number] | null>(null);
   const [selTick, setSelTick] = useState<number | null>(null);
-  const [now, setNow] = useState({ active: -1 as number, chord: 0, label: '' });
+  const [now, setNow] = useState({ active: -1 as number, chord: 0, barIndex: 0, beat: 1, label: '' });
   const [compare, setCompare] = useState<string[]>(['raiz', 'two']);
   const [comparing, setComparing] = useState(false);
   const [status, setStatus] = useState('');
@@ -106,9 +106,10 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
       for (let i = 0; i < notes.length && notes[i].tick <= pos + 1; i++) active = i;
       if (active >= 0 && notes[active].tick + notes[active].dur < pos) active = -1;
       for (let i = 0; i < chords.length && chords[i].tick <= pos + 1; i++) chord = i;
+      const barIndex = Math.max(0, Math.min(project.bars - 1, Math.floor(pos / bar)));
       const beat = Math.floor((pos % bar) / beatTicks(project.meter)) + 1;
-      const label = `compasso ${Math.floor(pos / bar) + 1} · tempo ${beat}${(pos % beatTicks(project.meter)) >= beatTicks(project.meter) / 2 ? ' e' : ''}`;
-      setNow(o => (o.active === active && o.chord === chord && o.label === label ? o : { active, chord, label }));
+      const label = `compasso ${barIndex + 1} · tempo ${beat}${(pos % beatTicks(project.meter)) >= beatTicks(project.meter) / 2 ? ' e' : ''}`;
+      setNow(o => (o.active === active && o.chord === chord && o.barIndex === barIndex && o.beat === beat && o.label === label ? o : { active, chord, barIndex, beat, label }));
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -290,9 +291,70 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
 
       </>}
 
+      {project.version === 'chamada' && (() => {
+        const mode: CallResponseMode = project.callMode ?? 'completo';
+        const barRole = barRoleOf(now.barIndex);
+        const studentTurn = isStudentTurn(now.barIndex, mode);
+        const turnTitle =
+          mode === 'completo'
+            ? (barRole === 'chamada' ? 'CHAMADA · Compasso ímpar (pergunta aberta)' : 'RESPOSTA · Compasso par (fechamento)')
+            : studentTurn
+              ? (barRole === 'chamada' ? 'SUA VEZ · CHAMADA' : 'SUA VEZ · RESPOSTA')
+              : (barRole === 'chamada' ? 'BANDA · CHAMADA' : 'BANDA · RESPOSTA');
+        const totalBeatsBar = Math.max(1, Math.round(bar / beatTicks(project.meter)));
+        return (
+          <div className="panel call-panel">
+            <div className="row between wrap" style={{ margin: 0 }}>
+              <div>
+                <span className="deck-kicker">Prática ao vivo · Chamada e Resposta</span>
+                <div className="row wrap" style={{ margin: '6px 0 0' }}>
+                  {([
+                    ['completo', '1. Ouvir completo'],
+                    ['voce-chamada', '2. Você faz a Chamada'],
+                    ['voce-resposta', '3. Você faz a Resposta'],
+                  ] as [CallResponseMode, string][]).map(([m, lbl]) => (
+                    <button
+                      key={m}
+                      className={mode === m ? 'primary' : ''}
+                      onClick={() => change({ ...project, callMode: m })}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className={'call-turn-badge ' + (mode === 'completo' ? barRole : studentTurn ? 'your-turn' : 'band-turn')} role="status">
+                <strong>{turnTitle}</strong>
+                <div className="call-beat-dots" aria-hidden="true">
+                  {Array.from({ length: totalBeatsBar }, (_, i) => (
+                    <i key={i} className={playing && now.beat === i + 1 ? 'on' : ''} />
+                  ))}
+                </div>
+              </div>
+            </div>
+            <p className="hint" style={{ margin: '8px 0 0' }}>
+              {mode === 'completo'
+                ? 'Ouça o diálogo completo: compassos ímpares puxam uma frase aberta/suspensiva; pares respondem fechando no acorde.'
+                : mode === 'voce-chamada'
+                  ? 'Compassos ímpares ficam livres (notas fantasma na partitura como guia) para você tocar/improvisar a Chamada — a banda responde nos pares!'
+                  : 'O app toca a Chamada nos compassos ímpares e abre espaço nos compassos pares para você responder no violoncelo ou na voz!'}
+            </p>
+          </div>
+        );
+      })()}
+
       <div className="split">
         <div className="main">
-          <Score notes={notes} chords={chords} bars={project.bars} meter={project.meter} musicKey={musicKey} selected={selTick} onSelect={setSelTick} />
+          <Score
+            notes={notes}
+            chords={chords}
+            bars={project.bars}
+            meter={project.meter}
+            musicKey={musicKey}
+            selected={selTick}
+            onSelect={setSelTick}
+            callMode={project.version === 'chamada' ? (project.callMode ?? 'completo') : null}
+          />
           <p className="hint">Sob cada nota: dedo·corda (0 = solta).{notes.some(n => n.artic === 'ghost') && ' Cabeça em "x" = ghost note.'} Clique numa nota para ver o porquê.</p>
           {project.version === 'minha' && (
             <div className="panel row wrap">

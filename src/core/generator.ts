@@ -34,11 +34,21 @@ export const VERSIONS = [
   { id: 'improviso', letter: 'J', name: 'Improvisação (exemplo)', level: 4, desc: 'Um exemplo diferente a cada semente.' },
   { id: 'antecipacao', letter: 'K', name: 'Antecipações', level: 2, desc: 'A próxima fundamental chega meio tempo antes.' },
   { id: 'espacos', letter: 'L', name: 'Espaços (menos é mais)', level: 1, desc: 'Poucas notas curtas, muito silêncio.' },
+  { id: 'chamada', letter: 'P', name: 'Chamada e Resposta', level: 2, desc: 'Compassos ímpares puxam a chamada aberta; pares respondem fechando a frase.' },
   { id: 'terca', letter: 'M', name: 'Só terças (comparação)', level: 2, desc: 'Ouça como soa o acorde com a terça no baixo.' },
   { id: 'quintas', letter: 'N', name: 'Só quintas (comparação)', level: 1, desc: 'Ouça a quinta no baixo.' },
   { id: 'setimas', letter: 'O', name: 'Só sétimas (comparação)', level: 2, desc: 'Ouça a tensão da sétima no baixo.' },
 ] as const;
 export type VersionId = (typeof VERSIONS)[number]['id'];
+
+export type CallResponseMode = 'completo' | 'voce-chamada' | 'voce-resposta';
+export type CallResponseBarRole = 'chamada' | 'resposta';
+/** Compassos ímpares (índice 0, 2, 4...) = Chamada; compassos pares (1, 3, 5...) = Resposta. */
+export const barRoleOf = (barIndex: number): CallResponseBarRole => (barIndex % 2 === 0 ? 'chamada' : 'resposta');
+export function isStudentTurn(barIndex: number, mode: CallResponseMode): boolean {
+  const role = barRoleOf(barIndex);
+  return (mode === 'voce-chamada' && role === 'chamada') || (mode === 'voce-resposta' && role === 'resposta');
+}
 
 export interface GenOptions {
   meter: Meter;
@@ -221,6 +231,99 @@ function groove(ctx: Ctx, seg: Segment, o: GenOptions, rand: () => number, cells
   }
 }
 
+function callAndResponse(ctx: Ctx, seg: Segment, next: Segment, barIndex: number, o: GenOptions, rand: () => number) {
+  const beat = beatTicks(o.meter);
+  const half = Math.max(PPQ / 4, Math.round(beat / 2));
+  const len = seg.end - seg.start;
+  const beats = Math.max(1, Math.round(len / beat));
+  const c = seg.chord;
+  const isCall = barRoleOf(barIndex) === 'chamada';
+  const openDeg: Degree = seventhOrSixth(c) ?? fifth(c);
+  const thirdDeg = third(c);
+  const fifthDeg = fifth(c);
+
+  if (isCall) {
+    // CHAMADA (compasso ímpar): frase aberta/suspensiva, pousando na 3ª, 5ª ou 7ª com síncope/respiração
+    const variant = Math.floor(rand() * 3);
+    if (beats <= 1) {
+      toneNote(ctx, seg, variant === 0 ? thirdDeg : fifthDeg, seg.start, len, 'Chamada curta e aberta: evita fechar na fundamental para pedir resposta.', 'acento', 0.86, true);
+      return;
+    }
+    if (beats === 2) {
+      rootNote(ctx, seg, seg.start, Math.min(half, len), 'staccato', 0.86, ' Chamada: ataque curto preparando a pergunta.');
+      const upTick = seg.start + half;
+      if (upTick < seg.end) {
+        toneNote(ctx, seg, variant === 0 ? openDeg : thirdDeg, upTick, seg.end - upTick, 'Chamada aberta no contratempo: deixa a frase suspensa esperando resposta.', 'acento', 0.84, true);
+      }
+      return;
+    }
+    // 3 ou mais tempos: pergunta melódica sincopada terminando em grau suspensivo (3ª, 5ª ou 7ª) com espaço antes da resposta
+    if (variant === 0) {
+      // Pergunta ascendente com síncope: 1 → 3ª (contratempo) → 5ª/7ª aberta (com respiração no fim)
+      rootNote(ctx, seg, seg.start, beat, 'acento', 0.88, ' Chamada: lança a pergunta a partir da fundamental.');
+      toneNote(ctx, seg, thirdDeg, seg.start + beat + half, half, 'Síncope no contratempo: dá o gingado de chamada.', 'normal', 0.8, true);
+      const endTick = seg.start + 2 * beat;
+      const openDur = Math.min(beat + half, seg.end - endTick);
+      toneNote(ctx, seg, openDeg, endTick, openDur, 'Nota aberta/suspensiva da chamada: termina fora da fundamental pedindo resposta no próximo compasso.', 'acento', 0.86, true);
+    } else if (variant === 1) {
+      // Chamada com duas frases curtas (motivo pergunta): 1 (curta) → 5ª (contratempo) → 3ª (aberta)
+      rootNote(ctx, seg, seg.start, half, 'staccato', 0.88, ' Chamada: golpe curto no tempo 1.');
+      toneNote(ctx, seg, fifthDeg, seg.start + beat, half, 'Chamada: salto expressivo para a quinta.', 'staccato', 0.82, true);
+      const landTick = seg.start + beat + half;
+      if (landTick < seg.end) {
+        toneNote(ctx, seg, thirdDeg, landTick, Math.min(beat, seg.end - landTick), 'Chamada aberta sobre a terça: deixa o ouvido esperando o fechamento da resposta.', 'normal', 0.84, true);
+      }
+    } else {
+      // Chamada blues/gospel: 1 → 3ª → 5ª → 7ª/6ª suspensiva
+      rootNote(ctx, seg, seg.start, beat, 'normal', 0.86, ' Chamada: sobe pelo acorde construindo a pergunta.');
+      toneNote(ctx, seg, thirdDeg, seg.start + beat, beat, 'Chamada: a terça dá a cor do diálogo.', 'normal', 0.82, true);
+      const thirdBeat = seg.start + 2 * beat;
+      if (thirdBeat < seg.end) {
+        toneNote(ctx, seg, fifthDeg, thirdBeat, Math.min(half, seg.end - thirdBeat), 'Chamada: impulsiona até o ponto suspensivo.', 'staccato', 0.8, true);
+      }
+      const fourthBeat = seg.start + 2 * beat + half;
+      if (fourthBeat < seg.end) {
+        toneNote(ctx, seg, openDeg, fourthBeat, Math.min(beat, seg.end - fourthBeat), 'Ponto de interrogação musical: termina em grau suspensivo chamando a resposta.', 'acento', 0.86, true);
+      }
+    }
+    return;
+  }
+
+  // RESPOSTA (compasso par): fecha o diálogo com peso na fundamental e condução suave para o próximo compasso
+  const variant = Math.floor(rand() * 2);
+  rootNote(ctx, seg, seg.start, Math.min(beat, len), 'acento', 0.92, ' Resposta firme no tempo 1: fecha a pergunta do compasso anterior.');
+  if (beats === 1) return;
+  if (beats === 2) {
+    if (next.symbol !== seg.symbol) approach(ctx, seg, next, seg.start + beat, seg.end - (seg.start + beat), o.key, rand, variant === 1);
+    else rootNote(ctx, seg, seg.start + beat, seg.end - (seg.start + beat), 'normal', 0.86, ' Resposta resolvida na fundamental.');
+    return;
+  }
+  if (variant === 0) {
+    // Resposta resolutiva descendente: fundamental → 5ª → 3ª → fundamental (ou aproximação suave no último tempo)
+    toneNote(ctx, seg, fifthDeg, seg.start + beat, beat, 'Resposta: apoia na quinta mantendo o diálogo firme.', 'normal', 0.82, false);
+    if (beats >= 4) {
+      toneNote(ctx, seg, thirdDeg, seg.start + 2 * beat, beat, 'Resposta: conduz por grau para fechar a frase.', 'normal', 0.8, false);
+      const lastTick = seg.start + 3 * beat;
+      if (next.symbol !== seg.symbol) approach(ctx, seg, next, lastTick, seg.end - lastTick, o.key, rand, false);
+      else rootNote(ctx, seg, lastTick, seg.end - lastTick, 'normal', 0.88, ' Resposta fechada na fundamental.');
+    } else if (seg.start + 2 * beat < seg.end) {
+      rootNote(ctx, seg, seg.start + 2 * beat, seg.end - (seg.start + 2 * beat), 'normal', 0.88, ' Resposta fechada na fundamental.');
+    }
+  } else {
+    // Resposta assentada em duas notas + preparação cromática/diatônica suave
+    const midTick = seg.start + beat;
+    toneNote(ctx, seg, thirdDeg, midTick, half, 'Resposta: detalhe melódico curto antes de assentar.', 'staccato', 0.78, true);
+    const settleTick = seg.start + 2 * beat;
+    if (settleTick < seg.end) {
+      rootNote(ctx, seg, settleTick, Math.min(beat, seg.end - settleTick), 'acento', 0.9, ' Resposta: pousa com segurança na fundamental.');
+    }
+    const lastTick = seg.start + 3 * beat;
+    if (beats >= 4 && lastTick < seg.end) {
+      approach(ctx, seg, next, lastTick, seg.end - lastTick, o.key, rand, true);
+    }
+  }
+}
+
 export function generateLine(segs: Segment[], o: GenOptions): Note[] {
   const ctx: Ctx = { prevMidi: -1, out: [], roots: planRoots(segs) };
   const beat = beatTicks(o.meter);
@@ -313,6 +416,9 @@ export function generateLine(segs: Segment[], o: GenOptions): Note[] {
       case 'espacos':
         rootNote(ctx, seg, seg.start, Math.min(PPQ / 2, len), 'staccato', 0.9, ' Depois dela, abafe: o silêncio deixa a bateria respirar.');
         if (beats >= 4) toneNote(ctx, seg, fifth(c), seg.start + beat * 2 + PPQ / 2, PPQ / 2, 'Uma única resposta no contratempo basta.', 'staccato');
+        break;
+      case 'chamada':
+        callAndResponse(ctx, seg, next, barIndex, o, rand);
         break;
       case 'terca': toneNote(ctx, seg, third(c), seg.start, len, 'Compare com a fundamental: o acorde fica menos estável, com a cor maior/menor em evidência.', 'normal', 0.8, true); break;
       case 'quintas': toneNote(ctx, seg, fifth(c), seg.start, len, 'Compare com a fundamental: soa aberto e um pouco suspenso.', 'normal', 0.8, true); break;
