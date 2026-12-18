@@ -1,5 +1,14 @@
 # Onde paramos (18/12/2026)
 
+## Clube de Jazz — aprofundamento (18/12)
+- **Sopros** (`src/core/hornArticulation.ts`): plano puro de articulação consumido pelo motor; Scoop, Rip em degraus, Fall, **Doit** (novo), fp/Swell; surdinas **Harmon** (fina e anasalada), **Cup** (nova) e Aberto; brilho do filtro acompanha a dinâmica. Continua sendo síntese (não há samples de sopro).
+- **Fraseado** (`src/data/jazzClub.ts`): frases de 1 a 3 compassos com respiração, contratempos acentuados, pouso em 3ª/7ª nas trocas, b9/b13 no dominante que resolve em menor; trombone em linha de notas-guia (Mib3–Mi4); piano com condução de vozes (9ª/13ª); caixa responde nas respirações; microvariação de ±4 a 7 ms só em ride e caixa.
+- **Conversa 4×4**: entra e sai na virada de um compasso ainda não agendado (antes o lookahead podia vazar os sopros); na vez da banda um sopro responde por bloco (trompete → sax → trombone).
+- **Prova Final**: compensa o atraso do microfone, ignora o transiente, tolera vibrato, conta ataques (nota presa não vale pulso), avalia o ataque adiantado do compasso 1, mostra trocas no meio do compasso (informativo) e o trecho que mais escapou. Não grava com o guia de baixo ligado.
+- **Correções**: câmera/microfone não ficam ligados se a tela fecha durante o pedido de permissão; Ctrl+C não dispara a Conversa; veredito atrasado cancelado ao parar; emenda do ambiente sem clique.
+- **Testes**: 240 passando (`tests/jazz_palco.test.ts`); `tsc` e build limpos. Verificado no Chrome: as articulações renderizam e a banda toca com a Conversa, sem erro no console.
+- **Falta (honesto)**: nada foi julgado de ouvido; sem revisão independente do `musical-qa`; microfone com violoncelo real e gesto na câmera não testados. O microfone não separa a banda do aluno: usar fones.
+
 ## Fase Final — Clube de Jazz (Improviso Livre ao Vivo, Prova Final YIN e Gestos de Bandleader) (18/12)
 - **Degrau 1 — Banda de Jazz, Articulações Humanas, 4 Temas Originais e Validador Harmônico** (`src/data/jazzClub.ts`, `src/core/jazzValidator.ts`, `src/audio/jazzEngine.ts`):
   - Nova aba principal **Clube de Jazz** no relógio único de áudio (`AudioContext` + `Scheduler`), com **guia de baixo mudo por padrão** (botão opcional *"Ouvir guia de baixo"*) para deixar o espaço 100% livre para o aluno tocar *walking bass* ou improvisar.
