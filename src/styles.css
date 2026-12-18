@@ -855,3 +855,307 @@ h2 > .rec { font-family: var(--font-sans); font-size: 14px; font-weight: 500; ma
   border-color: var(--accent);
   font-weight: 700;
 }
+
+/* =========================================================================
+   Fase 4 — Acabamento visual, transições fluidas, Pista Luminosa,
+   Ilustrações Interativas do Canto e Detector de Afinação YIN
+   ========================================================================= */
+
+/* Transição suave entre telas e profundidade discreta nos cartões */
+.page-view {
+  animation: page-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel, .card {
+  transition: border-color 0.2s ease, box-shadow 0.24s ease, transform 0.2s ease;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line-strong));
+}
+
+/* Pulso luminoso no ataque exato da nota na partitura SVG */
+.lstaff .sounding .halo {
+  animation: note-attack-pulse 0.38s cubic-bezier(0.2, 0.85, 0.3, 1);
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+@keyframes note-attack-pulse {
+  0% { transform: scale(0.72); opacity: 1; stroke-width: 5; }
+  100% { transform: scale(1.18); opacity: 0.72; stroke-width: 2.5; }
+}
+
+/* Pista fluida de notas (Note Highway) com rastro luminoso e motion blur sutil */
+.highway {
+  position: relative;
+  height: 118px;
+  margin: 14px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(ellipse 36% 100% at 22% 50%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg-deep) 85%, var(--surface)) 0%, var(--surface) 24%, var(--surface-2) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow);
+}
+.highway-strike {
+  position: absolute;
+  left: 22%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, transparent, var(--accent-bright) 25%, var(--accent-bright) 75%, transparent);
+  box-shadow: 0 0 16px var(--accent), 0 0 4px var(--accent-bright);
+  z-index: 3;
+  pointer-events: none;
+  transition: box-shadow 0.14s ease, transform 0.14s ease;
+}
+.highway-strike.strong-pulse {
+  box-shadow: 0 0 26px var(--accent-bright), 0 0 10px var(--accent-bright);
+  transform: scaleX(1.65);
+}
+.highway-strike-label {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: var(--accent-bright);
+  opacity: 0.9;
+}
+.highway-track {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.highway-note {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 72px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--note-color) 55%, var(--line-strong));
+  background: color-mix(in srgb, var(--note-color) 16%, var(--surface));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s cubic-bezier(0.2, 0.85, 0.3, 1), opacity 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.highway-note.past {
+  opacity: 0.32;
+  filter: blur(0.4px);
+}
+.highway-note.incoming {
+  opacity: 0.92;
+}
+.highway-note.now {
+  z-index: 4;
+  transform: translate(-50%, -50%) scale(1.16);
+  border-color: var(--note-color);
+  background: color-mix(in srgb, var(--note-color) 32%, var(--surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--note-color) 28%, transparent), 0 0 22px color-mix(in srgb, var(--note-color) 55%, transparent);
+}
+.highway-note.strong.now {
+  animation: highway-hit 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes highway-hit {
+  0% { transform: translate(-50%, -50%) scale(1.3); }
+  100% { transform: translate(-50%, -50%) scale(1.16); }
+}
+.highway-trail {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 6px;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--note-color) 52%, transparent), transparent);
+  filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.highway.playing .highway-note.incoming .highway-trail,
+.highway.playing .highway-note.now .highway-trail {
+  opacity: 0.85;
+}
+.highway-core { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+.highway-core b { font-size: 13px; color: var(--ink); }
+.highway-core small { font-size: 10px; color: var(--ink-muted); opacity: 0.92; }
+.highway-badge {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+}
+
+/* Cards Ilustrados Interativos (Postura, Diafragma Appoggio, Saúde da Garganta) */
+.illus-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.illus-card { display: flex; flex-direction: column; gap: 8px; }
+.illus-img-wrap, .illus-svg-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--surface-2) 0%, color-mix(in srgb, var(--bg-deep) 55%, var(--surface)) 100%);
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  min-height: 158px;
+}
+.illus-img-wrap img {
+  width: 100%;
+  max-height: 170px;
+  object-fit: contain;
+  border-radius: 6px;
+  transition: transform 1.2s ease-in-out, filter 0.35s ease;
+}
+.breath-box.running.phase-inspirar img { transform: scale(1.06); }
+.breath-box.running.phase-sustentar img { transform: scale(1.05); }
+.breath-box.running.phase-expirar img { transform: scale(0.97); }
+.throat-box.throat-verde { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--good) 55%, transparent); }
+.throat-box.throat-vermelha { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 65%, transparent); }
+.illus-svg { width: 100%; max-width: 260px; height: auto; }
+.illus-axis { stroke: var(--line-strong); stroke-width: 1.4; }
+.illus-axis.on { stroke: var(--accent-bright); stroke-width: 2; }
+.illus-fig { stroke: var(--ink-dim); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0.45; transition: opacity 0.25s ease, stroke 0.25s ease; }
+.illus-fig.active { stroke: var(--ink); opacity: 1; }
+.illus-dot { fill: var(--accent-bright); stroke: none; }
+.illus-chair { stroke: var(--ink-muted); fill: var(--surface-hover); stroke-width: 2; }
+.illus-label { font-size: 10.5px; fill: var(--ink-muted); stroke: none; font-family: var(--font-sans); font-weight: 500; }
+.illus-list { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-muted); }
+.illus-list li { margin: 3px 0; }
+.breath-halo {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-width: 1.5;
+  transition: transform 2.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.breath-ribs {
+  fill: color-mix(in srgb, var(--teal) 32%, transparent);
+  stroke: var(--ink);
+  stroke-width: 2;
+  transition: transform 2.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.breath-dome {
+  fill: none;
+  stroke: var(--accent-bright);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  transition: d 1.4s ease-in-out;
+}
+.breath-flow { stroke: var(--good); stroke-width: 2.2; stroke-dasharray: 4 3; }
+.breath-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.breath-pills .active-pill { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.good-btn { background: var(--good) !important; border-color: var(--good) !important; color: #FAF6EC !important; }
+.throat-outline { fill: none; stroke: var(--ink-muted); stroke-width: 2.4; stroke-linecap: round; }
+.throat-zone { transition: rx 0.35s ease, fill 0.35s ease, stroke 0.35s ease; }
+.throat-zone.safe { fill: rgba(74, 139, 100, 0.28); stroke: var(--good); stroke-width: 2; }
+.throat-zone.tense { fill: rgba(179, 64, 52, 0.34); stroke: var(--bad); stroke-width: 2; }
+.throat-core.safe { fill: var(--good); filter: drop-shadow(0 0 6px var(--good)); }
+.throat-core.tense { fill: var(--bad); filter: drop-shadow(0 0 6px var(--bad)); }
+
+/* Detector de Afinação YIN em Tempo Real */
+.tuner-box {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(160deg, var(--surface) 0%, color-mix(in srgb, var(--bg-deep) 45%, var(--surface)) 100%);
+  margin: 10px 0;
+  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+.tuner-box.compact { padding: 10px 12px; }
+.tuner-box.locked {
+  border-color: var(--good);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--good) 45%, transparent), 0 0 20px rgba(74, 139, 100, 0.22);
+}
+.tuner-live { margin-top: 10px; display: grid; gap: 8px; }
+.tuner-readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tuner-readout small {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.tuner-note {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  color: var(--ink);
+}
+.tuner-metrics { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tuner-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tuner-pill.status-cravado { background: rgba(74, 139, 100, 0.26); color: #8DE0AE; border: 1px solid var(--good); }
+:root[data-theme='light'] .tuner-pill.status-cravado { color: #1E5A38; }
+.tuner-pill.status-abaixo { background: rgba(29, 75, 94, 0.32); color: #8ACCE0; border: 1px solid #3C8AA6; }
+:root[data-theme='light'] .tuner-pill.status-abaixo { color: #14495E; }
+.tuner-pill.status-acima { background: rgba(197, 106, 46, 0.25); color: var(--accent-bright); border: 1px solid var(--accent); }
+
+.tuner-meter {
+  position: relative;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+}
+.tuner-zone-center {
+  position: absolute;
+  left: 38%;
+  width: 24%;
+  top: 0;
+  bottom: 0;
+  background: rgba(74, 139, 100, 0.18);
+  border-left: 1px dashed color-mix(in srgb, var(--good) 45%, transparent);
+  border-right: 1px dashed color-mix(in srgb, var(--good) 45%, transparent);
+}
+.tuner-tick {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: var(--ink-dim);
+  pointer-events: none;
+}
+.tuner-tick.left { left: 8px; }
+.tuner-tick.mid { left: 50%; transform: translate(-50%, -50%); font-weight: 700; }
+.tuner-tick.right { right: 8px; }
+.tuner-needle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 10px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  transition: left 0.08s linear, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+.tuner-needle.status-cravado { background: var(--good); box-shadow: 0 0 14px var(--good); }
+.tuner-needle.status-abaixo { background: #4B9CB8; box-shadow: 0 0 12px #4B9CB8; }
+.tuner-needle.status-acima { background: var(--accent-bright); box-shadow: 0 0 12px var(--accent-bright); }
+.tuner-target-msg { margin: 0; font-size: 13px; font-weight: 500; }
+.tuner-target-msg.ok { color: var(--good); }
+.tuner-target-msg.adjust { color: var(--ink-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-view, .lstaff .sounding .halo, .highway-note.strong.now { animation: none !important; }
+  .highway-track, .breath-halo, .breath-ribs, .tuner-needle { transition: none !important; }
+}

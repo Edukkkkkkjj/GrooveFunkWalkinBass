@@ -67,6 +67,7 @@ export function App() {
         </button>
       </nav>
       <main>
+        <div key={tab} className="page-view">
         {tab === 'Início' && <Home go={go} start={id => { setLesson(id); setTab('Aprender'); }} />}
         {tab === 'Aprender' && <Trail initial={lesson} clearInitial={() => setLesson(null)} go={go} />}
         {tab === 'Canto' && <Canto />}
@@ -86,6 +87,7 @@ export function App() {
         {tab === 'Importar' && <Import open={open} />}
         {tab === 'Agentes' && <Agents />}
         {tab === 'Configurações' && <Settings />}
+        </div>
       </main>
     </>
   );
