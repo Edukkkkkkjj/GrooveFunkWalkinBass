@@ -253,10 +253,13 @@ export function tradingTurnAt(unrolledBar: number, state: TradingFoursState): Tr
 }
 
 const ANSWERERS = [
-  { inst: 'trumpet', lo: 62, hi: 79 },
-  { inst: 'sax', lo: 55, hi: 72 },
-  { inst: 'trombone', lo: 48, hi: 65 },
+  { inst: 'trumpet', lo: 55, hi: 82 },
+  { inst: 'sax', lo: 48, hi: 76 },
+  { inst: 'trombone', lo: 50, hi: 72 },
 ] as const;
+
+/** Centro do registro em que cada solista escreve (ver buildJazzHorns). */
+const SOLO_CENTER: Record<string, number> = { trumpet: 70.5, sax: 63.5 };
 
 /** O que cada evento de sopro vira durante a Conversa (null = fica calado). */
 export function hornForTurn(ev: HornEvent, turn: TradingTurnInfo): HornEvent | null {
@@ -265,7 +268,9 @@ export function hornForTurn(ev: HornEvent, turn: TradingTurnInfo): HornEvent | n
   const who = ANSWERERS[(turn.answer ?? 0) % ANSWERERS.length];
   // A cola sai de cena quando o próprio trombone é quem responde
   if (ev.role !== 'solo') return who.inst === 'trombone' ? null : ev;
-  let midi = ev.midi;
+  // Uma transposição só para a frase inteira (preserva o contorno); dobra apenas o que sobrar fora
+  const from = SOLO_CENTER[ev.inst] ?? (who.lo + who.hi) / 2;
+  let midi = ev.midi + 12 * Math.round(((who.lo + who.hi) / 2 - from) / 12);
   while (midi > who.hi) midi -= 12;
   while (midi < who.lo) midi += 12;
   return { ...ev, inst: who.inst, midi, role: 'trading', vel: Math.min(1, ev.vel * 1.12) };

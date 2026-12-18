@@ -39,7 +39,28 @@ describe('Conversa: virada respeita o que o agendador já mandou', () => {
       const played = events.map(e => hornForTurn(e, tradingTurnAt(bar, state))).filter(e => e !== null);
       expect(played.some(e => e.role === 'solo')).toBe(false);
       expect(new Set(played.filter(e => e.role === 'trading').map(e => e.inst))).toEqual(new Set([inst]));
-      if (inst === 'trombone') expect(played.every(e => e.role === 'trading' && e.midi <= 65)).toBe(true);
+      if (inst === 'trombone') expect(played.every(e => e.role === 'trading' && e.midi >= 50 && e.midi <= 72)).toBe(true);
+    }
+  });
+});
+
+describe('Resposta da banda preserva o contorno da frase', () => {
+  it('nenhum salto de 10+ semitons é criado pela troca de instrumento', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      for (const theme of JAZZ_THEMES) {
+        for (const chorus of [0, 1]) {
+          const solo = buildJazzHorns(themeSegments(theme), theme.meter, chorus, seed).events.filter(e => e.role === 'solo');
+          for (const bar of [4, 12, 20]) {
+            const turn = tradingTurnAt(bar, { enabled: true, startBar: 0 });
+            const answer = solo.map(e => hornForTurn(e, turn)!);
+            answer.slice(1).forEach((e, i) => {
+              const written = Math.abs(solo[i + 1].midi - solo[i].midi);
+              const played = Math.abs(e.midi - answer[i].midi);
+              if (played >= 10) expect(played, `${theme.id} s${seed} c${chorus} ${e.inst}`).toBeLessThanOrEqual(written);
+            });
+          }
+        }
+      }
     }
   });
 });
