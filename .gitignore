@@ -5,3 +5,14 @@ library/instruments/
 library/inbox/
 backups/
 .env
+
+# anotações pessoais
+docs/notebooklm/
+
+# áudios em quarentena
+library/inbox/lote2/
+
+# logs e cache do Python
+*.log
+*.pyc
+__pycache__/
