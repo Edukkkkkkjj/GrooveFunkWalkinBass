@@ -22,6 +22,7 @@ import { read, write } from './store';
 import { VocalIllustrations } from './VocalIllustrations';
 import { PitchTuner } from './PitchTuner';
 import { NoteHighway } from './NoteHighway';
+import { scrollScoreIntoView } from './scrollToScore';
 
 type CantoTab = 'trilha' | 'quarteto' | 'rotinas';
 const SPEEDS = [
@@ -320,6 +321,7 @@ function VocalLessonView({
   const [jiMode, setJiMode] = useState<Temperament>('ji7');
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const raf = useRef(0);
+  const scoreStageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => {
     cancelAnimationFrame(raf.current);
@@ -357,6 +359,7 @@ function VocalLessonView({
     });
 
     setPlaying(true);
+    scrollScoreIntoView(scoreStageRef.current);
     const res = await vocalEngine.playVocalExercise({
       notes: scheduledNotes,
       bpm: effectiveBpm,
@@ -415,7 +418,7 @@ function VocalLessonView({
       </div>
 
       {/* PALCO DIDÁTICO VOCAL — CLAVE DE FÁ, SEM BRAÇO DE VIOLONCELO */}
-      <div className="panel">
+      <div className="panel score-anchor" ref={scoreStageRef}>
         <div className="card-head">
           <h3>{lesson.exercise.title}</h3>
           <div className="row">
@@ -652,6 +655,7 @@ function QuartetMinusOne({
   const [playing, setPlaying] = useState(false);
   const [activeStepIdx, setActiveStepIdx] = useState(0);
   const raf = useRef(0);
+  const quartetStageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setTemperament(arrangement.defaultTemperament);
@@ -683,6 +687,7 @@ function QuartetMinusOne({
   function startQuartet() {
     cancelAnimationFrame(raf.current);
     setPlaying(true);
+    scrollScoreIntoView(quartetStageRef.current);
     void vocalEngine.playQuartet(song, anchorBefore ? anchor : null).then(() => {
       const tick = () => {
         if (!vocalEngine.playing) { setPlaying(false); return; }
@@ -815,7 +820,7 @@ function QuartetMinusOne({
       </div>
 
       {/* PALCO DO QUARTETO: PARTITURA EM CLAVE DE FÁ + METADADOS DO BAIXO */}
-      <div className="panel">
+      <div className="panel score-anchor" ref={quartetStageRef}>
         <div className="vocal-note-detail">
           <div>
             <small>Acorde atual</small>

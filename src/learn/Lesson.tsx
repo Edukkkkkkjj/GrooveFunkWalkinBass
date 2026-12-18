@@ -13,6 +13,7 @@ import { midiOf, noteFromMidi, noteWord, pitch } from './theory';
 import { HarmonicWheel } from './Wheel';
 import { column } from './harmony';
 import { PROGRESSIONS, WHEEL_KEYS, degreesToChords, pretty, territory, tonicLabel } from '../core/wheel';
+import { scrollScoreIntoView } from '../ui/scrollToScore';
 
 const midi = (note: string) => midiOf(pitch(note));
 
@@ -289,7 +290,7 @@ function LessonStage({ lessonId, index, step, onSolved }: { lessonId: string; in
     <div className="step">
       <p className="kind">{step.kind}</p>
       <p className="lead enter" key={`lead-${index}`}>{step.text}</p>
-      <div className={board && step.staff ? 'visual two' : 'visual'} ref={box}>
+      <div className={(board && step.staff ? 'visual two' : 'visual') + ' score-anchor'} ref={box}>
         {step.staff && <Staff key={step.find?.where === 'pauta' ? `pick${index}` : 'stage'} colored view={shownStaff!} active={staffIndex} onPick={step.find?.where === 'pauta' ? n => { void engine.preview(midi(n)); answer(n); } : undefined} />}
         {board && <Board rules={rulesFor(lessonId)} notes={step.find?.where === 'braço' ? [] : board} lit={lit} onPick={step.find?.where === 'braço' ? m => answer(noteFromMidi(m)) : undefined} />}
         {step.wheel && <WheelStage key={`${lessonId}-${index}`} spec={step.wheel} sounds={step.sounds} play={play} active={active} playing={playing} />}
@@ -303,12 +304,13 @@ function LessonStage({ lessonId, index, step, onSolved }: { lessonId: string; in
       </div>
       <div className="row center">
         {showReplay && <button className={playing === 'entrada' ? 'playing' : ''} onClick={() => {
+          scrollScoreIntoView(box.current);
           if (step.staff?.columns && step.sounds) void play(step.sounds[0]);
           else if (step.staff?.rhythm) void play(step.sounds?.[0] ?? { label: 'entrada', notes: [], rhythm: step.staff.rhythm, meter: step.staff.meter, time: step.staff.time, bpm: step.tap?.bpm });
           else if (!step.staff?.notes && step.sounds) void play(step.sounds[0]);
           else setReplay(replay + 1);
         }}>▶ Reproduzir</button>}
-        {!step.wheel && step.sounds?.map(s => <button key={s.label} className={playing === s.label ? 'playing' : ''} onClick={() => void play(s)}>♪ {s.label}</button>)}
+        {!step.wheel && step.sounds?.map(s => <button key={s.label} className={playing === s.label ? 'playing' : ''} onClick={() => { scrollScoreIntoView(box.current); void play(s); }}>♪ {s.label}</button>)}
         {step.sounds && !step.wheel && !step.staff?.rhythm && !step.staff?.columns && <select aria-label="Timbre" value={inst} onChange={e => { stop(); setInst(e.target.value as Inst); }}><option value="cello">pizzicato</option><option value="cello-arco">arco</option></select>}
       </div>
       {step.tap && <Tap key={`tap-${index}`} {...step.tap} onDone={r => {

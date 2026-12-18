@@ -14,7 +14,8 @@ import { Fingerboard } from './Fingerboard';
 import { RecTag } from './RecTag';
 import { PitchTuner } from './PitchTuner';
 import { ALL_KEYS } from '../core/cifra';
-import { download, getAudio, saveProject } from './store';
+import { download, getAudio, read, saveProject, write } from './store';
+import { scrollScoreIntoView, syncStickyOffsetVar } from './scrollToScore';
 
 const KEYS = ALL_KEYS;
 const METERS = ['4/4', '3/4', '2/4', '5/4', '6/8', '12/8', '7/8'];
@@ -36,6 +37,15 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
   const [status, setStatus] = useState('');
   const [insertLen, setInsertLen] = useState(PPQ);
   const [insertAt, setInsertAt] = useState(0);
+  const [wideScore, setWideScore] = useState<boolean>(() => read<boolean>('studio_wide_score', false));
+  const scoreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => write('studio_wide_score', wideScore), [wideScore]);
+  useEffect(() => {
+    syncStickyOffsetVar();
+    const onResize = () => syncStickyOffsetVar();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const initialBpm = useRef(project.bpm);
   const blobUrlRef = useRef<string>('');
   const passRef = useRef({ compare, comparing, ramp, project });
@@ -128,6 +138,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
     engine.setSong(buildSong(project));
     await engine.play(countIn ? 1 : 0);
     setPlaying(true);
+    scrollScoreIntoView(scoreRef.current);
     starting.current = false;
   }, [project, countIn]);
 
@@ -343,9 +354,10 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
         );
       })()}
 
-      <div className="split">
+      <div className={'split' + (wideScore ? ' wide-mode' : '')}>
         <div className="main">
           <Score
+            containerRef={scoreRef}
             notes={notes}
             chords={chords}
             bars={project.bars}
@@ -353,6 +365,9 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
             musicKey={musicKey}
             selected={selTick}
             onSelect={setSelTick}
+            loop={loop}
+            wide={wideScore}
+            onToggleWide={() => setWideScore(w => !w)}
             callMode={project.version === 'chamada' ? (project.callMode ?? 'completo') : null}
           />
           <p className="hint">Sob cada nota: dedo·corda (0 = solta).{notes.some(n => n.artic === 'ghost') && ' Cabeça em "x" = ghost note.'} Clique numa nota para ver o porquê.</p>
@@ -388,10 +403,12 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
             </div>
           )}
         </div>
-        <aside>
-          <Fingerboard flats={prefersFlats(musicKey)} active={current?.fingering ?? selected?.fingering ?? null} next={upcoming?.fingering} onPick={insert} />
-          <p className="hint">Laranja: nota atual. Contorno: próxima.</p>
-        </aside>
+        {!wideScore && (
+          <aside>
+            <Fingerboard flats={prefersFlats(musicKey)} active={current?.fingering ?? selected?.fingering ?? null} next={upcoming?.fingering} onPick={insert} />
+            <p className="hint">Laranja: nota atual. Contorno: próxima.</p>
+          </aside>
+        )}
       </div>
 
       {focus ? (

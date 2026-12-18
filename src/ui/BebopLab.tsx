@@ -19,6 +19,7 @@ import { pitch } from '../learn/theory';
 import { NoteHighway } from './NoteHighway';
 import { PitchTuner } from './PitchTuner';
 import { CelloHandOutline } from './CelloHandOutline';
+import { scrollScoreIntoView } from './scrollToScore';
 
 type BebopMode = 'escala' | 'contorno' | 'enclosure' | 'iivi' | 'turnaround';
 const SPEEDS = [
@@ -37,7 +38,9 @@ export function BebopLab() {
   const [playing, setPlaying] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [wideScore, setWideScore] = useState(false);
   const raf = useRef(0);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => {
     cancelAnimationFrame(raf.current);
@@ -107,6 +110,7 @@ export function BebopLab() {
 
   async function play() {
     stop();
+    scrollScoreIntoView(stageRef.current);
     // Colcheias com leve swing de bebop (2 notas por semínima -> bpm * 2)
     const eighthBpm = effectiveBpm * 2;
     const res = await engine.playSequence(data.notes.map(n => n.midi), eighthBpm, false, 'cello');
@@ -204,12 +208,15 @@ export function BebopLab() {
           <button className={'primary' + (playing ? ' playing' : '')} onClick={() => (playing ? stop() : void play())}>
             {playing ? '■ Parar' : `▶ Tocar (${effectiveBpm} BPM)`}
           </button>
+          <button className={wideScore ? 'active' : ''} onClick={() => setWideScore(w => !w)}>
+            {wideScore ? 'Mostrar braço' : '⤢ Partitura ampla (ocultar braço)'}
+          </button>
         </div>
 
         <h4>{data.title}</h4>
         <p className="hint">{data.subtitle}</p>
 
-        <div className="visual two">
+        <div ref={stageRef} className={(wideScore ? 'visual' : 'visual two') + ' score-anchor'}>
           <Staff
             colored
             view={{
@@ -220,19 +227,21 @@ export function BebopLab() {
             }}
             active={activeIdx >= 0 ? activeIdx : selectedIdx}
           />
-          <figure className="lboard">
-            <Fingerboard
-              active={focused.fingering}
-              next={nextNote?.fingering ?? null}
-              color={NOTE_COLORS[pitch(focused.name).letter]}
-              maxOffset={6}
-              onPick={m => void engine.preview(m)}
-            />
-            <figcaption>
-              <b>{focused.name}</b> ({focused.degree}) · {fingeringText(focused.fingering)}
-              {focused.fingering.note && <span className="warn"> — {focused.fingering.note}</span>}
-            </figcaption>
-          </figure>
+          {!wideScore && (
+            <figure className="lboard">
+              <Fingerboard
+                active={focused.fingering}
+                next={nextNote?.fingering ?? null}
+                color={NOTE_COLORS[pitch(focused.name).letter]}
+                maxOffset={6}
+                onPick={m => void engine.preview(m)}
+              />
+              <figcaption>
+                <b>{focused.name}</b> ({focused.degree}) · {fingeringText(focused.fingering)}
+                {focused.fingering.note && <span className="warn"> — {focused.fingering.note}</span>}
+              </figcaption>
+            </figure>
+          )}
         </div>
 
         <NoteHighway
