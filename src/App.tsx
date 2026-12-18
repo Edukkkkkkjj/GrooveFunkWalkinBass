@@ -1,4 +1,5 @@
 import { Ritmos } from './ui/Ritmos';
+import { Canto } from './ui/Canto';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Project } from './core/project';
 import { MODULE_1 } from './data/bases';
@@ -7,7 +8,7 @@ import { Agents, Import, Learn, Library, Settings, Technique, openBase } from '.
 import { read, saveProject, write } from './ui/store';
 import { Activity, Home, Practice, Trail } from './learn/pages';
 
-const MAIN = ['Início', 'Aprender', 'Praticar', 'Laboratório'];
+const MAIN = ['Início', 'Aprender', 'Canto', 'Praticar', 'Laboratório'];
 const MORE = ['Fases e conceitos', 'Técnica', 'Ritmos', 'Biblioteca', 'Importar', 'Agentes', 'Configurações'];
 
 export function App() {
@@ -68,6 +69,7 @@ export function App() {
       <main>
         {tab === 'Início' && <Home go={go} start={id => { setLesson(id); setTab('Aprender'); }} />}
         {tab === 'Aprender' && <Trail initial={lesson} clearInitial={() => setLesson(null)} go={go} />}
+        {tab === 'Canto' && <Canto />}
         {tab === 'Praticar' && (activity
           ? <Studio key={activity.id} project={project} change={change} undo={undo} redo={redo} advanced={false}
               focus={{ title: activity.title, todo: activity.todo, versions: activity.versions, back: () => setActivity(null), toLab: () => open(project) }} />
