@@ -1,5 +1,22 @@
 # Onde paramos (18/12/2026)
 
+## Fase Final — Clube de Jazz (Improviso Livre ao Vivo, Prova Final YIN e Gestos de Bandleader) (18/12)
+- **Degrau 1 — Banda de Jazz, Articulações Humanas, 4 Temas Originais e Validador Harmônico** (`src/data/jazzClub.ts`, `src/core/jazzValidator.ts`, `src/audio/jazzEngine.ts`):
+  - Nova aba principal **Clube de Jazz** no relógio único de áudio (`AudioContext` + `Scheduler`), com **guia de baixo mudo por padrão** (botão opcional *"Ouvir guia de baixo"*) para deixar o espaço 100% livre para o aluno tocar *walking bass* ou improvisar.
+  - Bateria acústica real CC0 (swing ride `ting — ting-ta-ting`, chimbal pisado no 2 e 4, *feathering* de bumbo 1-2-3-4 e caixa solta conversando), piano *comping* real CC0 (voicings abertos sempre ≥ F3 sem brigar com o grave) e sopros com papéis reais: **Trompete** (chave **Aberto / Surdina Harmon mute**) e **Sax Tenor** alternando solos em chorus separados com pausas naturais + **Trombone** na cola harmônica (3ª/7ª nos médios-graves).
+  - Motor de articulação expressiva em Web Audio: *pitch bend* real para **Scoop**, **Fall** e **Rip**, envelope dinâmico **fp / Swell**, **staccato / marcato** e notas **ghost**, além de controle de volume independente **Ambiente de Clube**.
+  - 4 temas originais (`Blues de Jazz em F`, `Standard ii–V–I em C`, `Jazz Modal em Dm`, `Rhythm Changes estudo em B♭`), **Validador Harmônico Automático** (`validateJazzChorus` verificando zero *avoid notes*, zero solos simultâneos, pausas naturais e piano acima do grave) e modo **Conversa (*Trading Fours* 4×4)** agendado na virada exata do próximo compasso.
+- **Degrau 2 — Prova Final ao Vivo com Microfone (YIN)** (`src/core/jazzValidator.ts`, `src/ui/JazzClub.tsx`):
+  - Acompanha o *walking bass* do aluno em tempo real via detector YIN (`G1–E5`), avaliando **Cabeça do compasso (Tempo 1)** e **Constância de pulso**, com veredito final e selo **★ Aprovado no Palco!**.
+- **Degrau 3 — Câmera e Gestos de Bandleader (100% Local)** (`src/core/gestures.ts`, `src/audio/handGesture.ts`, `src/ui/JazzClub.tsx`):
+  - MediaPipe Hands carregado **sob demanda** somente ao clicar em *"Ativar Câmera (Sinais de Bandleader)"*, rodando 100% local no navegador: **punho cerrado levantado** agenda a Conversa (*Trading Fours*) para o próximo compasso. Inclui atalho de teclado/pedal (**Espaço** ou **`C`**) e desligamento automático de câmera e microfone ao sair da tela.
+- **Limites honestos:** os sopros do Clube de Jazz usam síntese expressiva em Web Audio (em vez de samples estáticos) para permitir *pitch bends* contínuos (Scoop, Fall, Rip) e filtro de surdina Harmon; o ambiente de barzinho é gerado em Web Audio para manter 100% livre de direitos autorais; o modo de gestos por câmera carrega o modelo MediaPipe Hands via CDN na primeira ativação (requer internet; o atalho `Espaço`/`C` funciona 100% offline).
+
+## Melhorias de UX & Laboratório (18/12)
+- **Leitura Contínua de Partitura (`src/core/scorePaging.ts`, `src/ui/Score.tsx`):** Virada Antecipada (*Half-Page Turn*) sincronizada ao relógio único de áudio, Auto-Scroll ao dar Play com barra sticky sem cobrir a pauta e botão **Modo Partitura Ampla** ocultando o braço do violoncelo em 1 clique.
+- **Laboratório — Estilo "Chamada e Resposta" (`src/core/generate.ts`, `src/ui/Studio.tsx`):** novo estilo de diálogo musical (compassos ímpares = Chamada, pares = Resposta) com 3 modos ao vivo (*Ouvir completo*, *Você faz a Chamada*, *Você faz a Resposta*) e badge de vez sincronizado ao áudio.
+- **Ilustrações Outline Animadas (`src/ui/VocalIllustrations.tsx`) & Deploy GitHub Pages (`.github/workflows/deploy.yml`).**
+
 ## Expansão Integrada: Canto de Quarteto, Bebop Instrumental e Black Gospel / Pentecostal (18/12)
 - **Fase 1 — Módulo Canto de Quarteto (Baixo Vocal)** (`src/core/vocal.ts`, `src/audio/vocalEngine.ts`, `src/learn/vocal/{protocols,arrangements,curriculum}.ts`, `src/ui/Canto.tsx`):
   - Nova aba principal **Canto** (sem braço nem dedilhado de violoncelo), com palco didático em Clave de Fá exibindo altura científica + notação brasileira (`A2 · Lá1 BR`), função harmônica (`T`, `3ª`, `5ª`, `7ª`, `passagem`), sílabas vocais (`dum`, `bop`, `da-ba`, `hm`, `pah`) e indicador de registro esperado (`M0 · Fry`, `M1 · Peito`, `Mix / Passaggio`, `M2 · Cabeça/Falsete`, `Sub-harmônico F0/2`).
