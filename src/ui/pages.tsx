@@ -6,6 +6,7 @@ import { ALL_KEYS, SUGGEST_STYLES, estimateKey, importChords, suggestStyle } fro
 import { RecTag } from './RecTag';
 import { BebopLab } from './BebopLab';
 import { PitchTuner } from './PitchTuner';
+import { CelloHandOutline } from './CelloHandOutline';
 import { BASES, Base, EXERCISES, Exercise, LICKS, MODULE_1, PHASES, SAFETY } from '../data/bases';
 import { Project, fromBase, fromBasePreset, recFor, recForGenre } from '../core/project';
 import { engine, Ev, metronomeEvents } from '../audio/engine';
@@ -311,7 +312,12 @@ export function Technique() {
             />
           </div>
         </div>
-        <aside><Fingerboard active={hand[active] ?? chooseFingering(midi)} /></aside>
+        <aside>
+          <Fingerboard active={hand[active] ?? chooseFingering(midi)} />
+          <div style={{ marginTop: 12 }}>
+            <CelloHandOutline />
+          </div>
+        </aside>
       </div>
     </div>
   );

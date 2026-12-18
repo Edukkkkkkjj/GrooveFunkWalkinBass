@@ -106,11 +106,8 @@ export function Canto() {
     <div className="narrow canto-page">
       <div className="canto-head">
         <div>
-          <p className="kind">Módulo Vocal · Sem braço de violoncelo</p>
-          <h1>Canto de Quarteto (Baixo Vocal)</h1>
-          <p className="hint">
-            Afinação no grave, solfejo rítmico vocal e prática de baixo em quarteto a cappella (Barbershop 7-Limit JI, Jubilee, Hard Gospel e Jazz Vocal).
-          </p>
+          <p className="kind">Baixo Vocal · Quarteto A Cappella</p>
+          <h1>Canto de Quarteto</h1>
         </div>
       </div>
 
@@ -118,7 +115,7 @@ export function Canto() {
       <section className="panel vocal-anchor" aria-label="Lá de Referência">
         <div className="card-head">
           <div>
-            <span className="tag">Lá de Referência (Decorar Altura)</span>
+            <span className="tag">Lá de Referência</span>
             <h3 className="anchor-title">{anchorInfo.label}</h3>
           </div>
           <button
@@ -128,7 +125,6 @@ export function Canto() {
             ♪ Ouvir e cantar o Lá
           </button>
         </div>
-        <p className="hint">{anchorInfo.note}</p>
         <div className="row wrap">
           <div className="seg" role="group" aria-label="Alternância de oitava do Lá">
             {(['A2', 'A3', 'A4'] as AnchorId[]).map(id => (
@@ -147,11 +143,11 @@ export function Canto() {
               checked={anchorBefore}
               onChange={e => setAnchorBefore(e.target.checked)}
             />
-            Tocar Lá de referência antes do exercício
+            Tocar Lá antes do exercício
           </label>
         </div>
         <p className="anchor-interval">
-          <b>Intervalo até a 1ª nota atual ({formatVocalPitch(firstContextMidi)}):</b>{' '}
+          <b>1ª nota ({formatVocalPitch(firstContextMidi)}):</b>{' '}
           <span>{anchorIntervalText}</span>
         </p>
         <div style={{ marginTop: 10 }}>

@@ -18,6 +18,7 @@ import { NOTE_COLORS } from '../learn/motion';
 import { pitch } from '../learn/theory';
 import { NoteHighway } from './NoteHighway';
 import { PitchTuner } from './PitchTuner';
+import { CelloHandOutline } from './CelloHandOutline';
 
 type BebopMode = 'escala' | 'contorno' | 'enclosure' | 'iivi' | 'turnaround';
 const SPEEDS = [
@@ -258,6 +259,8 @@ export function BebopLab() {
             targetLabel={`${focused.name} (${focused.degree} · ${fingeringText(focused.fingering)})`}
           />
         </div>
+
+        <CelloHandOutline />
 
         <div className="vocal-strip">
           {data.notes.map((n, i) => (
