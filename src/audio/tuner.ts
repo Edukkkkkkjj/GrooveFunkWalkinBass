@@ -1,0 +1,103 @@
+// Captura de microfone em tempo real via Web Audio API (getUserMedia + AnalyserNode + YIN).
+// Pede permissão SOMENTE quando start() é chamado pelo usuário e desliga todas as tracks ao parar/sair.
+import { PITCH_MAX_HZ, PITCH_MIN_HZ, PitchDetection, detectPitchYIN } from '../core/pitch';
+
+export interface MicTunerCallbacks {
+  onPitch: (detection: PitchDetection | null) => void;
+  onError: (message: string) => void;
+}
+
+export class MicTuner {
+  private stream: MediaStream | null = null;
+  private ctx: AudioContext | null = null;
+  private raf = 0;
+  private running = false;
+  private smoothHz: number | null = null;
+
+  get active() {
+    return this.running;
+  }
+
+  async start(cb: MicTunerCallbacks): Promise<boolean> {
+    this.stop();
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      cb.onError('Este navegador não oferece suporte à captura de microfone.');
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      });
+      const ctx = new AudioContext({ latencyHint: 'interactive' });
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      // 8192 amostras @ 44.1/48 kHz garante > 8 períodos de G1 (49 Hz) com excelente precisão no YIN
+      analyser.fftSize = 8192;
+      analyser.smoothingTimeConstant = 0;
+      source.connect(analyser);
+
+      const buf = new Float32Array(analyser.fftSize);
+      this.stream = stream;
+      this.ctx = ctx;
+      this.running = true;
+      this.smoothHz = null;
+
+      let frame = 0;
+      let missCount = 0;
+      const tick = () => {
+        if (!this.running) return;
+        this.raf = requestAnimationFrame(tick);
+        // Roda YIN a ~15–20 Hz (a cada 3 quadros) para manter a UI sedosa e CPU baixa
+        if (frame++ % 3 !== 0) return;
+        analyser.getFloatTimeDomainData(buf);
+        const det = detectPitchYIN(buf, ctx.sampleRate, {
+          minHz: PITCH_MIN_HZ,
+          maxHz: PITCH_MAX_HZ,
+          threshold: 0.15,
+          minRms: 0.008,
+        });
+        if (!det) {
+          missCount++;
+          if (missCount > 5) {
+            this.smoothHz = null;
+            cb.onPitch(null);
+          }
+          return;
+        }
+        missCount = 0;
+        // Suavização exponencial leve apenas quando a nota permanece na mesma vizinhança (< 1 semitom)
+        if (this.smoothHz && Math.abs(12 * Math.log2(det.hz / this.smoothHz)) < 0.85) {
+          this.smoothHz = this.smoothHz * 0.55 + det.hz * 0.45;
+        } else {
+          this.smoothHz = det.hz;
+        }
+        cb.onPitch({ ...det, hz: this.smoothHz });
+      };
+      tick();
+      return true;
+    } catch {
+      this.stop();
+      cb.onError('Permissão do microfone negada ou dispositivo indisponível.');
+      return false;
+    }
+  }
+
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.smoothHz = null;
+    if (this.stream) {
+      this.stream.getTracks().forEach(t => t.stop());
+      this.stream = null;
+    }
+    if (this.ctx) {
+      void this.ctx.close();
+      this.ctx = null;
+    }
+  }
+}

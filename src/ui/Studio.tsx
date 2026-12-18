@@ -12,6 +12,7 @@ import { Score } from './Score';
 import { Grid } from './Grid';
 import { Fingerboard } from './Fingerboard';
 import { RecTag } from './RecTag';
+import { PitchTuner } from './PitchTuner';
 import { ALL_KEYS } from '../core/cifra';
 import { download, getAudio, saveProject } from './store';
 
@@ -240,6 +241,13 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
         <div><small>próximo</small><span>{(chords[now.chord + 1] ?? chords[0])?.symbol ?? '—'}</span></div>
         <div><small>nota</small><strong>{current ? noteName(current) : '—'}</strong><span>{current ? `${current.role} · ${fingeringText(current.fingering)}` : ''}</span></div>
       </div>
+
+      <PitchTuner
+        compact
+        mode="cello"
+        targetMidi={current?.midi}
+        targetLabel={current ? `${noteName(current)} (${current.role})` : undefined}
+      />
 
       {focus && <Why musicKey={musicKey} chords={chords} at={now.chord} notes={notes} current={current} barLength={bar} total={project.bars * bar} />}
 

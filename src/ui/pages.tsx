@@ -5,6 +5,7 @@ import { nearest, VERSIONS } from '../core/generator';
 import { ALL_KEYS, SUGGEST_STYLES, estimateKey, importChords, suggestStyle } from '../core/cifra';
 import { RecTag } from './RecTag';
 import { BebopLab } from './BebopLab';
+import { PitchTuner } from './PitchTuner';
 import { BASES, Base, EXERCISES, Exercise, LICKS, MODULE_1, PHASES, SAFETY } from '../data/bases';
 import { Project, fromBase, fromBasePreset, recFor, recForGenre } from '../core/project';
 import { engine, Ev, metronomeEvents } from '../audio/engine';
@@ -301,75 +302,19 @@ export function Technique() {
             <p className="hint">Início sugerido {sel.bpm} · máximo limpo {prog.maxBpm || '—'} · {prog.reps} registros. O "+4" só libera depois de uma execução limpa.</p>
           </div>
           <div className="card">
-            <h4>Drone e afinador</h4>
+            <h4>Drone e afinador (YIN em tempo real)</h4>
             <div className="row wrap">{[36, 43, 50, 57].map(m => <button key={m} className={drone === m ? 'active' : ''} onClick={() => { const n = drone === m ? null : m; setDrone(n); void engine.setDrone(n); }}>Drone {pitchName(m, spellPc(m))}</button>)}</div>
-            <Tuner />
+            <PitchTuner
+              mode="cello"
+              targetMidi={drone ?? midi}
+              targetLabel={drone ? `Drone ${pitchName(drone, spellPc(drone))}` : `Nota atual ${pitchName(midi, spellPc(midi))}`}
+            />
           </div>
         </div>
         <aside><Fingerboard active={hand[active] ?? chooseFingering(midi)} /></aside>
       </div>
     </div>
   );
-}
-
-function Tuner() {
-  const [on, setOn] = useState(false);
-  const [reading, setReading] = useState<{ name: string; cents: number; hz: number } | null>(null);
-  const [error, setError] = useState('');
-  const stop = useRef<() => void>(() => {});
-  useEffect(() => () => stop.current(), []);
-  async function start() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const ctx = new AudioContext();
-      const an = ctx.createAnalyser();
-      an.fftSize = 8192;
-      ctx.createMediaStreamSource(stream).connect(an);
-      const buf = new Float32Array(an.fftSize);
-      let raf = 0, frame = 0;
-      const loop = () => {
-        raf = requestAnimationFrame(loop);
-        if (frame++ % 6) return;
-        an.getFloatTimeDomainData(buf);
-        const hz = detectPitch(buf, ctx.sampleRate);
-        if (!hz) return setReading(null);
-        const exact = 69 + 12 * Math.log2(hz / 440), m = Math.round(exact);
-        setReading({ name: pitchName(m, spellPc(m)), cents: Math.round((exact - m) * 100), hz });
-      };
-      loop();
-      stop.current = () => { cancelAnimationFrame(raf); stream.getTracks().forEach(t => t.stop()); void ctx.close(); };
-      setOn(true);
-    } catch { setError('Microfone indisponível ou sem permissão.'); }
-  }
-  return (
-    <div>
-      <button onClick={() => { if (on) { stop.current(); setOn(false); setReading(null); } else void start(); }}>{on ? 'Desligar afinador' : 'Ligar afinador (microfone)'}</button>
-      {on && (reading ? <p><b className="tune">{reading.name}</b> {reading.cents > 0 ? '+' : ''}{reading.cents} cents ({reading.hz.toFixed(1)} Hz) <meter min={-50} max={50} low={-10} high={10} optimum={0} value={reading.cents} /></p> : <p>Toque uma nota longa…</p>)}
-      {error && <p className="warn">{error}</p>}
-    </div>
-  );
-}
-
-/** Autocorrelação normalizada, 55–900 Hz. */
-function detectPitch(b: Float32Array, rate: number): number | null {
-  const size = 4096, min = Math.floor(rate / 900), max = Math.floor(rate / 55);
-  let energy = 0;
-  for (let i = 0; i < size; i++) energy += b[i] * b[i];
-  if (Math.sqrt(energy / size) < 0.008) return null;
-  const corr = new Float32Array(max + 2);
-  for (let lag = min; lag <= max + 1; lag++) {
-    let s = 0, n1 = 0, n2 = 0;
-    for (let i = 0; i < size; i += 2) { s += b[i] * b[i + lag]; n1 += b[i] * b[i]; n2 += b[i + lag] * b[i + lag]; }
-    corr[lag] = s / Math.sqrt(n1 * n2 || 1);
-  }
-  let top = 0;
-  for (let l = min; l <= max; l++) top = Math.max(top, corr[l]);
-  if (top < 0.8) return null;
-  for (let l = min + 1; l <= max; l++) if (corr[l] > top * 0.93 && corr[l] >= corr[l - 1] && corr[l] >= corr[l + 1]) {
-    const d = (corr[l - 1] - corr[l + 1]) / (2 * (corr[l - 1] - 2 * corr[l] + corr[l + 1]) || 1);
-    return rate / (l + d);
-  }
-  return null;
 }
 
 const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

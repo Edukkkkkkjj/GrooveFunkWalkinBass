@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   A_ANCHORS, AnchorId, BARBERSHOP_7TH_CENTS, DEFAULT_ANCHOR, Temperament,
-  classifyBassRegister, formatVocalPitch, intervalFromAnchor, midiToBrName, midiToHz12TET, midiToSciName,
+  classifyBassRegister, formatVocalPitch, intervalFromAnchor, midiToBrName, midiToHz12TET, midiToSciName, vocalFrequencyHz,
 } from '../core/vocal';
 import {
   QuartetMix, VOCAL_VOICES, defaultQuartetMix, vocalEngine,
@@ -19,6 +19,9 @@ import { Staff } from '../learn/Staff';
 import { barInfo } from '../learn/rhythm';
 import { engine } from '../audio/engine';
 import { read, write } from './store';
+import { VocalIllustrations } from './VocalIllustrations';
+import { PitchTuner } from './PitchTuner';
+import { NoteHighway } from './NoteHighway';
 
 type CantoTab = 'trilha' | 'quarteto' | 'rotinas';
 const SPEEDS = [
@@ -151,6 +154,15 @@ export function Canto() {
           <b>Intervalo até a 1ª nota atual ({formatVocalPitch(firstContextMidi)}):</b>{' '}
           <span>{anchorIntervalText}</span>
         </p>
+        <div style={{ marginTop: 10 }}>
+          <PitchTuner
+            compact
+            mode="voz"
+            targetMidi={anchorInfo.midi}
+            targetHz={anchorInfo.hz}
+            targetLabel={anchorInfo.shortLabel}
+          />
+        </div>
       </section>
 
       {/* CONFIGURAÇÃO DE TESSITURA GRAVE + LEMBRETE DE HIDRATAÇÃO */}
@@ -232,6 +244,7 @@ export function Canto() {
                 <button onClick={() => setSubTab('rotinas')}>Abrir rotinas guiadas →</button>
               </div>
             </div>
+            <VocalIllustrations compact />
             {VOCAL_LEVELS.map(group => (
               <section key={group.level}>
                 <h3>Nível {group.level} · {group.title}</h3>
@@ -271,7 +284,10 @@ export function Canto() {
 
       {/* ABA 3: PROTOCOLOS DE AQUECIMENTO, DESAQUECIMENTO E SAÚDE VOCAL */}
       {subTab === 'rotinas' && (
-        <VocalProtocolsView anchor={anchor} anchorBefore={anchorBefore} />
+        <>
+          <VocalIllustrations />
+          <VocalProtocolsView anchor={anchor} anchorBefore={anchorBefore} />
+        </>
       )}
 
       {/* AVISO PERMANENTE DE SAÚDE VOCAL */}
@@ -427,6 +443,35 @@ function VocalLessonView({
               captions: resolvedNotes.map(n => `${midiToSciName(n.midi)} · ${n.syllable}`),
             }}
             active={activeIdx}
+          />
+        </div>
+
+        <NoteHighway
+          notes={resolvedNotes.map((n, i) => ({
+            label: midiToSciName(n.midi),
+            sublabel: `${n.role} · “${n.syllable}”`,
+            badge: classifyBassRegister(n.midi, n.technique).id,
+            midi: n.midi,
+            strongBeat: i === 0 || n.role === 'T',
+          }))}
+          activeIndex={activeIdx >= 0 ? activeIdx : selectedIdx}
+          playing={playing}
+          onSelect={i => {
+            setSelectedIdx(i);
+            void vocalEngine.playVocalExercise({
+              notes: [{ midi: resolvedNotes[i].midi, atSec: 0, durSec: 0.9, voice: 'bass' }],
+              bpm: effectiveBpm,
+              anchorBefore: null,
+            });
+          }}
+        />
+
+        <div style={{ margin: '10px 0' }}>
+          <PitchTuner
+            compact
+            mode="voz"
+            targetMidi={focused.midi}
+            targetLabel={`${formatVocalPitch(focused.midi)} · ${focused.role}`}
           />
         </div>
 
@@ -805,6 +850,32 @@ function QuartetMinusOne({
               captions: arrangement.steps.map(s => `${s.chord} · ${s.syllable}`),
             }}
             active={playing ? activeStepIdx : -1}
+          />
+        </div>
+
+        <NoteHighway
+          notes={arrangement.steps.map((s, i) => {
+            const m = effectiveBassMidi(s, allowExtremeLow);
+            return {
+              label: midiToSciName(m),
+              sublabel: `${s.chord} · “${s.syllable}”`,
+              badge: s.role,
+              midi: m,
+              strongBeat: i % 2 === 0 || s.role === 'T',
+            };
+          })}
+          activeIndex={activeStepIdx}
+          playing={playing}
+          onSelect={i => setActiveStepIdx(i)}
+        />
+
+        <div style={{ marginTop: 10 }}>
+          <PitchTuner
+            compact
+            mode="voz"
+            targetMidi={currentBassMidi}
+            targetHz={vocalFrequencyHz(currentBassMidi, currentStep.rootMidi, temperament)}
+            targetLabel={`${formatVocalPitch(currentBassMidi)} (${currentStep.chord} · ${temperament === 'ji7' ? '7-Limit JI' : '12-TET'})`}
           />
         </div>
       </div>

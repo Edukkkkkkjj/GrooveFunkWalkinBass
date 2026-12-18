@@ -16,6 +16,8 @@ import { Staff } from '../learn/Staff';
 import { Fingerboard } from './Fingerboard';
 import { NOTE_COLORS } from '../learn/motion';
 import { pitch } from '../learn/theory';
+import { NoteHighway } from './NoteHighway';
+import { PitchTuner } from './PitchTuner';
 
 type BebopMode = 'escala' | 'contorno' | 'enclosure' | 'iivi' | 'turnaround';
 const SPEEDS = [
@@ -230,6 +232,31 @@ export function BebopLab() {
               {focused.fingering.note && <span className="warn"> — {focused.fingering.note}</span>}
             </figcaption>
           </figure>
+        </div>
+
+        <NoteHighway
+          notes={data.notes.map(n => ({
+            label: n.name,
+            sublabel: n.chord ? `${n.chord} · ${n.degree}` : n.degree,
+            badge: `${'CGDA'[n.fingering.string]}${n.fingering.finger}`,
+            midi: n.midi,
+            strongBeat: n.onDownbeat,
+          }))}
+          activeIndex={activeIdx >= 0 ? activeIdx : selectedIdx}
+          playing={playing}
+          onSelect={i => {
+            setSelectedIdx(i);
+            void engine.preview(data.notes[i].midi, 'cello', 0.7);
+          }}
+        />
+
+        <div style={{ margin: '10px 0' }}>
+          <PitchTuner
+            compact
+            mode="cello"
+            targetMidi={focused.midi}
+            targetLabel={`${focused.name} (${focused.degree} · ${fingeringText(focused.fingering)})`}
+          />
         </div>
 
         <div className="vocal-strip">
