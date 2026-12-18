@@ -29,4 +29,9 @@ const library: Plugin = {
   configurePreviewServer: s => void s.middlewares.use('/library', serve),
 };
 
-export default defineConfig({ plugins: [react(), library], server: { host: '127.0.0.1' }, preview: { host: '127.0.0.1' } });
+export default defineConfig({
+  base: process.env.GITHUB_ACTIONS ? '/GrooveFunkWalkinBass/' : '/',
+  plugins: [react(), library],
+  server: { host: '127.0.0.1' },
+  preview: { host: '127.0.0.1' },
+});

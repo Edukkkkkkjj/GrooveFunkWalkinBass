@@ -37,7 +37,7 @@ export function Ritmos() {
   const audio = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    fetch('/library/metadata/catalog.json')
+    fetch(`${import.meta.env.BASE_URL}library/metadata/catalog.json`)
       .then(r => r.json())
       .then(d => setLoops(d.drumLoops ?? []))
       .catch(() => setLoops([]));
@@ -65,7 +65,7 @@ export function Ritmos() {
     const real = loopOf(r);
     if (r.real) {
       if (!real) return;
-      const a = new Audio('/library/' + real.file);
+      const a = new Audio(`${import.meta.env.BASE_URL}library/${real.file}`);
       a.loop = true;
       a.preservesPitch = true;
       a.playbackRate = f;

@@ -347,7 +347,7 @@ export function Library({ open }: { open: Open }) {
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[] | null>(null);
   const [loops, setLoops] = useState<DrumLoop[]>([]);
-  useEffect(() => { fetch('/library/metadata/catalog.json').then(r => r.json()).then(d => { setCatalog(d.items); setLoops(d.drumLoops ?? []); }).catch(() => setCatalog([])); }, []);
+  useEffect(() => { fetch(`${import.meta.env.BASE_URL}library/metadata/catalog.json`).then(r => r.json()).then(d => { setCatalog(d.items); setLoops(d.drumLoops ?? []); }).catch(() => setCatalog([])); }, []);
   const openRecording = (it: CatalogItem) => {
     const a = it.analysis;
     const meter = { num: 4, den: 4 };
@@ -410,7 +410,7 @@ export function Library({ open }: { open: Open }) {
             <div className="card" key={l.id}>
               <b>{l.title}</b> — {l.author} <span className="tag">{l.style}</span> <span className="tag">{l.license}</span>
               <p className="hint">{l.bpm} BPM · {l.bars} compassos · verificado em {l.checkedAt} · <a href={l.pageUrl} target="_blank" rel="noreferrer">página original</a> · <a href={l.licenseUrl} target="_blank" rel="noreferrer">licença</a><br />Atribuição: {l.attribution}{l.matchesBases.length ? <><br />Combina com as bases: {l.matchesBases.join(', ')}</> : null}</p>
-              <audio controls loop preload="none" src={'/library/' + l.file} style={{ width: '100%' }} />
+              <audio controls loop preload="none" src={`${import.meta.env.BASE_URL}library/${l.file}`} style={{ width: '100%' }} />
             </div>
           ))}</div>
         </>

@@ -54,7 +54,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
     const r = project.recording;
     if (blobUrlRef.current) { URL.revokeObjectURL(blobUrlRef.current); blobUrlRef.current = ''; }
     if (!r) { setRecUrl(null); engine.setRecording(null); return; }
-    if (r.source === 'biblioteca') { setRecUrl('/library/' + r.ref); return; }
+    if (r.source === 'biblioteca') { setRecUrl(`${import.meta.env.BASE_URL}library/${r.ref}`); return; }
     void (async () => {
       const blob = await getAudio(r.ref);
       if (dead) return;

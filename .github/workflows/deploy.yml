@@ -1,0 +1,77 @@
+name: Deploy Groove Lab to GitHub Pages
+
+on:
+  push:
+    branches: ['master']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Cache CC0 instrument and drum samples
+        id: cache-samples
+        uses: actions/cache@v4
+        with:
+          path: library/instruments
+          key: cc0-samples-v1-${{ hashFiles('scripts/fetch_samples.py', 'scripts/fetch_drums.py') }}
+
+      - name: Fetch CC0 samples on cache miss
+        if: steps.cache-samples.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsndfile1 ffmpeg
+          python3 -m pip install --quiet numpy soundfile librosa
+          python3 scripts/fetch_samples.py
+          python3 scripts/fetch_drums.py
+
+      - name: Build static site
+        run: npm run build
+        env:
+          GITHUB_ACTIONS: 'true'
+
+      - name: Bundle metadata and CC0 samples into dist/library
+        run: |
+          mkdir -p dist/library/metadata
+          cp library/metadata/catalog.json dist/library/metadata/
+          cp library/metadata/licenses.json dist/library/metadata/
+          if [ -d library/instruments ]; then
+            cp -r library/instruments dist/library/
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

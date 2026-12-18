@@ -59,10 +59,11 @@ export const loaded = (i: SampleInst) => !!bank[i]?.length;
 export async function loadInstrument(ctx: BaseAudioContext, inst: SampleInst): Promise<boolean> {
   if (loaded(inst)) return true;
   try {
-    const manifest = await (await fetch('/library/instruments/manifest.json')).json();
+    const base = `${import.meta.env.BASE_URL}library/instruments/`;
+    const manifest = await (await fetch(`${base}manifest.json`)).json();
     const list = manifest.instruments[inst] as { file: string; midi: number; velocityLayer: number; peak: number; confidence: number }[];
     bank[inst] = await Promise.all(list.map(async e => {
-      const data = await (await fetch('/library/instruments/' + e.file)).arrayBuffer();
+      const data = await (await fetch(base + e.file)).arrayBuffer();
       let buffer = await ctx.decodeAudioData(data);
       if (inst === 'cello-arco') buffer = await softenBow(buffer, e.midi);
       return { ...e, buffer, ...measure(buffer) };
@@ -188,8 +189,9 @@ export const drumsLoaded = (names?: string[]) =>
 
 export async function loadDrums(ctx: BaseAudioContext, only?: string[]): Promise<boolean> {
   try {
+    const base = `${import.meta.env.BASE_URL}library/instruments/`;
     if (!drumManifest) {
-      const res = await fetch('/library/instruments/drums/manifest.json');
+      const res = await fetch(`${base}drums/manifest.json`);
       if (!res.ok) return false;
       drumManifest = (await res.json()) as DrumManifest;
     }
@@ -199,7 +201,7 @@ export async function loadDrums(ctx: BaseAudioContext, only?: string[]): Promise
       if (drumBank[k]?.length) return Promise.resolve(true);
       if (drumLoading[k]) return drumLoading[k]!;
       const p = Promise.all(drumManifest!.drums[k].map(async e => {
-        const data = await (await fetch('/library/instruments/' + e.file)).arrayBuffer();
+        const data = await (await fetch(base + e.file)).arrayBuffer();
         return ctx.decodeAudioData(data);
       })).then(bufs => {
         drumBank[k] = bufs;
