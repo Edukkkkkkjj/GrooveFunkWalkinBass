@@ -10,13 +10,16 @@ import { barTicks, beatTicks, secPerTick, swingTick } from '../core/music';
 import { Scheduler } from '../core/scheduler';
 import {
   HornEvent, JazzTheme,
-  buildJazzDrums, buildJazzHorns, buildJazzPianoComping, buildOptionalJazzBassGuide, themeSegments,
+  buildJazzDrums, buildJazzHorns, buildJazzPianoComping, buildOptionalJazzBassGuide, soloGaps, themeSegments,
 } from '../data/jazzClub';
-import { TRADING_OFF, TradingFoursState, TradingTurnInfo, armTradingFours, tradingTurnAt } from '../core/jazzValidator';
+import {
+  TRADING_OFF, TradingFoursState, TradingTurnInfo, armTradingFours, disarmTradingFours, hornForTurn, microTimingSec, tradingTurnAt,
+} from '../core/jazzValidator';
+import { TrumpetTimbre, hornArticulationPlan } from '../core/hornArticulation';
 import { engine } from './engine';
 import { loadDrums, loadInstrument, midiHz, playClick, playDrum, playPitched } from './instruments';
 
-export type TrumpetTimbre = 'open' | 'harmon';
+export type { TrumpetTimbre };
 export type JazzChannelId = 'drums' | 'piano' | 'horns' | 'ambience' | 'bassGuide';
 
 export interface JazzChannelState {
@@ -39,10 +42,7 @@ type ClubEv =
   | { tick: number; kind: 'horn'; ev: HornEvent }
   | { tick: number; kind: 'bass'; midi: number; dur: number; vel: number };
 
-/**
- * Sintetizador expressivo de sopros de jazz (Trompete aberto/Harmon mute, Sax Tenor, Trombone)
- * com pitch-bend real (Scoop, Fall, Rip), fp/Swell dinâmico e articulações staccato/marcato/ghost.
- */
+/** Sintetizador de sopros: transcreve o plano puro de `hornArticulationPlan` para o Web Audio. */
 export function playHornNote(
   ctx: BaseAudioContext,
   out: AudioNode,
@@ -51,162 +51,88 @@ export function playHornNote(
   durSec: number,
   trumpetMode: TrumpetTimbre,
 ) {
-  const baseDur = Math.max(0.08, durSec);
-  const effectiveDur =
-    ev.artic === 'staccato' ? Math.min(baseDur * 0.45, 0.19) :
-    ev.artic === 'marcato' ? Math.min(baseDur * 0.62, 0.28) :
-    baseDur * 0.94;
+  const plan = hornArticulationPlan(ev, durSec, trumpetMode);
   const f0 = midiHz(ev.midi);
+  const stopAt = time + plan.dur + plan.release + 0.04;
 
   const oscMain = ctx.createOscillator();
   const oscSub = ctx.createOscillator();
   const gMain = ctx.createGain();
   const gSub = ctx.createGain();
+  oscMain.type = 'sawtooth';
+  oscSub.type = ev.inst === 'sax' ? 'square' : 'triangle';
+  gMain.gain.value = ev.inst === 'trombone' ? 0.48 : ev.inst === 'sax' ? 0.52 : 0.62;
+  gSub.gain.value = ev.inst === 'trombone' ? 0.48 : ev.inst === 'sax' ? 0.22 : trumpetMode === 'open' ? 0.3 : 0.16;
 
-  if (ev.inst === 'trumpet') {
-    oscMain.type = 'sawtooth';
-    oscSub.type = 'triangle';
-    gMain.gain.value = trumpetMode === 'harmon' ? 0.56 : 0.64;
-    gSub.gain.value = trumpetMode === 'harmon' ? 0.16 : 0.30;
-  } else if (ev.inst === 'sax') {
-    oscMain.type = 'sawtooth';
-    oscSub.type = 'square';
-    gMain.gain.value = 0.52;
-    gSub.gain.value = 0.22;
-  } else {
-    // Trombone: corpo quente nos médios-graves
-    oscMain.type = 'sawtooth';
-    oscSub.type = 'triangle';
-    gMain.gain.value = 0.48;
-    gSub.gain.value = 0.48;
+  for (const o of [oscMain, oscSub]) {
+    o.frequency.setValueAtTime(f0, time);
+    plan.detune.forEach((p, i) =>
+      i === 0 ? o.detune.setValueAtTime(p.v, time) : o.detune.linearRampToValueAtTime(p.v, time + p.t));
   }
 
-  // ---- Articulações de altura (pitch bend real em cents) ----
-  oscMain.frequency.setValueAtTime(f0, time);
-  oscSub.frequency.setValueAtTime(f0, time);
-
-  if (ev.artic === 'scoop') {
-    for (const o of [oscMain, oscSub]) {
-      o.detune.setValueAtTime(-95, time);
-      o.detune.exponentialRampToValueAtTime(-1, time + Math.min(0.09, effectiveDur * 0.35));
-      o.detune.setValueAtTime(0, time + Math.min(0.10, effectiveDur * 0.38));
-    }
-  } else if (ev.artic === 'rip') {
-    for (const o of [oscMain, oscSub]) {
-      o.detune.setValueAtTime(-520, time);
-      o.detune.linearRampToValueAtTime(0, time + Math.min(0.11, effectiveDur * 0.32));
-    }
-  } else if (ev.artic === 'fall') {
-    const fallStart = time + effectiveDur * 0.66;
-    for (const o of [oscMain, oscSub]) {
-      o.detune.setValueAtTime(0, fallStart);
-      o.detune.linearRampToValueAtTime(-360, time + effectiveDur + 0.08);
-    }
-  }
-
-  // Vibrato humano discreto nas notas mais longas (> 0.35s)
-  let lfo: OscillatorNode | null = null;
-  if (effectiveDur > 0.35 && ev.artic !== 'staccato' && ev.artic !== 'ghost') {
-    lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.frequency.value = ev.inst === 'sax' ? 5.2 : 5.6;
-    lfoGain.gain.setValueAtTime(0, time);
-    lfoGain.gain.linearRampToValueAtTime(ev.inst === 'trombone' ? 7 : 11, time + 0.25);
-    lfo.connect(lfoGain);
-    lfoGain.connect(oscMain.detune);
-    lfoGain.connect(oscSub.detune);
+  if (plan.vibrato) {
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = plan.vibrato.hz;
+    depth.gain.setValueAtTime(0, time);
+    depth.gain.linearRampToValueAtTime(plan.vibrato.cents, time + 0.25);
+    lfo.connect(depth);
+    depth.connect(oscMain.detune);
+    depth.connect(oscSub.detune);
     lfo.start(time);
-    lfo.stop(time + effectiveDur + 0.18);
+    lfo.stop(stopAt);
   }
 
-  // ---- Modelagem de timbre / formantes ----
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = plan.highpass;
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  const brightCutoff =
-    ev.inst === 'trumpet'
-      ? (trumpetMode === 'harmon' ? 3200 : 2400)
-      : ev.inst === 'sax'
-        ? 1750
-        : 1050;
-  const cutoff = ev.artic === 'ghost' ? brightCutoff * 0.55 : brightCutoff;
-  lp.frequency.setValueAtTime(cutoff * 0.65, time);
-  lp.frequency.linearRampToValueAtTime(cutoff, time + Math.min(0.08, effectiveDur * 0.3));
-  lp.Q.value = ev.inst === 'trumpet' && trumpetMode === 'harmon' ? 2.4 : 1.1;
-
-  // Filtro característico de surdina Harmon (Miles Davis) ou corpo do sax/trombone
+  lp.frequency.setValueAtTime(plan.lowpass * 0.65, time);
+  lp.frequency.linearRampToValueAtTime(plan.lowpass, time + Math.min(0.08, plan.dur * 0.3));
   const form = ctx.createBiquadFilter();
-  if (ev.inst === 'trumpet' && trumpetMode === 'harmon') {
-    form.type = 'bandpass';
-    form.frequency.value = 2150;
-    form.Q.value = 2.1;
-  } else if (ev.inst === 'sax') {
-    form.type = 'peaking';
-    form.frequency.value = 880;
-    form.Q.value = 1.6;
-    form.gain.value = 5.0;
-  } else if (ev.inst === 'trombone') {
-    form.type = 'peaking';
-    form.frequency.value = 460;
-    form.Q.value = 1.2;
-    form.gain.value = 4.5;
-  } else {
-    form.type = 'peaking';
-    form.frequency.value = 1450;
-    form.Q.value = 1.4;
-    form.gain.value = 3.5;
-  }
+  form.type = 'peaking';
+  form.frequency.value = plan.peak.hz;
+  form.Q.value = plan.peak.q;
+  form.gain.value = plan.peak.db;
 
-  // ---- Dinâmica (fp / swell, marcato, ghost, envelope natural) ----
   const env = ctx.createGain();
-  const velScale =
-    ev.artic === 'ghost' ? 0.34 :
-    ev.artic === 'marcato' ? 1.18 :
-    ev.inst === 'trumpet' && trumpetMode === 'harmon' ? 0.92 :
-    1.0;
-  const peak = Math.min(0.36, Math.max(0.03, ev.vel * 0.21 * velScale));
-  const atk = ev.artic === 'marcato' || ev.artic === 'staccato' ? 0.014 : 0.042;
-  const rel = ev.artic === 'fall' ? 0.14 : ev.artic === 'staccato' ? 0.05 : 0.11;
+  plan.gain.forEach((p, i) =>
+    i === 0 ? env.gain.setValueAtTime(p.v, time) : env.gain.linearRampToValueAtTime(p.v, time + p.t));
 
-  env.gain.setValueAtTime(0.0001, time);
-  if (ev.artic === 'swell') {
-    // fp / swell: ataca definido, recua e cresce organicamente!
-    env.gain.linearRampToValueAtTime(peak * 0.88, time + 0.03);
-    env.gain.linearRampToValueAtTime(peak * 0.36, time + Math.min(0.12, effectiveDur * 0.25));
-    env.gain.linearRampToValueAtTime(peak * 1.08, time + effectiveDur * 0.88);
-    env.gain.exponentialRampToValueAtTime(0.0001, time + effectiveDur + rel);
-  } else {
-    env.gain.linearRampToValueAtTime(peak, time + atk);
-    env.gain.setValueAtTime(peak * 0.88, time + Math.max(atk, effectiveDur - 0.02));
-    env.gain.exponentialRampToValueAtTime(0.0001, time + effectiveDur + rel);
+  oscMain.connect(gMain).connect(hp);
+  oscSub.connect(gSub).connect(hp);
+  hp.connect(lp).connect(form).connect(env).connect(out);
+
+  for (const o of [oscMain, oscSub]) {
+    o.start(time);
+    o.stop(stopAt);
   }
-
-  oscMain.connect(gMain).connect(lp);
-  oscSub.connect(gSub).connect(lp);
-  lp.connect(form).connect(env).connect(out);
-
-  oscMain.start(time);
-  oscSub.start(time);
-  const stopAt = time + effectiveDur + rel + 0.04;
-  oscMain.stop(stopAt);
-  oscSub.stop(stopAt);
 }
 
 /** Cria um loop sutil de "Clima de Barzinho / Clube de Jazz" 100% em Web Audio (zero direitos autorais). */
 function startClubAmbience(ctx: AudioContext, dest: AudioNode): () => void {
   // Ruído marrom/rosa filtrado + modulação lenta simulando conversa distante e sala acolhedora de madeira
-  const len = ctx.sampleRate * 4;
+  const seconds = 8;
+  const len = ctx.sampleRate * seconds;
+  const fade = Math.floor(ctx.sampleRate * 0.25);
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const data = buf.getChannelData(0);
+  const raw = new Float32Array(len + fade);
   let last = 0;
   let seed = 4242;
-  for (let i = 0; i < len; i++) {
+  for (let i = 0; i < len + fade; i++) {
     seed = (seed * 16807) % 2147483647;
     const white = (seed / 2147483647) * 2 - 1;
     last = (last + 0.03 * white) / 1.03;
-    // Envelope de murmúrio orgânico suave
-    const mod1 = 0.65 + 0.35 * Math.sin((i / ctx.sampleRate) * 1.4);
-    const mod2 = 0.75 + 0.25 * Math.sin((i / ctx.sampleRate) * 3.1 + 1.2);
-    data[i] = last * 2.2 * mod1 * mod2;
+    raw[i] = last * 2.2;
+  }
+  // Modulações com número inteiro de ciclos no loop + crossfade na emenda (sem clique)
+  const w = (2 * Math.PI) / seconds;
+  for (let i = 0; i < len; i++) {
+    const x = i < fade ? raw[i] * (i / fade) + raw[len + i] * (1 - i / fade) : raw[i];
+    const s = i / ctx.sampleRate;
+    data[i] = x * (0.65 + 0.35 * Math.sin(w * 2 * s)) * (0.75 + 0.25 * Math.sin(w * 4 * s + 1.2));
   }
 
   const src = ctx.createBufferSource();
@@ -222,11 +148,15 @@ function startClubAmbience(ctx: AudioContext, dest: AudioNode): () => void {
   lp.type = 'lowpass';
   lp.frequency.value = 1450;
 
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 280; // deixa o grave livre para o baixo do aluno
+
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, ctx.currentTime);
   g.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.8);
 
-  src.connect(bp).connect(lp).connect(g).connect(dest);
+  src.connect(bp).connect(hp).connect(lp).connect(g).connect(dest);
   src.start();
 
   return () => {
@@ -234,7 +164,7 @@ function startClubAmbience(ctx: AudioContext, dest: AudioNode): () => void {
       const now = ctx.currentTime;
       g.gain.setTargetAtTime(0.0001, now, 0.08);
       src.stop(now + 0.35);
-      setTimeout(() => { src.disconnect(); bp.disconnect(); lp.disconnect(); g.disconnect(); }, 450);
+      setTimeout(() => { src.disconnect(); bp.disconnect(); hp.disconnect(); lp.disconnect(); g.disconnect(); }, 450);
     } catch { /* já parado */ }
   };
 }
@@ -269,6 +199,7 @@ export class JazzClubEngine {
   private soloist: 'trumpet' | 'sax' = 'trumpet';
   private seed = 1;
   private token = 0;
+  private uiTimers: number[] = [];
   playing = false;
 
   onChorusComplete: ((finishedChorus: number) => void) | null = null;
@@ -321,28 +252,38 @@ export class JazzClubEngine {
     }
   }
 
-  /** Dispara ou encerra o modo Conversa (Trading Fours 4x4) exatamente na virada do próximo compasso! */
+  /** Dispara ou encerra o modo Conversa (Trading Fours 4x4) na virada de um compasso ainda não agendado. */
   toggleTradingFours(): TradingFoursState {
-    if (!this.theme) return TRADING_OFF;
-    if (this.tradingState.enabled) {
-      this.tradingState = TRADING_OFF;
-      return this.tradingState;
-    }
-    const pos = this.position();
-    this.tradingState = armTradingFours(pos.unrolledTick, barTicks(this.theme.meter));
+    if (!this.theme || !this.playing) return TRADING_OFF;
+    const { unrolledTick } = this.position();
+    const bar = barTicks(this.theme.meter);
+    const state = this.tradingState;
+    const ending = state.endBar !== undefined && Math.floor(unrolledTick / bar) < state.endBar;
+    this.tradingState = state.enabled && state.endBar === undefined
+      ? disarmTradingFours(state, unrolledTick, bar, this.sched.scheduledTo)
+      : ending
+        ? { enabled: true, startBar: state.startBar } // desiste de encerrar
+        : armTradingFours(unrolledTick, bar, this.sched.scheduledTo);
     return this.tradingState;
   }
 
+  /** Só arma (gesto do punho): nunca encerra uma conversa em andamento. */
   armTradingFoursNow(): TradingFoursState {
-    if (!this.theme) return TRADING_OFF;
-    if (this.tradingState.enabled) return this.tradingState;
-    const pos = this.position();
-    this.tradingState = armTradingFours(pos.unrolledTick, barTicks(this.theme.meter));
-    return this.tradingState;
+    if (this.tradingState.enabled && this.tradingState.endBar === undefined) return this.tradingState;
+    return this.toggleTradingFours();
   }
 
   getTradingState(): TradingFoursState {
     return this.tradingState;
+  }
+
+  /** Posição (ticks desenrolados, negativos na contagem) que o aluno ouvia há `delaySec` segundos. */
+  unrolledTickAt(delaySec: number): number {
+    const ctx = engine.ctx;
+    if (!this.playing || !ctx) return 0;
+    const t = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) - delaySec;
+    const t0 = this.sched.timeOf(0);
+    return t < t0 && this.sched.pass === 0 ? (t - t0) / this.sched.tempo : this.sched.unrolledAt(t);
   }
 
   private newBus(ctx: AudioContext) {
@@ -361,9 +302,10 @@ export class JazzClubEngine {
 
   private buildPlanForChorus(theme: JazzTheme, chorusIdx: number) {
     const segs = themeSegments(theme);
-    const drumHits = buildJazzDrums(theme.bars, theme.meter, this.seed + chorusIdx);
-    const pianoNotes = buildJazzPianoComping(segs, theme.meter, this.seed + chorusIdx);
     const { soloist, events: hornEvs } = buildJazzHorns(segs, theme.meter, chorusIdx, this.seed);
+    const gaps = soloGaps(hornEvs, theme.bars * barTicks(theme.meter));
+    const drumHits = buildJazzDrums(theme.bars, theme.meter, this.seed + chorusIdx, gaps);
+    const pianoNotes = buildJazzPianoComping(segs, theme.meter, this.seed + chorusIdx);
     const bassNotes = buildOptionalJazzBassGuide(theme, this.seed + chorusIdx);
     this.soloist = soloist;
 
@@ -414,9 +356,9 @@ export class JazzClubEngine {
     this.sched.onBoundary = (pass, audibleAt) => {
       const finished = pass - 1;
       const delayMs = Math.max(0, (audibleAt - ctx.currentTime) * 1000);
-      window.setTimeout(() => {
+      this.uiTimers.push(window.setTimeout(() => {
         if (this.playing) this.onChorusComplete?.(finished);
-      }, delayMs);
+      }, delayMs));
       this.chorus = pass;
       return this.buildPlanForChorus(theme, pass);
     };
@@ -431,6 +373,8 @@ export class JazzClubEngine {
     this.playing = false;
     this.tradingState = TRADING_OFF;
     this.worker?.postMessage(0);
+    this.uiTimers.forEach(clearTimeout);
+    this.uiTimers = [];
     this.stopAmbience?.();
     this.stopAmbience = null;
     if (engine.ctx && this.bus) this.newBus(engine.ctx);
@@ -489,15 +433,14 @@ export class JazzClubEngine {
       if (ev.kind === 'drum') {
         // Na vez do aluno em Trading Fours, bateria mantém swing suave e limpo
         const vel = trade.phase === 'student' && ev.drum === 'snare' ? ev.vel * 0.55 : ev.vel;
-        playDrum(ctx, this.bus!.drums, ev.drum, when, vel);
+        playDrum(ctx, this.bus!.drums, ev.drum, Math.max(ctx.currentTime, when + microTimingSec(ev.drum, at)), vel);
       } else if (ev.kind === 'piano') {
         const vel = trade.phase === 'student' ? ev.vel * 0.62 : ev.vel;
         playPitched(ctx, this.bus!.piano, 'piano', ev.midi, when, ev.dur * spt, vel * 0.6);
       } else if (ev.kind === 'horn') {
-        // Durante os 4 compassos do aluno no Trading Fours, os sopros abrem 100% o palco!
-        if (trade.phase === 'student') return;
-        const boosted = trade.phase === 'band' ? { ...ev.ev, vel: Math.min(1, ev.ev.vel * 1.12) } : ev.ev;
-        playHornNote(ctx, this.bus!.horns, boosted, when, ev.ev.dur * spt, this.trumpetMode);
+        // Vez do aluno: sopros abrem o palco. Vez da banda: um só responde (trompete → sax → trombone)
+        const horn = hornForTurn(ev.ev, trade);
+        if (horn) playHornNote(ctx, this.bus!.horns, horn, when, horn.dur * spt, this.trumpetMode);
       } else if (ev.kind === 'bass') {
         playPitched(ctx, this.bus!.bassGuide, 'cello', ev.midi, when, ev.dur * spt, ev.vel);
       }

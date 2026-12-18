@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { JAZZ_THEMES, JazzTheme, themeSegments } from '../data/jazzClub';
 import {
-  JazzExamVerdict, LivePitchSample, TRADING_OFF, TradingFoursState, evaluateJazzExam,
+  JazzExamVerdict, LivePitchSample, TRADING_OFF, TradingFoursState, evaluateJazzExam, splitChorusSamples,
 } from '../core/jazzValidator';
 import { PitchDetection, analyzePitch } from '../core/pitch';
-import { barTicks, chordTone, pcOf, spelledName } from '../core/music';
+import { barTicks, beatTicks, chordTone, pcOf, spelledName } from '../core/music';
 import {
   JazzChannelId, JazzClubPosition, JazzMix, TrumpetTimbre, defaultJazzMix, jazzEngine,
 } from '../audio/jazzEngine';
@@ -68,6 +68,9 @@ export function JazzClub() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const camRef = useRef<BandleaderCamera | null>(null);
 
+  const camTimer = useRef(0);
+  const guideOnRef = useRef(false);
+  guideOnRef.current = !mix.bassGuide.mute;
   const stageRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef(0);
   const themeRef = useRef(theme);
@@ -93,6 +96,7 @@ export function JazzClub() {
     camRef.current = new BandleaderCamera();
     return () => {
       clearTimeout(toastTimer.current);
+      clearTimeout(camTimer.current);
       jazzEngine.onChorusComplete = null;
       jazzEngine.stop();
       micRef.current?.stop();
@@ -102,12 +106,12 @@ export function JazzClub() {
 
   // Ao completar um chorus com o microfone ligado, fecha automaticamente o veredito da Prova Final!
   useEffect(() => {
-    jazzEngine.onChorusComplete = () => {
-      if (examSamplesRef.current.length >= 6) {
-        setVerdict(evaluateJazzExam(themeRef.current, examSamplesRef.current));
-        examSamplesRef.current = [];
-        setSampleCount(0);
-      }
+    jazzEngine.onChorusComplete = finished => {
+      const t = themeRef.current;
+      const { done, rest } = splitChorusSamples(examSamplesRef.current, finished, t.bars * barTicks(t.meter), beatTicks(t.meter));
+      if (done.length >= 6) setVerdict(evaluateJazzExam(t, done));
+      examSamplesRef.current = rest;
+      setSampleCount(rest.length);
     };
     return () => { jazzEngine.onChorusComplete = null; };
   }, []);
@@ -123,7 +127,8 @@ export function JazzClub() {
         prev.beat === p.beat &&
         prev.chorus === p.chorus &&
         prev.trading.phase === p.trading.phase &&
-        prev.trading.barInBlock === p.trading.barInBlock
+        prev.trading.barInBlock === p.trading.barInBlock &&
+        prev.trading.barsUntilStart === p.trading.barsUntilStart
           ? prev
           : p,
       );
@@ -147,8 +152,8 @@ export function JazzClub() {
     const next = armOnly ? jazzEngine.armTradingFoursNow() : jazzEngine.toggleTradingFours();
     setTradingState(next);
     showToast(
-      next.enabled
-        ? '✊ Sinal recebido: Conversa (4×4) no próximo compasso!'
+      next.enabled && next.endBar === undefined
+        ? '✊ Sinal recebido: Conversa (4×4) na virada do compasso!'
         : 'Conversa encerrada — voltando ao chorus da banda.',
     );
   }, [showToast]);
@@ -156,14 +161,23 @@ export function JazzClub() {
   // Atalho de teclado / pedal USB-Bluetooth: Espaço ou C dispara o sinal de Bandleader sem tirar as mãos do violoncelo!
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? '')) return;
       if (e.code === 'KeyC' || (e.code === 'Space' && jazzEngine.playing)) {
         e.preventDefault();
         if (!e.repeat) triggerTradingSignal(false);
       }
     };
+    // Espaço num botão focado clica no keyup: cancela também, senão a banda para junto
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && jazzEngine.playing) e.preventDefault();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+    };
   }, [triggerTradingSignal]);
 
   async function togglePlay() {
@@ -178,7 +192,7 @@ export function JazzClub() {
     setVerdict(null);
     setTradingState(TRADING_OFF);
     await jazzEngine.start(theme, effectiveBpm, true);
-    setPlaying(true);
+    setPlaying(jazzEngine.playing);
     scrollScoreIntoView(stageRef.current);
   }
 
@@ -207,10 +221,16 @@ export function JazzClub() {
     const ok = await micRef.current.start({
       onPitch: det => {
         setLivePitch(det);
-        if (det && jazzEngine.playing) {
-          const p = jazzEngine.position();
+        // Com o guia de baixo ligado o microfone ouviria o próprio app: não vale nota
+        if (det && jazzEngine.playing && !guideOnRef.current) {
           const analyzed = analyzePitch(det.hz);
-          examSamplesRef.current.push({ tick: p.tick, midi: analyzed.midi, cents: analyzed.cents });
+          examSamplesRef.current.push({
+            tick: jazzEngine.unrolledTickAt(det.latencySec),
+            midi: analyzed.midi,
+            cents: analyzed.cents,
+            onset: det.onset,
+            probability: det.probability,
+          });
           setSampleCount(examSamplesRef.current.length);
         }
       },
@@ -233,7 +253,7 @@ export function JazzClub() {
     setCamError('');
     setCamOn(true);
     // Aguarda o <video> montar no DOM antes de iniciar a câmera local
-    window.setTimeout(async () => {
+    camTimer.current = window.setTimeout(async () => {
       if (!videoRef.current || !camRef.current) return;
       const ok = await camRef.current.start(videoRef.current, {
         onFistSignal: () => triggerTradingSignal(true),
@@ -248,6 +268,18 @@ export function JazzClub() {
     }, 40);
   }
 
+  function gradeNow() {
+    // A posição zera ao parar a banda: o chorus é o da última leitura gravada
+    const total = theme.bars * barTicks(theme.meter);
+    const beat = beatTicks(theme.meter);
+    const last = examSamplesRef.current[examSamplesRef.current.length - 1];
+    const chorus = Math.max(0, Math.floor(((last?.tick ?? 0) + beat * 0.5) / total));
+    const { done } = splitChorusSamples(examSamplesRef.current, chorus, total, beat);
+    if (done.length) setVerdict(evaluateJazzExam(theme, done));
+    examSamplesRef.current = [];
+    setSampleCount(0);
+  }
+
   const updateMix = (id: JazzChannelId, patch: Partial<JazzMix[JazzChannelId]>) =>
     setMix(prev => ({ ...prev, [id]: { ...prev[id], ...patch } }));
 
@@ -258,6 +290,7 @@ export function JazzClub() {
     ? currentSeg.chord.degrees.slice(0, 4).map(d => spelledName(chordTone(currentSeg.chord, d))).join(' · ')
     : '';
   const bassGuideMuted = mix.bassGuide.mute;
+  const tradingOn = tradingState.enabled && tradingState.endBar === undefined;
 
   const pitchAnalysis = useMemo(() => {
     if (!livePitch || !currentSeg) return null;
@@ -308,6 +341,9 @@ export function JazzClub() {
           <button className={trumpetMode === 'harmon' ? 'active' : ''} onClick={() => setTrumpetMode('harmon')}>
             Trompete: Surdina (Harmon)
           </button>
+          <button className={trumpetMode === 'cup' ? 'active' : ''} onClick={() => setTrumpetMode('cup')}>
+            Cup
+          </button>
           <button className={trumpetMode === 'open' ? 'active' : ''} onClick={() => setTrumpetMode('open')}>
             Aberto
           </button>
@@ -321,11 +357,11 @@ export function JazzClub() {
         </button>
 
         <button
-          className={tradingState.enabled ? 'danger' : ''}
+          className={tradingOn ? 'danger' : ''}
           onClick={() => triggerTradingSignal(false)}
           title="Atalho de teclado / pedal: tecla C ou Barra de Espaço"
         >
-          {tradingState.enabled ? '■ Encerrar Conversa (4×4)' : '✊ Conversa (Trading Fours 4×4)'}
+          {tradingOn ? '■ Encerrar Conversa (4×4)' : '✊ Conversa (Trading Fours 4×4)'}
         </button>
       </div>
 
@@ -349,7 +385,7 @@ export function JazzClub() {
           <div>
             <small>
               {pos.trading.phase === 'off'
-                ? `Chorus ${pos.chorus + 1} · Soloista: ${pos.soloist === 'trumpet' ? (trumpetMode === 'harmon' ? 'Trompete (Harmon mute)' : 'Trompete aberto') : 'Sax Tenor'} · Trombone na cola`
+                ? `Chorus ${pos.chorus + 1} · Soloista: ${pos.soloist === 'trumpet' ? ({ harmon: 'Trompete (Harmon mute)', cup: 'Trompete (Cup mute)', open: 'Trompete aberto' })[trumpetMode] : 'Sax Tenor'} · Trombone na cola`
                 : 'Modo Conversa · Trading Fours (4×4)'}
             </small>
             <h2>
@@ -428,6 +464,8 @@ export function JazzClub() {
           <p className="hint">
             Toque um chorus inteiro com a banda ligada: avaliamos a <b>cabeça do compasso (Tempo 1)</b> e a <b>constância do pulso</b>.
           </p>
+          <p className="hint">Use <b>fones de ouvido</b>: pelas caixas, o microfone ouve a banda e a nota fica errada.</p>
+          {!bassGuideMuted && <p className="warn">Desligue o guia de baixo para a avaliação valer.</p>}
           {micError && <p className="warn">{micError}</p>}
 
           {micOn && (
@@ -449,11 +487,7 @@ export function JazzClub() {
                 <span className="hint">Amostras captadas neste chorus: <b>{sampleCount}</b></span>
                 <button
                   disabled={sampleCount < 4}
-                  onClick={() => {
-                    setVerdict(evaluateJazzExam(theme, examSamplesRef.current));
-                    examSamplesRef.current = [];
-                    setSampleCount(0);
-                  }}
+                  onClick={gradeNow}
                 >
                   Ver Veredito Agora
                 </button>
@@ -468,9 +502,15 @@ export function JazzClub() {
                 <span className="tag">Nota geral: {verdict.overallPct}%</span>
               </div>
               <p>{verdict.summary}</p>
+              {verdict.advice && <p>{verdict.advice}</p>}
               <div className="row wrap">
                 <span className="tag">Tempo 1 (acordes): {verdict.chordAccuracyPct}% ({verdict.chordHits}/{verdict.totalChordChanges})</span>
                 <span className="tag">Constância de pulso: {verdict.pulseConsistencyPct}%</span>
+                {verdict.midBar.length > 0 && (
+                  <span className="tag">
+                    Trocas no meio do compasso: {verdict.midBar.filter(r => r.hit === 'fundamental' || r.hit === 'acorde').length}/{verdict.midBar.length}
+                  </span>
+                )}
               </div>
             </div>
           )}

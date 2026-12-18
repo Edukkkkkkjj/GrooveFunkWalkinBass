@@ -9,7 +9,7 @@ import { Note, generateLine } from '../core/generator';
 import type { DrumHit, KeyNote } from '../core/backing';
 
 export type HornInst = 'trumpet' | 'sax' | 'trombone';
-export type HornArtic = 'normal' | 'scoop' | 'fall' | 'rip' | 'swell' | 'staccato' | 'marcato' | 'ghost';
+export type HornArtic = 'normal' | 'scoop' | 'fall' | 'doit' | 'rip' | 'swell' | 'staccato' | 'marcato' | 'ghost';
 export type HornRole = 'solo' | 'glue' | 'trading';
 
 export interface HornEvent {
@@ -105,13 +105,32 @@ function prng(seed: number) {
   };
 }
 
+/** Próximo acorde diferente depois do trecho `i` (a forma é circular). */
+export function nextChordAfter(segs: Segment[], i: number): Segment {
+  for (let k = 1; k <= segs.length; k++) {
+    const s = segs[(i + k) % segs.length];
+    if (s.symbol !== segs[i].symbol) return s;
+  }
+  return segs[i];
+}
+
+/** Dominante que resolve uma quinta abaixo num acorde menor (D7→Gm7, A7→Dm7): pede b9 e b13. */
+export function resolvesToMinor(seg: Segment, next?: Segment): boolean {
+  const c = seg.chord;
+  return !!next && c.quality === 'maj' && c.degrees.includes('b7') &&
+    next.chord.quality === 'min' && pcOf(next.chord.root) === mod(pcOf(c.root) + 5, 12);
+}
+
 /** Notas seguras (chord tones + tensões musicais sem avoid notes) para solos sobre um acorde. */
-export function safeSoloPcs(seg: Segment): number[] {
+export function safeSoloPcs(seg: Segment, next?: Segment): number[] {
   const c = seg.chord;
   const root = pcOf(c.root);
   const pcs = new Set<number>(c.degrees.map(d => pcOf(chordTone(c, d))));
-  // Adiciona tensões seguras conforme a qualidade (jamais avoid notes como 4ª natural em maj7/7 ou b6 em m7!)
-  if (c.quality === 'maj') {
+  // Tensões seguras conforme a qualidade (jamais avoid notes como 4ª natural em maj7/7 ou b6 em m7!)
+  if (resolvesToMinor(seg, next)) {
+    pcs.add(mod(root + 1, 12)); // b9
+    pcs.add(mod(root + 8, 12)); // b13
+  } else if (c.quality === 'maj') {
     pcs.add(mod(root + 2, 12)); // 9ª
     pcs.add(mod(root + 9, 12)); // 6ª / 13ª
   } else if (c.quality === 'min') {
@@ -122,6 +141,24 @@ export function safeSoloPcs(seg: Segment): number[] {
   return [...pcs];
 }
 
+/** Região do trombone: Mib3–Mi4, acima do registro do walking do aluno. */
+export const BONE_RANGE: [number, number] = [51, 64];
+
+const guidePcs = (seg: Segment) => [
+  pcOf(chordTone(seg.chord, third(seg.chord))),
+  pcOf(chordTone(seg.chord, seventhOrSixth(seg.chord) ?? fifth(seg.chord))),
+];
+
+/** Linha de notas-guia: a cada acorde vai para a 3ª ou 7ª mais próxima (7ª→3ª por grau conjunto). */
+export function buildGuideToneLine(segs: Segment[]): number[] {
+  let prev = 57;
+  return segs.map(seg => {
+    const options = guidePcs(seg).map(pc => nearestInRange(pc, prev, BONE_RANGE[0], BONE_RANGE[1]));
+    prev = options.reduce((a, b) => (Math.abs(b - prev) < Math.abs(a - prev) ? b : a));
+    return prev;
+  });
+}
+
 function nearestInRange(pc: number, target: number, lo: number, hi: number): number {
   let best = -1;
   for (let m = lo; m <= hi; m++) {
@@ -130,8 +167,22 @@ function nearestInRange(pc: number, target: number, lo: number, hi: number): num
   return best >= 0 ? best : target;
 }
 
-/** Bateria de jazz humanizada: ride em swing, chimbal pisado no 2 e 4, feathering no bumbo e caixa conversando. */
-export function buildJazzDrums(bars: number, meter: Meter, seed = 1): DrumHit[] {
+/** Trecho sem solista, em ticks: onde a caixa pode responder. */
+export interface Gap { start: number; end: number }
+
+export function soloGaps(events: HornEvent[], totalTicks: number): Gap[] {
+  const out: Gap[] = [];
+  let cursor = 0;
+  for (const ev of events.filter(e => e.role === 'solo').sort((a, b) => a.tick - b.tick)) {
+    if (ev.tick - cursor >= PPQ / 2) out.push({ start: cursor, end: ev.tick });
+    cursor = Math.max(cursor, ev.tick + ev.dur);
+  }
+  if (totalTicks - cursor >= PPQ / 2) out.push({ start: cursor, end: totalTicks });
+  return out;
+}
+
+/** Bateria de jazz humanizada: ride em swing, chimbal no 2 e 4, feathering no bumbo e caixa respondendo ao solista. */
+export function buildJazzDrums(bars: number, meter: Meter, seed = 1, gaps?: Gap[]): DrumHit[] {
   const rand = prng(seed * 911 + 17);
   const out: DrumHit[] = [];
   const bar = barTicks(meter);
@@ -143,56 +194,84 @@ export function buildJazzDrums(bars: number, meter: Meter, seed = 1): DrumHit[] 
     for (let beat = 0; beat < 4; beat++) {
       const t = s + beat * q;
       const isBack = beat === 1 || beat === 3;
-      // Ride: padrão "ting — ting-ta-ting" com acento musical no 2 e 4 + microvariação humana
+      // Ride: "ting — ting-ta-ting" com acento no 2 e 4 + microvariação de dinâmica
       out.push({ tick: t, drum: 'ride', vel: (isBack ? 0.68 : 0.54) + (rand() - 0.5) * 0.08 });
       if (isBack || rand() < 0.22) {
         out.push({ tick: t + e, drum: 'ride', vel: 0.42 + (rand() - 0.5) * 0.08 });
       }
-      // Chimbal pisado firme no 2 e no 4
-      if (isBack) {
-        out.push({ tick: t, drum: 'hat', vel: 0.58 + (rand() - 0.5) * 0.05 });
-      }
+      if (isBack) out.push({ tick: t, drum: 'hat', vel: 0.58 + (rand() - 0.5) * 0.05 });
       // Feathering: bumbo levíssimo no 1-2-3-4 (sentido mais que ouvido)
       out.push({ tick: t, drum: 'kick', vel: 0.14 + (beat === 0 ? 0.03 : 0) });
     }
-    // Caixa solta conversando nos contratempos (sem virar marcha robótica!)
-    const compPattern = Math.floor(rand() * 4);
-    if (compPattern === 0) {
-      out.push({ tick: s + q + e, drum: 'snare', vel: 0.28 });
-      out.push({ tick: s + 3 * q + e, drum: 'rim', vel: 0.34 });
-    } else if (compPattern === 1) {
-      out.push({ tick: s + 2 * q + e, drum: 'snare', vel: 0.36 });
-    } else if (compPattern === 2) {
-      out.push({ tick: s + e, drum: 'rim', vel: 0.26 });
-      out.push({ tick: s + 3 * q + e, drum: 'snare', vel: 0.34 });
+
+    // Virada curta preparando a próxima seção de 8 compassos (ou o topo da forma)
+    if (b % 8 === 7 || b === bars - 1) {
+      out.push({ tick: s + 2 * q + e, drum: 'snare', vel: 0.3 });
+      out.push({ tick: s + 3 * q, drum: 'snare', vel: 0.36 });
+      out.push({ tick: s + 3 * q + e, drum: 'snare', vel: 0.46 });
+      continue;
+    }
+
+    // Caixa nos contratempos: se o solista respira, responde dentro do espaço
+    const offbeats = [0, 1, 2, 3].map(i => s + i * q + e);
+    const free = gaps ? offbeats.filter(t => gaps.some(g => t >= g.start && t < g.end)) : [];
+    if (free.length) {
+      const first = free[Math.floor(rand() * free.length)];
+      out.push({ tick: first, drum: 'snare', vel: 0.38 });
+      const second = free.find(t => t > first);
+      if (second !== undefined && rand() < 0.5) out.push({ tick: second, drum: 'rim', vel: 0.3 });
     } else {
-      // Compasso mais aberto com só um comentário discreto
-      out.push({ tick: s + 3 * q + e, drum: 'rim', vel: 0.24 });
+      const pattern = Math.floor(rand() * 3);
+      if (pattern === 0) out.push({ tick: s + q + e, drum: 'snare', vel: 0.24 });
+      else if (pattern === 1) out.push({ tick: s + 3 * q + e, drum: 'rim', vel: 0.28 });
+      // pattern 2: deixa o solista sozinho
     }
   }
   return out.sort((a, b) => a.tick - b.tick);
 }
 
-/** Piano comping aberto (3ª, 7ª e 9ª/6ª na região F3–B4, nunca invadindo a região grave do baixo). */
+/** Empilha as classes de altura a partir de cada inversão possível, entre F3 e D5. */
+function voicingCandidates(pcs: number[]): number[][] {
+  const ordered = [...new Set(pcs)].sort((a, b) => a - b);
+  const out: number[][] = [];
+  for (let r = 0; r < ordered.length; r++) {
+    const rot = [...ordered.slice(r), ...ordered.slice(0, r)];
+    for (const base of [53, 65]) {
+      const v = [base + mod(rot[0] - base, 12)];
+      for (let i = 1; i < rot.length; i++) v.push(v[i - 1] + (mod(rot[i] - v[i - 1], 12) || 12));
+      if (v[v.length - 1] <= 74) out.push(v);
+    }
+  }
+  return out;
+}
+
+const voiceMotion = (a: number[], b: number[]) =>
+  a.reduce((sum, m, i) => sum + Math.abs(m - b[Math.min(i, b.length - 1)]), 0);
+
+/** Piano comping sem fundamental (3ª, 7ª, 9ª, 13ª), com condução de vozes e sempre >= F3. */
 export function buildJazzPianoComping(segs: Segment[], meter: Meter, seed = 1): KeyNote[] {
   const rand = prng(seed * 613 + 7);
   const out: KeyNote[] = [];
   const q = PPQ;
   const e = PPQ / 2;
   const bar = barTicks(meter);
+  let prev = [57, 60, 64];
+  let lastStyle = -1;
 
-  for (const seg of segs) {
+  segs.forEach((seg, i) => {
     const c = seg.chord;
     const root = pcOf(c.root);
-    const t3 = pcOf(chordTone(c, third(c)));
-    const t7 = pcOf(chordTone(c, seventhOrSixth(c) ?? fifth(c)));
-    const t9 = mod(root + 2, 12);
-    const t5 = pcOf(chordTone(c, fifth(c)));
-    // Voicing sem fundamental grave (rootless A/B): 3ª, 7ª e tensão segura, tudo >= F3 (MIDI 53)
-    const rawPcs = c.quality === 'dim' ? [t3, t5, t7] : [t3, t7, t9];
-    const voiced = [...new Set(rawPcs)].map(pc => 53 + mod(pc - 53, 12)).sort((a, b) => a - b);
-    // Abre um pouco se ficou muito fechado
-    if (voiced.length >= 2 && voiced[1] - voiced[0] <= 2) voiced[1] += 12;
+    const [t3, t7] = guidePcs(seg);
+    const dom = c.quality === 'maj' && c.degrees.includes('b7');
+    const pcs =
+      c.quality === 'dim' ? [t3, pcOf(chordTone(c, fifth(c))), t7]
+      : resolvesToMinor(seg, nextChordAfter(segs, i)) ? [t3, t7, mod(root + 1, 12), mod(root + 8, 12)]
+      : dom ? [t3, t7, mod(root + 2, 12), mod(root + 9, 12)]
+      : [t3, t7, mod(root + 2, 12)];
+    // Menor movimento total a partir do acorde anterior (empate: registro central)
+    const cost = (v: number[]) => voiceMotion(v, prev) + Math.abs(v[0] - 57) * 0.3;
+    const voiced = voicingCandidates(pcs).reduce((a, b) => (cost(b) < cost(a) ? b : a));
+    prev = voiced;
 
     const len = seg.end - seg.start;
     const pushChord = (tick: number, dur: number, vel: number) => {
@@ -202,35 +281,53 @@ export function buildJazzPianoComping(segs: Segment[], meter: Meter, seed = 1): 
     };
 
     if (len < bar) {
-      // 2 acordes por compasso: ataque sincopado limpo
-      pushChord(seg.start, Math.min(q * 0.9, len), 0.44);
+      pushChord(seg.start, Math.min(q * 0.9, len), 0.42);
       if (len >= q * 1.5 && rand() < 0.65) pushChord(seg.start + q + e, e * 0.85, 0.36);
     } else {
-      const style = Math.floor(rand() * 3);
-      if (style === 0) {
-        // Charleston swing: tempo 1 + "e" do 2
+      // Nunca repete a mesma célula rítmica em compassos seguidos
+      let style = Math.floor(rand() * 4);
+      if (style === lastStyle) style = (style + 1) % 4;
+      lastStyle = style;
+      if (style === 0) { // Charleston
         pushChord(seg.start, q * 0.85, 0.46);
         pushChord(seg.start + q + e, q * 1.1, 0.40);
       } else if (style === 1) {
-        // Antecipação no "e" do 1 + acento curto no 3
         pushChord(seg.start + e, q * 1.1, 0.42);
         pushChord(seg.start + 2 * q + e, e * 0.9, 0.38);
-      } else {
-        // Comping aberto (deixa espaço)
+      } else if (style === 2) {
         pushChord(seg.start + q + e, q * 1.4, 0.42);
         if (rand() < 0.5) pushChord(seg.start + 3 * q + e, e * 0.85, 0.34);
+      } else { // almofada longa e discreta
+        pushChord(seg.start, q * 2.6, 0.32);
       }
     }
-  }
+  });
   return out.sort((a, b) => a.tick - b.tick);
 }
 
+interface Slot { at: number; dur: number; artic: HornArtic; vel: number }
+const E8 = PPQ / 2;
+const slot = (at: number, dur: number, artic: HornArtic, vel: number): Slot => ({ at: at * E8, dur: dur * E8, artic, vel });
+/** Células de 1 compasso (posições em colcheias). Contratempos mais fortes que os tempos. */
+const CELLS: Slot[][] = [
+  [slot(1, 2, 'scoop', 0.8), slot(3, 1, 'ghost', 0.42), slot(4, 1, 'normal', 0.62), slot(5, 1, 'marcato', 0.9), slot(6, 1.6, 'normal', 0.66)],
+  [slot(2, 3, 'swell', 0.72), slot(7, 1, 'staccato', 0.9)],
+  [slot(1, 2, 'rip', 0.9), slot(4, 1, 'normal', 0.6), slot(5, 2, 'marcato', 0.86)],
+  [slot(0, 1, 'normal', 0.6), slot(1, 1, 'marcato', 0.86), slot(2, 1, 'ghost', 0.4), slot(3, 1, 'normal', 0.84), slot(4, 1, 'normal', 0.62), slot(5, 1, 'normal', 0.8), slot(6, 1, 'normal', 0.6), slot(7, 1, 'staccato', 0.84)],
+];
+/** Fins de frase: todos terminam até o 4º tempo, deixando pelo menos 1 tempo para respirar. */
+const ENDINGS: Slot[][] = [
+  [slot(0, 1.6, 'normal', 0.66), slot(3, 3, 'fall', 0.82)],
+  [slot(1, 1, 'marcato', 0.86), slot(2, 1, 'ghost', 0.42), slot(3, 2.6, 'doit', 0.84)],
+  [slot(1, 1, 'scoop', 0.8), slot(2, 1, 'normal', 0.6), slot(3, 3, 'swell', 0.8)],
+];
+
 /**
  * Gera os sopros de um chorus:
- * - Soloista único por chorus (Trompete nos chorus pares, Sax nos ímpares — nunca dois solando ao mesmo tempo!)
- * - Pausas naturais de respiração entre frases
- * - Articulações humanas (scoop, fall, rip, swell, staccato, marcato, ghost)
- * - Trombone fazendo a "cola" harmônica (notas-guia de 3ª e 7ª nos médios-graves)
+ * - Soloista único por chorus (Trompete nos pares, Sax nos ímpares)
+ * - Frases de 1 a 3 compassos, com respiração de pelo menos 1 tempo (às vezes um compasso inteiro)
+ * - Linha por grau conjunto, pousando em nota do acorde nas trocas e no fim da frase
+ * - Trombone na "cola": linha de notas-guia (3ª/7ª) em Mib3–Mi4
  */
 export function buildJazzHorns(
   segs: Segment[],
@@ -242,108 +339,85 @@ export function buildJazzHorns(
   const rand = prng((seed + 1) * 1009 + chorusIndex * 313);
   const bar = barTicks(meter);
   const q = PPQ;
-  const e = PPQ / 2;
   const out: HornEvent[] = [];
+  const [lo, hi]: [number, number] = soloist === 'trumpet' ? [62, 79] : [55, 72];
+  let prev = soloist === 'trumpet' ? 69 : 62;
 
-  // Faixas confortáveis para cada instrumento (sem invadir o registro grave do baixo!)
-  const soloRange: [number, number] = soloist === 'trumpet' ? [62, 79] : [55, 72]; // D4–G5 (tpt) / G3–C5 (sax)
-  const boneRange: [number, number] = [48, 60]; // C3–C4 (cola nos médios-graves)
-
-  let prevSoloMidi = soloist === 'trumpet' ? 69 : 62;
-  let prevBoneMidi = 54;
-
-  // Agrupa segmentos por compasso para construir frases naturais de 2 compassos + respiração
   const totalBars = Math.max(1, Math.round(segs[segs.length - 1].end / bar));
-  const segAt = (tick: number) => segs.find(s => tick >= s.start && tick < s.end) ?? segs[segs.length - 1];
+  const segIndexAt = (tick: number) => {
+    const i = segs.findIndex(s => tick >= s.start && tick < s.end);
+    return i < 0 ? segs.length - 1 : i;
+  };
 
-  for (let b = 0; b < totalBars; b++) {
-    const barStart = b * bar;
-    const barSeg = segAt(barStart);
+  const restBars = new Set<number>();
+  let lastCell = -1;
+  let landedSeg = -1;
+  for (let b = 0; b < totalBars;) {
+    const length = 1 + Math.floor(rand() * 3);
+    const climb = rand() < 0.5 ? 1 : -1;
+    for (let k = 0; k < length && b < totalBars; k++, b++) {
+      const ending = k === length - 1 || b === totalBars - 1;
+      let cell: Slot[];
+      if (ending) cell = ENDINGS[Math.floor(rand() * ENDINGS.length)];
+      else {
+        let c = Math.floor(rand() * CELLS.length);
+        if (c === lastCell) c = (c + 1) % CELLS.length;
+        lastCell = c;
+        cell = CELLS[c];
+      }
+      // Arco melódico: sobe na primeira metade da frase e volta na segunda
+      const dir = k < length / 2 ? climb : -climb;
 
-    // ---- 1. SOLOISTA (Trompete OU Sax) com pausas naturais de respiração ----
-    // A cada 4 compassos, o 4º compasso respira (pausa longa de 2–4 tempos) + variação orgânica
-    const phrasePos = b % 4;
-    const isRestBar = phrasePos === 3 && rand() < 0.7;
-
-    if (!isRestBar) {
-      const pattern = phrasePos === 0 ? 0 : phrasePos === 2 ? 2 : Math.floor(rand() * 3);
-      // Cada padrão deixa espaço real (pausas antes/depois) para soar como músico respirando
-      const slots: { offset: number; dur: number; artic: HornArtic; vel: number }[] =
-        pattern === 0
-          ? [
-              // Entra no "e" do 1 com scoop + frase sincopada terminando em fall
-              { offset: e, dur: q, artic: 'scoop', vel: 0.78 },
-              { offset: q + e, dur: e, artic: 'ghost', vel: 0.45 },
-              { offset: 2 * q, dur: e, artic: 'marcato', vel: 0.86 },
-              { offset: 2 * q + e, dur: q, artic: 'fall', vel: 0.76 },
-            ]
-          : pattern === 1
-            ? [
-                // Nota longa com swell (fp/crescendo) + comentário staccato
-                { offset: q, dur: q + e, artic: 'swell', vel: 0.80 },
-                { offset: 3 * q, dur: e, artic: 'staccato', vel: 0.84 },
-              ]
-            : [
-                // Rip expressivo entrando na 2ª metade do compasso + resolução leve
-                { offset: q + e, dur: q, artic: phrasePos === 2 ? 'rip' : 'scoop', vel: 0.86 },
-                { offset: 2 * q + e, dur: e, artic: 'staccato', vel: 0.78 },
-                { offset: 3 * q, dur: q * 0.8, artic: 'fall', vel: 0.72 },
-              ];
-
-      for (const sl of slots) {
-        const tick = barStart + sl.offset;
-        const activeSeg = segAt(tick);
-        const safePcs = safeSoloPcs(activeSeg);
-        // Escolhe nota próxima da anterior (condução melódica suave) dentro dos tons seguros do acorde atual
-        const candidates = safePcs
-          .map(pc => nearestInRange(pc, prevSoloMidi + (rand() < 0.5 ? 2 : -2), soloRange[0], soloRange[1]))
-          .sort((a, bMidi) => Math.abs(a - prevSoloMidi) - Math.abs(bMidi - prevSoloMidi));
-        const pickIdx = Math.min(candidates.length - 1, Math.floor(rand() * Math.min(3, candidates.length)));
-        const midi = candidates[pickIdx];
-        prevSoloMidi = midi;
-        // Garante que a nota não invada o acorde seguinte (evita choque harmônico na troca de acorde!)
-        const maxDur = Math.max(e * 0.6, activeSeg.end - tick - 20);
+      cell.forEach((sl, n) => {
+        const tick = b * bar + sl.at;
+        const i = segIndexAt(tick);
+        const seg = segs[i];
+        const lands = i !== landedSeg || (ending && n === cell.length - 1);
+        landedSeg = i;
+        const pcs = lands ? guidePcs(seg) : safeSoloPcs(seg, nextChordAfter(segs, i));
+        const pool: number[] = [];
+        for (let m = lo; m <= hi; m++) if (pcs.includes(mod(m, 12))) pool.push(m);
+        let midi: number;
+        if (lands) {
+          midi = pool.reduce((a, c) => (Math.abs(c - prev) < Math.abs(a - prev) ? c : a));
+        } else {
+          let way = dir;
+          let ahead = pool.filter(m => (m - prev) * way > 0);
+          if (!ahead.length) { way = -way; ahead = pool.filter(m => (m - prev) * way > 0); }
+          ahead.sort((a, c) => Math.abs(a - prev) - Math.abs(c - prev));
+          midi = ahead[Math.min(ahead.length - 1, rand() < 0.75 ? 0 : 1)] ?? prev;
+        }
+        prev = midi;
         out.push({
           tick,
-          dur: Math.min(sl.dur, maxDur),
-          midi,
-          vel: sl.vel,
-          inst: soloist,
-          artic: sl.artic,
-          role: 'solo',
-          bar: b,
-          chord: activeSeg.symbol,
+          // Nunca invade o acorde seguinte
+          dur: Math.min(sl.dur, Math.max(E8 * 0.6, seg.end - tick - 20)),
+          midi, vel: sl.vel, inst: soloist, artic: sl.artic, role: 'solo', bar: b, chord: seg.symbol,
         });
-      }
-    }
-
-    // ---- 2. TROMBONE ("Cola" nos médios-graves: notas-guia 3ª e 7ª nos compassos de apoio) ----
-    // Entra suavemente em compassos alternados ou na respiração do solista, sem competir com o trompete
-    const boneSpeaks = isRestBar || (b % 2 === 1 && rand() < 0.75);
-    if (boneSpeaks) {
-      const guideDeg = rand() < 0.55 ? third(barSeg.chord) : (seventhOrSixth(barSeg.chord) ?? third(barSeg.chord));
-      const guidePc = pcOf(chordTone(barSeg.chord, guideDeg));
-      const boneMidi = nearestInRange(guidePc, prevBoneMidi, boneRange[0], boneRange[1]);
-      prevBoneMidi = boneMidi;
-      const tick = isRestBar ? barStart + e : barStart + 2 * q + e;
-      const activeSeg = segAt(tick);
-      const safeGuideDeg = third(activeSeg.chord);
-      const finalMidi = activeSeg === barSeg
-        ? boneMidi
-        : nearestInRange(pcOf(chordTone(activeSeg.chord, safeGuideDeg)), prevBoneMidi, boneRange[0], boneRange[1]);
-      const maxDur = Math.max(e * 0.7, activeSeg.end - tick - 20);
-      out.push({
-        tick,
-        dur: Math.min(isRestBar ? q * 1.6 : q * 1.1, maxDur),
-        midi: finalMidi,
-        vel: isRestBar ? 0.66 : 0.54,
-        inst: 'trombone',
-        artic: isRestBar ? 'swell' : 'normal',
-        role: 'glue',
-        bar: b,
-        chord: activeSeg.symbol,
       });
     }
+    // Respiração longa: um compasso inteiro de silêncio do solista
+    if (b < totalBars && rand() < 0.3) { restBars.add(b); b++; }
+  }
+
+  // ---- Trombone: nota-guia nas respirações do solista e em compassos alternados ----
+  const line = buildGuideToneLine(segs);
+  for (let b = 0; b < totalBars; b++) {
+    const rest = restBars.has(b);
+    if (!rest && !(b % 2 === 1 && rand() < 0.75)) continue;
+    const tick = b * bar + (rest ? E8 : 2 * q + E8);
+    const i = segIndexAt(tick);
+    out.push({
+      tick,
+      dur: Math.min(rest ? q * 1.6 : q * 1.1, Math.max(E8 * 0.7, segs[i].end - tick - 20)),
+      midi: line[i],
+      vel: rest ? 0.66 : 0.5,
+      inst: 'trombone',
+      artic: rest ? 'swell' : 'normal',
+      role: 'glue',
+      bar: b,
+      chord: segs[i].symbol,
+    });
   }
 
   return { soloist, events: out.sort((a, b) => a.tick - b.tick) };
