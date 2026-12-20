@@ -1855,3 +1855,91 @@ button.spotlight-now {
   background: transparent;
   color: var(--ink-dim);
 }
+
+
+/* Ajuste Marco 1: Grade Editável + Mapa de Solos + Fila do Rodízio + Temas Personalizados */
+.jazz-seq-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.jazz-gbar {
+  align-items: stretch;
+}
+.jazz-gbar.solo-mapped {
+  border-color: var(--accent);
+}
+.jazz-gbar.solo-student {
+  border-color: var(--good);
+}
+.gnum-col {
+  display: flex;
+  flex-direction: column;
+  width: 68px;
+  flex-shrink: 0;
+  background: var(--surface-2);
+  border-right: 1px solid var(--line);
+}
+.gnum-col .gnum {
+  width: 100%;
+  padding: 2px 4px;
+  font-size: 11px;
+  border-bottom: 1px solid var(--line);
+}
+.gsolo-select {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 11px;
+  padding: 2px 3px;
+  cursor: pointer;
+}
+.jazz-gbar.solo-mapped .gsolo-select {
+  font-weight: 700;
+  color: var(--accent-bright);
+}
+.jazz-gbar.solo-student .gsolo-select {
+  color: var(--good);
+}
+.jazz-cell-editor {
+  margin-top: 10px;
+}
+
+.queue-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  font-size: 12.5px;
+}
+.queue-pill.spotlight-now {
+  border-color: var(--good);
+  background: rgba(74, 139, 100, 0.22);
+}
+.queue-move {
+  padding: 1px 5px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.custom-theme-chip {
+  display: inline-flex;
+  align-items: stretch;
+}
+.custom-theme-chip > button:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.custom-theme-chip .chip-del {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: 0;
+  padding: 4px 8px;
+  color: var(--ink-muted);
+}
+.midi-strip {
+  padding: 10px 14px;
+  border-color: var(--accent);
+}

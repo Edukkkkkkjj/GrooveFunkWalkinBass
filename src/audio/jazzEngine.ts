@@ -81,6 +81,7 @@ import {
   passGospelBall,
   setGospelVampBars,
   setJazzAccompMode,
+  setJazzBlockBars,
   setJazzTradingOrder,
 } from '../core/spotlightEngine';
 import {
@@ -515,9 +516,40 @@ export class JazzClubEngine {
     this.onStateChange?.();
   }
 
+  setJazzBlockBars(blockBars: 4 | 8) {
+    this.spotlightState = setJazzBlockBars(this.spotlightState, blockBars);
+    this.onStateChange?.();
+  }
+
   setJazzAccompMode(mode: TradingAccompMode) {
     this.spotlightState = setJazzAccompMode(this.spotlightState, mode);
     this.onStateChange?.();
+  }
+
+  /** Atualiza o tema em edição (acordes, tom ou mapa de solos) ao vivo sem quebrar o pulso. */
+  updateThemeLive(nextTheme: JazzTheme) {
+    this.theme = nextTheme;
+    if (this.playing) {
+      const barLen = barTicks(nextTheme.meter);
+      this.sched.loopEnd = nextTheme.bars * barLen;
+      this.sched.update(this.buildPlanForChorus(nextTheme, this.chorus), beatTicks(nextTheme.meter));
+    }
+    this.onStateChange?.();
+  }
+
+  /** Toca uma nota recebida de um teclado MIDI USB ao vivo no canal de teclado do motor. */
+  async playLiveMidiNote(midi: number, velocity = 0.8) {
+    const ctx = await this.ensureAudio();
+    const out = this.graph!.channels.keys.input;
+    const now = ctx.currentTime;
+    const dur = 0.55;
+    if (this.instConfig.keysTimbre === 'organ') {
+      playOrganNote(ctx, out, midi, now, dur, velocity, this.instConfig.leslieSpeed);
+    } else if (this.instConfig.keysTimbre === 'epiano') {
+      playEPiano(ctx, out, midi, now, dur, velocity);
+    } else {
+      playPitched(ctx, out, 'piano', midi, now, dur, velocity * 0.78);
+    }
   }
 
   setGospelVampBars(vampBars: 2 | 4) {
@@ -614,7 +646,9 @@ export class JazzClubEngine {
     const blockStep = style === 'gospel' ? 2 : 4;
 
     const channelsToBuild: BandChannelId[] =
-      style === 'gospel' ? ['keys', 'guitar', 'bass'] : ['trumpet', 'trombone', 'sax'];
+      style === 'gospel'
+        ? ['keys', 'guitar', 'bass']
+        : ['trumpet', 'trombone', 'sax', 'keys', 'guitar', 'bass'];
 
     for (const ch of channelsToBuild) {
       const pool = blocksFor(ch, style).filter(b => b.kind === 'solo-4bar' || b.kind === 'solo-2bar');
@@ -918,7 +952,11 @@ export class JazzClubEngine {
     const chorus = Math.floor(unrolledTick / (this.theme.bars * barLen));
     const resolvedPreset = resolvePresetAtBar(this.presetState, unrolledBar);
     const baseRoles = getPreset(resolvedPreset.presetId).roles;
-    const spotlight = evaluateSpotlightAtBar(unrolledBar, this.spotlightState, baseRoles);
+    const spotlight = evaluateSpotlightAtBar(unrolledBar, this.spotlightState, baseRoles, {
+      barInForm: bar,
+      totalBars: this.theme.bars,
+      soloMap: this.theme.soloMap,
+    });
 
     return {
       playing: true,
@@ -969,7 +1007,12 @@ export class JazzClubEngine {
       }
 
       const activePreset = getPreset(this.presetState.activePresetId);
-      const spot = evaluateSpotlightAtBar(unrolledBar, this.spotlightState, activePreset.roles);
+      const barInForm = mod(unrolledBar, Math.max(1, theme.bars));
+      const spot = evaluateSpotlightAtBar(unrolledBar, this.spotlightState, activePreset.roles, {
+        barInForm,
+        totalBars: theme.bars,
+        soloMap: theme.soloMap,
+      });
       const effRoles = spot.active ? spot.roles : this.getEffectiveMixerRoles();
       const lhFallbackActive = this.instConfig.lhBassFallback;
       const leslie: LeslieSpeed = spot.active && style === 'gospel' ? spot.leslieSpeed : this.instConfig.leslieSpeed;
@@ -1012,13 +1055,17 @@ export class JazzClubEngine {
       // ---- 2. TECLADO / PIANO / ÓRGÃO ----
       if (ev.kind === 'keys') {
         if (this.bandMixer.keys.mute) return;
+        const keysSoloing =
+          spot.active &&
+          ((style === 'gospel' && spot.gospelTarget === 'keys') ||
+            (style === 'jazz' && spot.jazzParticipant === 'keys'));
         if (ev.layer === 'cue') {
           if (!spot.drumSoloReturnCueBar) return;
         } else {
           if (effRoles.keys === 'MUTED' || spot.muteHarmonyAndBass) return;
           if (ev.layer === 'lh-fallback' && !lhFallbackActive) return;
-          if (ev.layer === 'solo' && !(spot.active && style === 'gospel' && spot.gospelTarget === 'keys')) return;
-          if (ev.layer === 'comp' && spot.active && style === 'gospel' && spot.gospelTarget === 'keys') return;
+          if (ev.layer === 'solo' && !keysSoloing) return;
+          if (ev.layer === 'comp' && keysSoloing) return;
           if (spot.stopTime && !isDownbeat) return;
           if (spot.active && spot.rhythmDensityCap <= 0.5 && !isDownbeat && ev.layer === 'comp' && inBar > PPQ * 2) return;
         }
@@ -1048,8 +1095,12 @@ export class JazzClubEngine {
       // ---- 3. GUITARRA ----
       if (ev.kind === 'guitar') {
         if (this.bandMixer.guitar.mute || effRoles.guitar === 'MUTED' || spot.muteHarmonyAndBass) return;
-        if (ev.layer === 'solo' && !(spot.active && style === 'gospel' && spot.gospelTarget === 'guitar')) return;
-        if (ev.layer === 'comp' && spot.active && style === 'gospel' && spot.gospelTarget === 'guitar') return;
+        const guitarSoloing =
+          spot.active &&
+          ((style === 'gospel' && spot.gospelTarget === 'guitar') ||
+            (style === 'jazz' && spot.jazzParticipant === 'guitar'));
+        if (ev.layer === 'solo' && !guitarSoloing) return;
+        if (ev.layer === 'comp' && guitarSoloing) return;
         if (spot.stopTime && !isDownbeat) return;
         if (spot.active && spot.rhythmDensityCap <= 0.5 && ev.layer === 'comp' && inBar > PPQ * 2) return;
 
@@ -1070,7 +1121,6 @@ export class JazzClubEngine {
         if (style === 'gospel') {
           if (ev.layer !== 'punch') return;
         } else if (spot.active) {
-          // Em Jazz Trading Fours direcionado: só fala quem é SOLO (usando blocos simbólicos curados) ou BACKGROUND (cola)
           if (role === 'SOLO') {
             if (ev.layer !== 'spotlight') return;
           } else if (role === 'BACKGROUND') {
@@ -1084,7 +1134,8 @@ export class JazzClubEngine {
         }
 
         const midi = enforceTessitura(ch, ev.ev.midi, role);
-        const scale = role === 'SOLO' ? 1.05 : role === 'BACKGROUND' ? 0.65 : 0.9;
+        const subtleHalfScale = spot.secondHalfSupport && role === 'BACKGROUND' ? 0.48 : 0.65;
+        const scale = role === 'SOLO' ? 1.05 : role === 'BACKGROUND' ? subtleHalfScale : 0.9;
         const jitter = humanizeMicroTimingSec(ch, at, theme.meter, { isBandHit: isDownbeat });
         const hornEv: HornEvent = { ...ev.ev, midi, vel: Math.min(1, ev.ev.vel * scale) };
         playHornNote(ctx, this.graph!.channels[ch].input, hornEv, Math.max(ctx.currentTime, baseWhen + jitter), hornEv.dur * spt, this.instConfig.trumpetTimbre);
@@ -1094,12 +1145,16 @@ export class JazzClubEngine {
       // ---- 5. CONTRABAIXO / VIOLONCELO ----
       if (ev.kind === 'bass') {
         if (this.bandMixer.bass.mute) return;
+        const bassSoloing =
+          spot.active &&
+          ((style === 'gospel' && spot.gospelTarget === 'bass') ||
+            (style === 'jazz' && spot.jazzParticipant === 'bass'));
         if (ev.layer === 'cue') {
           if (!spot.drumSoloReturnCueBar) return;
         } else {
           if (effRoles.bass === 'MUTED' || spot.muteHarmonyAndBass) return;
-          if (ev.layer === 'solo' && !(spot.active && style === 'gospel' && spot.gospelTarget === 'bass')) return;
-          if (ev.layer === 'comp' && spot.active && style === 'gospel' && spot.gospelTarget === 'bass') return;
+          if (ev.layer === 'solo' && !bassSoloing) return;
+          if (ev.layer === 'comp' && bassSoloing) return;
           if (spot.stopTime && !isDownbeat) return;
         }
 

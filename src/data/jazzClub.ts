@@ -7,6 +7,7 @@
 import { Meter, PPQ, Segment, barTicks, chordTone, fifth, mod, parseKey, pcOf, progression, segments, seventhOrSixth, third } from '../core/music';
 import { Note, generateLine } from '../core/generator';
 import type { DrumHit, KeyNote } from '../core/backing';
+import type { TradingParticipant } from '../core/spotlightEngine';
 
 export type HornInst = 'trumpet' | 'sax' | 'trombone';
 export type HornArtic = 'normal' | 'scoop' | 'fall' | 'doit' | 'rip' | 'swell' | 'staccato' | 'marcato' | 'ghost';
@@ -36,6 +37,9 @@ export interface JazzTheme {
   bars: number;
   tip: string;
   style?: 'jazz' | 'gospel';
+  custom?: boolean;
+  /** Mapa opcional de solista por compasso (0-indexado) editado diretamente na Grade do Clube de Jazz. */
+  soloMap?: Record<number, TradingParticipant>;
 }
 
 const M44: Meter = { num: 4, den: 4 };

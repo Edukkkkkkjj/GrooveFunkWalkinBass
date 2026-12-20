@@ -8,18 +8,29 @@ import { Studio } from './ui/Studio';
 import { Agents, Import, Learn, Library, Settings, Technique, openBase } from './ui/pages';
 import { read, saveProject, write } from './ui/store';
 import { Activity, Home, Practice, Trail } from './learn/pages';
+import { loadFreePracticeMode, saveFreePracticeMode, visibleMainTabs } from './core/jazzCustomThemes';
 
-const MAIN = ['Início', 'Aprender', 'Canto', 'Praticar', 'Laboratório', 'Clube de Jazz'];
 const MORE = ['Fases e conceitos', 'Técnica', 'Ritmos', 'Biblioteca', 'Importar', 'Agentes', 'Configurações'];
 
 export function App() {
-  const [tab, setTab] = useState('Início');
+  const [freePractice, setFreePractice] = useState<boolean>(() => loadFreePracticeMode());
+  const [tab, setTab] = useState<string>(() => (loadFreePracticeMode() ? 'Clube de Jazz' : 'Início'));
   const [theme, setTheme] = useState<'dark' | 'light'>(() => read<'dark' | 'light'>('theme', 'dark'));
   const [project, setProject] = useState<Project>(() => openBase(MODULE_1));
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     write('theme', theme);
   }, [theme]);
+  const toggleFreePractice = (enabled: boolean) => {
+    setFreePractice(enabled);
+    saveFreePracticeMode(enabled);
+    if (enabled) {
+      setActivity(null);
+      setLesson(null);
+      setTab('Clube de Jazz');
+    }
+  };
+  const visibleTabs = visibleMainTabs(freePractice);
   const [advanced, setAdvanced] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [lesson, setLesson] = useState<string | null>(null);
@@ -57,12 +68,25 @@ export function App() {
     <>
       <nav>
         <b>GROOVE LAB</b>
-        {MAIN.map(t => <button key={t} className={t === tab ? 'active' : ''} onClick={() => go(t)}>{t}</button>)}
-        <select className="more" aria-label="Mais telas" value={MORE.includes(tab) ? tab : ''} onChange={e => e.target.value && go(e.target.value)}>
-          <option value="">Mais…</option>
-          {MORE.map(t => <option key={t}>{t}</option>)}
-        </select>
-        {tab === 'Laboratório' && <label className="nav-check"><input type="checkbox" checked={advanced} onChange={e => setAdvanced(e.target.checked)} /> visão avançada</label>}
+        <label
+          className="nav-check"
+          title="Oculta as abas didáticas (Aprender, Canto, Praticar) e mantém apenas o Clube de Jazz"
+        >
+          <input
+            type="checkbox"
+            checked={freePractice}
+            onChange={e => toggleFreePractice(e.target.checked)}
+          />{' '}
+          Treino Livre
+        </label>
+        {visibleTabs.map(t => <button key={t} className={t === tab ? 'active' : ''} onClick={() => go(t)}>{t}</button>)}
+        {!freePractice && (
+          <select className="more" aria-label="Mais telas" value={MORE.includes(tab) ? tab : ''} onChange={e => e.target.value && go(e.target.value)}>
+            <option value="">Mais…</option>
+            {MORE.map(t => <option key={t}>{t}</option>)}
+          </select>
+        )}
+        {!freePractice && tab === 'Laboratório' && <label className="nav-check"><input type="checkbox" checked={advanced} onChange={e => setAdvanced(e.target.checked)} /> visão avançada</label>}
         <button className="theme-toggle" title={theme === 'dark' ? 'Mudar para variação clara (edição crítica)' : 'Mudar para modo noturno (carvão)'} onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}>
           {theme === 'dark' ? 'Edição clara' : 'Noturno'}
         </button>

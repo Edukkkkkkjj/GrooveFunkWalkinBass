@@ -1,5 +1,18 @@
 # Onde paramos (20/12/2026)
 
+## Ajuste do Marco 1 — Limpeza do Clube de Jazz, Grade Editável + Mapa de Solos, Tom, Treino Livre e Web MIDI (20/12)
+- **Clube de Jazz unificado:** removido o palco/modo separado de "Gospel Pentecostal" de dentro do Clube de Jazz (mantendo intactos `src/ui/Ritmos.tsx`, `src/core/gospelLab.ts` e `src/core/rhythms.ts`), mantendo o **Passa a Bola** 100% integrado ao Clube de Jazz.
+- **Checkbox `Treino Livre` no cabeçalho (`src/App.tsx`, `src/core/jazzCustomThemes.ts`):** salvo em `localStorage`; quando marcado, oculta as abas didáticas (`Aprender`, `Canto`, `Praticar`) e deixa visível apenas o **Clube de Jazz**, com retorno em 1 clique.
+- **Transposição + Rodízio Livre (4 ou 8 compassos) (`src/core/jazzCustomThemes.ts`, `src/core/spotlightEngine.ts`, `src/core/symbolicBlocks.ts`):**
+  - Seletor de tonalidade (12 tons) transpondo todos os 4 temas originais e temas personalizados em tempo real sem mutar os originais.
+  - Rodízio personalizável com inclusão, remoção e reordenação livre (`←`/`→`) de qualquer músico (`Aluno`, `Trompete`, `Trombone`, `Sax`, `Piano`, `Guitarra`, `Baixo`, `Bateria`), blocos simbólicos de solo Jazz para Piano/Guitarra/Baixo e duração configurável de **4 ou 8 compassos** (em 8 compassos, cozinha/acompanhantes — baixo e contratempos leves de trombone — entram sutilmente na 2ª metade a partir do compasso 5).
+- **Grade de Compassos Editável + Mapa de Solos + Temas Personalizados (`src/ui/JazzClubGrid.tsx`, `src/core/jazzCustomThemes.ts`):**
+  - Reaproveita o padrão visual e cursor laranja (`.cell.now`) da Grade do Laboratório sincronizado ao relógio único de áudio.
+  - Editar acordes, `+ 4 compassos / − 4 compassos`, **Salvar como personalizado** (cópia em `localStorage` preservando os 4 temas originais) e **`+ Novo Tema`** do zero.
+  - **Mapa de Solos por compasso/bloco:** marcação direta na grade com troca automática de solista sincronizada ao cursor laranja, preservando a intervenção ao vivo via presets ou Passa a Bola.
+- **Entrada de Teclado MIDI (Web MIDI API opcional) (`src/audio/midiInput.ts`, `src/core/midiChordDetect.ts`):** fallback silencioso em navegadores sem suporte; toca ao vivo no timbre de teclado/piano do motor e captura cifras de acordes tocados diretamente na célula selecionada da grade (estilo Piano Roll).
+- **Testes e validação:** 263 testes passando em 19 arquivos (`tests/jazz_ajuste_marco1.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Marco 1 — Banda Independente (7 Canais), Presets ao Vivo e "Passa a Bola" (Jazz & Gospel) (20/12)
 - **Arquitetura em 3 camadas puras + grafo Web Audio:**
   - **`InstrumentEngine` (`src/core/instrumentEngine.ts`, `src/audio/bandGraph.ts`):** 7 canais independentes (`trumpet`, `trombone`, `sax`, `keys`, `guitar`, `bass`, `drums`) com `GainNode` + `BiquadFilterNode` HPF permanente (`200 / 100 / 100 / 80 / 90 / 35 / 30 Hz`; Violoncelo `50 Hz`; Teclado `40 Hz` em `LH_BASS_FALLBACK`) + `StereoPannerNode` + papéis (`SOLO | COMP | BACKGROUND | MUTED`). Mutar 1 canal não afeta os outros 6; rampas suaves de `20–60 ms` com zero atribuição seca de `.gain.value = 0` durante playback.
