@@ -35,6 +35,7 @@ export interface JazzTheme {
   chart: string;
   bars: number;
   tip: string;
+  style?: 'jazz' | 'gospel';
 }
 
 const M44: Meter = { num: 4, den: 4 };
@@ -429,7 +430,141 @@ export function buildOptionalJazzBassGuide(theme: JazzTheme, seed = 1): Note[] {
   return generateLine(segs, {
     meter: theme.meter,
     key: parseKey(theme.key),
-    version: 'walking',
+    version: theme.style === 'gospel' ? 'groove' : 'walking',
     seed,
   });
+}
+
+// =========================================================================
+// REPERTÓRIO E GERADORES GOSPEL / PENTECOSTAL (VAMP, SHOUT, ADORAÇÃO)
+// =========================================================================
+
+export const GOSPEL_THEMES: JazzTheme[] = [
+  {
+    id: 'gospel-vamp-c',
+    title: 'Vamp Gospel em C',
+    subtitle: '8 compassos · Ciclo pentecostal I–IV–V–vi ideal para "Passa a Bola"',
+    key: 'C',
+    bpm: 112,
+    swing: 0.5,
+    meter: M44,
+    bars: 8,
+    chart: 'C7 | F7 | G7 | Am7 | F7 | G7 | Em7 A7 | Dm7 G7',
+    tip: 'Sinta o backbeat forte no 2 e 4 e use "Passar a Bola" para revezar Órgão, Bateria Tribal, Guitarra, Baixo e Shout!',
+    style: 'gospel',
+  },
+  {
+    id: 'gospel-shout-ab',
+    title: 'Shout / Praise Break em A♭',
+    subtitle: '8 compassos · Vamp de clímax com walk-up cromático e punches de metais',
+    key: 'Ab',
+    bpm: 124,
+    swing: 0.5,
+    meter: M44,
+    bars: 8,
+    chart: 'Ab7 | % | Db7 | Ddim7 | Ab7 | F7 | Bbm7 | Eb7',
+    tip: 'No Praise Break o baixo e o bumbo trabalham juntos em síncopes curtas; prepare a virada no compasso 4 e no 8.',
+    style: 'gospel',
+  },
+  {
+    id: 'gospel-altar-eb',
+    title: 'Oração / Altar em E♭',
+    subtitle: '8 compassos · Harmonia aberta de culto com acordes de passagem',
+    key: 'Eb',
+    bpm: 74,
+    swing: 0.5,
+    meter: M44,
+    bars: 8,
+    chart: 'Ebmaj7 | Abmaj7 | Cm7 | Bb7 | Abmaj7 | Fm7 | Eb/G Ab | Bb7',
+    tip: 'Explore o preset "Oração / Altar" com órgão suave em Leslie lento e suba gradualmente até "Gospel Groove" e "Shout".',
+    style: 'gospel',
+  },
+];
+
+/** Comping de teclado/órgão Gospel (sempre >= MIDI 52 quando baixo está presente; acordes encorpados e stabs). */
+export function buildGospelKeysComping(segs: Segment[], meter: Meter, seed = 1, shout = false): KeyNote[] {
+  const rand = prng(seed * 521 + 19);
+  const out: KeyNote[] = [];
+  const barLen = barTicks(meter);
+  const q = PPQ;
+  const e = PPQ / 2;
+
+  for (const seg of segs) {
+    const c = seg.chord;
+    const root = pcOf(c.root);
+    const [t3, t7] = guidePcs(seg);
+    const pcs = [root, t3, pcOf(chordTone(c, fifth(c))), t7];
+    const voiced: number[] = [];
+    let cursor = 55;
+    for (const pc of [...new Set(pcs)]) {
+      let m = cursor + mod(pc - cursor, 12);
+      if (m < 52) m += 12;
+      if (m > 72) m -= 12;
+      voiced.push(Math.max(52, Math.min(72, m)));
+      cursor = voiced[voiced.length - 1] + 2;
+    }
+
+    const push = (tick: number, dur: number, vel: number) => {
+      if (tick >= seg.end) return;
+      const safeDur = Math.min(dur, seg.end - tick);
+      for (const midi of voiced) {
+        out.push({ tick, dur: safeDur, midi, vel: Math.max(0.18, Math.min(0.95, vel + (rand() - 0.5) * 0.06)) });
+      }
+    };
+
+    for (let t = seg.start; t < seg.end; t += barLen) {
+      if (shout) {
+        push(t, q * 0.85, 0.72);
+        push(t + q + e, q * 0.65, 0.66);
+        push(t + 2 * q + e, q * 0.55, 0.64);
+        push(t + 3 * q + e, q * 0.45, 0.7);
+      } else {
+        push(t, q * 1.75, 0.56);
+        push(t + 2 * q, q * 0.9, 0.52);
+        push(t + 3 * q + e, e * 0.85, 0.58);
+      }
+    }
+  }
+  return out.sort((a, b) => a.tick - b.tick);
+}
+
+/** Punches de metais (Trompete, Sax Tenor e Trombone) para Shout / Clímax Gospel. */
+export function buildGospelHornPunches(segs: Segment[], meter: Meter, seed = 1): HornEvent[] {
+  const rand = prng(seed * 809 + 13);
+  const out: HornEvent[] = [];
+  const barLen = barTicks(meter);
+  const q = PPQ;
+  const e = PPQ / 2;
+  const totalBars = Math.max(1, Math.round(segs[segs.length - 1].end / barLen));
+
+  const segAt = (tick: number) => segs.find(s => tick >= s.start && tick < s.end) ?? segs[0];
+
+  for (let b = 0; b < totalBars; b++) {
+    const s = b * barLen;
+    // Punches característicos de shout no beat 1, no "e" do 2 e no "e" do 4
+    const slots = b % 2 === 0
+      ? [{ off: 0, dur: q * 0.55, artic: 'marcato' as const }, { off: q + e, dur: q * 0.45, artic: 'staccato' as const }]
+      : [{ off: 2 * q + e, dur: q * 0.5, artic: 'marcato' as const }, { off: 3 * q + e, dur: q * 0.45, artic: 'doit' as const }];
+
+    for (const sl of slots) {
+      const tick = s + sl.off;
+      const seg = segAt(tick);
+      const root = pcOf(seg.chord.root);
+      const [t3, t7] = guidePcs(seg);
+      const t5 = pcOf(chordTone(seg.chord, fifth(seg.chord)));
+      const tptMidi = nearestInRange(root, 72, 60, 79);
+      const saxMidi = nearestInRange(t3, 62, 48, 72);
+      const tbnMidi = nearestInRange(t7 === t3 ? t5 : t7, 55, 45, 65);
+      const dur = Math.min(sl.dur, Math.max(e * 0.6, seg.end - tick - 20));
+      const baseVel = 0.8 + (rand() - 0.5) * 0.08;
+
+      out.push(
+        { tick, dur, midi: tptMidi, vel: baseVel, inst: 'trumpet', artic: sl.artic, role: 'glue', bar: b, chord: seg.symbol },
+        { tick, dur, midi: saxMidi, vel: baseVel * 0.92, inst: 'sax', artic: sl.artic, role: 'glue', bar: b, chord: seg.symbol },
+        { tick, dur, midi: tbnMidi, vel: baseVel * 0.9, inst: 'trombone', artic: sl.artic, role: 'glue', bar: b, chord: seg.symbol },
+      );
+    }
+  }
+
+  return out.sort((a, b) => a.tick - b.tick);
 }

@@ -1,25 +1,102 @@
-// Motor de áudio do Clube de Jazz (Quarteto / Quinteto ao vivo) no relógio único (AudioContext + Scheduler):
-// - Bateria acústica real CC0 (ride swing, chimbal 2 e 4, feathering, caixa conversando)
-// - Piano comping real CC0 (voicings abertos sem ocupar o grave)
-// - Sopros expressivos (Trompete aberto / Harmon mute, Sax Tenor, Trombone "cola")
-//   com articulações humanas: Scoop, Fall, Rip, fp/Swell, Staccato/Marcato e Ghost
-// - Ambiente de Clube (volume independente, murmúrio acolhedor de barzinho em Web Audio)
-// - Guia de Baixo (MUDO por padrão — espaço 100% livre para o aluno)
-// - Trading Fours (4x4) agendado na virada exata do próximo compasso
-import { barTicks, beatTicks, secPerTick, swingTick } from '../core/music';
+// Motor de áudio do Palco Ao Vivo (Clube de Jazz & Gospel Pentecostal) no relógio único (AudioContext + Scheduler):
+// Arquitetura em 3 camadas:
+//   1) InstrumentEngine + BandAudioGraph: 7 canais independentes (Trompete, Trombone, Sax, Teclado, Guitarra, Baixo, Bateria)
+//      com HPF permanente, pan, trava de tessitura MIDI (concert pitch C4 = 60), swing dinâmico por BPM e rampas sem clique (20-60 ms).
+//   2) ArrangementEngine: 10 presets ao vivo (5 Jazz + 5 Gospel) quantizados na cabeça do próximo compasso,
+//      regra anti-colisão Piano x Guitarra, salvaguarda LH_BASS_FALLBACK e HUMAN_TAKEOVER.
+//   3) SpotlightEngine: "Passa a Bola" em Jazz (Trading Fours direcionado com Tempo Aberto / Stop-Time / Break Total
+//      e Só Bateria com chamada no tempo 4 do comp. 4) e Gospel Spotlight (vamp 2/4 comp. com energia, Leslie, palm smear e chops).
+import { PPQ, barTicks, beatTicks, mod, secPerTick, swingTick } from '../core/music';
 import { Scheduler } from '../core/scheduler';
 import {
-  HornEvent, JazzTheme,
-  buildJazzDrums, buildJazzHorns, buildJazzPianoComping, buildOptionalJazzBassGuide, soloGaps, themeSegments,
+  GOSPEL_THEMES,
+  HornArtic,
+  HornEvent,
+  JazzTheme,
+  buildGospelHornPunches,
+  buildGospelKeysComping,
+  buildJazzHorns,
+  buildJazzPianoComping,
+  buildOptionalJazzBassGuide,
+  soloGaps,
+  themeSegments,
 } from '../data/jazzClub';
 import {
-  TRADING_OFF, TradingFoursState, TradingTurnInfo, armTradingFours, disarmTradingFours, hornForTurn, microTimingSec, tradingTurnAt,
+  TRADING_OFF,
+  TradingFoursState,
+  TradingTurnInfo,
+  armTradingFours,
+  disarmTradingFours,
+  tradingTurnAt,
 } from '../core/jazzValidator';
 import { TrumpetTimbre, hornArticulationPlan } from '../core/hornArticulation';
+import {
+  BAND_CHANNELS,
+  BandChannelId,
+  BandMixerState,
+  BassInstrumentMode,
+  ChannelRole,
+  InstrumentEngineConfig,
+  KeysTimbre,
+  LeslieSpeed,
+  StageStyle,
+  buildStyledGospelDrums,
+  buildStyledJazzDrums,
+  createDefaultBandMixer,
+  defaultInstrumentConfig,
+  dynamicSwingRatio,
+  effectiveChannelHpfHz,
+  enforceTessitura,
+  humanizeMicroTimingSec,
+  setChannelState,
+} from '../core/instrumentEngine';
+import {
+  BandPresetId,
+  HumanInstrument,
+  LhBassFallbackStatus,
+  QuantizedPresetState,
+  applyHumanTakeover,
+  applyPresetToMixer,
+  armPresetChange,
+  buildGuitarComping,
+  buildKeysLhBassNotes,
+  computeLhBassFallback,
+  createPresetState,
+  getPreset,
+  resolvePresetAtBar,
+} from '../core/arrangementEngine';
+import {
+  GospelSpotlightTarget,
+  SpotlightSnapshot,
+  SpotlightState,
+  TradingAccompMode,
+  TradingParticipant,
+  armGospelSpotlight,
+  armJazzSpotlight,
+  commitGospelSpotlightIfDue,
+  createSpotlightState,
+  disarmGospelSpotlight,
+  disarmJazzSpotlight,
+  evaluateSpotlightAtBar,
+  passGospelBall,
+  setGospelVampBars,
+  setJazzAccompMode,
+  setJazzTradingOrder,
+} from '../core/spotlightEngine';
+import {
+  RealizedBlockNote,
+  RingBuffer,
+  blocksFor,
+  pickNonRepeating,
+  realizeSymbolicBlock,
+} from '../core/symbolicBlocks';
 import { engine } from './engine';
-import { loadDrums, loadInstrument, midiHz, playClick, playDrum, playPitched } from './instruments';
+import { loadDrums, loadInstrument, midiHz, playClick, playDrum, playEPiano, playPitched } from './instruments';
+import { BandAudioGraph, playGuitarNote, playOrganNote, playOrganPalmSmear } from './bandGraph';
 
 export type { TrumpetTimbre };
+
+// --- Compatibilidade com a API legada (usada pelos testes existentes) ---
 export type JazzChannelId = 'drums' | 'piano' | 'horns' | 'ambience' | 'bassGuide';
 
 export interface JazzChannelState {
@@ -37,10 +114,11 @@ export const defaultJazzMix = (): JazzMix => ({
 });
 
 type ClubEv =
-  | { tick: number; kind: 'drum'; drum: string; vel: number }
-  | { tick: number; kind: 'piano'; midi: number; dur: number; vel: number }
-  | { tick: number; kind: 'horn'; ev: HornEvent }
-  | { tick: number; kind: 'bass'; midi: number; dur: number; vel: number };
+  | { tick: number; kind: 'drum'; drum: string; vel: number; flavor: 'jazz' | 'gospel' | 'gospel-tribal' | 'gospel-shout'; isBandHit?: boolean }
+  | { tick: number; kind: 'keys'; midi: number; dur: number; vel: number; layer: 'comp' | 'lh-fallback' | 'solo' | 'cue'; palmSmear?: boolean }
+  | { tick: number; kind: 'guitar'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' }
+  | { tick: number; kind: 'horn'; ev: HornEvent; layer: 'chorus' | 'spotlight' | 'punch' }
+  | { tick: number; kind: 'bass'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' | 'cue'; artic?: 'normal' | 'acento' | 'staccato' };
 
 /** Sintetizador de sopros: transcreve o plano puro de `hornArticulationPlan` para o Web Audio. */
 export function playHornNote(
@@ -61,19 +139,23 @@ export function playHornNote(
   const gSub = ctx.createGain();
   oscMain.type = 'sawtooth';
   oscSub.type = ev.inst === 'sax' ? 'square' : 'triangle';
-  gMain.gain.value = ev.inst === 'trombone' ? 0.48 : ev.inst === 'sax' ? 0.52 : 0.62;
-  gSub.gain.value = ev.inst === 'trombone' ? 0.48 : ev.inst === 'sax' ? 0.22 : trumpetMode === 'open' ? 0.3 : 0.16;
+  gMain.gain.setValueAtTime(ev.inst === 'trombone' ? 0.48 : ev.inst === 'sax' ? 0.52 : 0.62, time);
+  gSub.gain.setValueAtTime(
+    ev.inst === 'trombone' ? 0.48 : ev.inst === 'sax' ? 0.22 : trumpetMode === 'open' ? 0.3 : 0.16,
+    time,
+  );
 
   for (const o of [oscMain, oscSub]) {
     o.frequency.setValueAtTime(f0, time);
     plan.detune.forEach((p, i) =>
-      i === 0 ? o.detune.setValueAtTime(p.v, time) : o.detune.linearRampToValueAtTime(p.v, time + p.t));
+      i === 0 ? o.detune.setValueAtTime(p.v, time) : o.detune.linearRampToValueAtTime(p.v, time + p.t),
+    );
   }
 
   if (plan.vibrato) {
     const lfo = ctx.createOscillator();
     const depth = ctx.createGain();
-    lfo.frequency.value = plan.vibrato.hz;
+    lfo.frequency.setValueAtTime(plan.vibrato.hz, time);
     depth.gain.setValueAtTime(0, time);
     depth.gain.linearRampToValueAtTime(plan.vibrato.cents, time + 0.25);
     lfo.connect(depth);
@@ -85,20 +167,21 @@ export function playHornNote(
 
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
-  hp.frequency.value = plan.highpass;
+  hp.frequency.setValueAtTime(plan.highpass, time);
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
   lp.frequency.setValueAtTime(plan.lowpass * 0.65, time);
   lp.frequency.linearRampToValueAtTime(plan.lowpass, time + Math.min(0.08, plan.dur * 0.3));
   const form = ctx.createBiquadFilter();
   form.type = 'peaking';
-  form.frequency.value = plan.peak.hz;
-  form.Q.value = plan.peak.q;
-  form.gain.value = plan.peak.db;
+  form.frequency.setValueAtTime(plan.peak.hz, time);
+  form.Q.setValueAtTime(plan.peak.q, time);
+  form.gain.setValueAtTime(plan.peak.db, time);
 
   const env = ctx.createGain();
   plan.gain.forEach((p, i) =>
-    i === 0 ? env.gain.setValueAtTime(p.v, time) : env.gain.linearRampToValueAtTime(p.v, time + p.t));
+    i === 0 ? env.gain.setValueAtTime(p.v, time) : env.gain.linearRampToValueAtTime(p.v, time + p.t),
+  );
 
   oscMain.connect(gMain).connect(hp);
   oscSub.connect(gSub).connect(hp);
@@ -112,7 +195,6 @@ export function playHornNote(
 
 /** Cria um loop sutil de "Clima de Barzinho / Clube de Jazz" 100% em Web Audio (zero direitos autorais). */
 function startClubAmbience(ctx: AudioContext, dest: AudioNode): () => void {
-  // Ruído marrom/rosa filtrado + modulação lenta simulando conversa distante e sala acolhedora de madeira
   const seconds = 8;
   const len = ctx.sampleRate * seconds;
   const fade = Math.floor(ctx.sampleRate * 0.25);
@@ -127,7 +209,6 @@ function startClubAmbience(ctx: AudioContext, dest: AudioNode): () => void {
     last = (last + 0.03 * white) / 1.03;
     raw[i] = last * 2.2;
   }
-  // Modulações com número inteiro de ciclos no loop + crossfade na emenda (sem clique)
   const w = (2 * Math.PI) / seconds;
   for (let i = 0; i < len; i++) {
     const x = i < fade ? raw[i] * (i / fade) + raw[len + i] * (1 - i / fade) : raw[i];
@@ -150,7 +231,7 @@ function startClubAmbience(ctx: AudioContext, dest: AudioNode): () => void {
 
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
-  hp.frequency.value = 280; // deixa o grave livre para o baixo do aluno
+  hp.frequency.value = 280;
 
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, ctx.currentTime);
@@ -162,10 +243,18 @@ function startClubAmbience(ctx: AudioContext, dest: AudioNode): () => void {
   return () => {
     try {
       const now = ctx.currentTime;
-      g.gain.setTargetAtTime(0.0001, now, 0.08);
-      src.stop(now + 0.35);
-      setTimeout(() => { src.disconnect(); bp.disconnect(); hp.disconnect(); lp.disconnect(); g.disconnect(); }, 450);
-    } catch { /* já parado */ }
+      g.gain.setTargetAtTime(0.0001, now, 0.025);
+      src.stop(now + 0.25);
+      setTimeout(() => {
+        src.disconnect();
+        bp.disconnect();
+        hp.disconnect();
+        lp.disconnect();
+        g.disconnect();
+      }, 350);
+    } catch {
+      /* já parado */
+    }
   };
 }
 
@@ -181,96 +270,323 @@ export interface JazzClubPosition {
   chorus: number;
   soloist: 'trumpet' | 'sax';
   trading: TradingTurnInfo;
+  style: StageStyle;
+  bpm: number;
+  swingRatio: number;
+  presetState: QuantizedPresetState;
+  spotlight: SpotlightSnapshot;
+  lhFallback: LhBassFallbackStatus;
+}
+
+function seededRand(seed: number) {
+  let a = (seed >>> 0) || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 export class JazzClubEngine {
-  private gains: Record<JazzChannelId, GainNode> | null = null;
-  private bus: Record<JazzChannelId, GainNode> | null = null;
+  private graph: BandAudioGraph | null = null;
   private worker: Worker | null = null;
   private sched = new Scheduler<ClubEv>();
   private stopAmbience: (() => void) | null = null;
 
   private theme: JazzTheme | null = null;
-  private mix: JazzMix = defaultJazzMix();
-  private bpm = 116;
-  private trumpetMode: TrumpetTimbre = 'harmon';
+  private style: StageStyle = 'jazz';
+  private bandMixer: BandMixerState = createDefaultBandMixer(true);
+  private ambienceState: JazzChannelState = { volume: 0.25, mute: false };
+  private instConfig: InstrumentEngineConfig = defaultInstrumentConfig();
+  private humanPlaysBass = true;
+  private presetState: QuantizedPresetState = createPresetState('jazz-tutti');
+  private spotlightState: SpotlightState = createSpotlightState('jazz');
   private tradingState: TradingFoursState = TRADING_OFF;
+
+  private ringBuffers: Record<BandChannelId, RingBuffer<string>> = {
+    trumpet: new RingBuffer<string>(3),
+    trombone: new RingBuffer<string>(3),
+    sax: new RingBuffer<string>(3),
+    keys: new RingBuffer<string>(3),
+    guitar: new RingBuffer<string>(3),
+    bass: new RingBuffer<string>(3),
+    drums: new RingBuffer<string>(3),
+  };
+
+  private bpm = 116;
   private chorus = 0;
   private soloist: 'trumpet' | 'sax' = 'trumpet';
   private seed = 1;
   private token = 0;
   private uiTimers: number[] = [];
+  private lastAppliedBar = -1;
   playing = false;
 
   onChorusComplete: ((finishedChorus: number) => void) | null = null;
+  onStateChange: (() => void) | null = null;
 
   private async ensureAudio(): Promise<AudioContext> {
     await engine.init();
     const ctx = engine.ctx!;
-    if (!this.gains) {
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -10;
-      comp.ratio.value = 3;
-      comp.connect(ctx.destination);
-      const ids: JazzChannelId[] = ['drums', 'piano', 'horns', 'ambience', 'bassGuide'];
-      this.gains = Object.fromEntries(ids.map(id => {
-        const g = ctx.createGain();
-        g.connect(comp);
-        return [id, g];
-      })) as Record<JazzChannelId, GainNode>;
-      this.setMix(this.mix);
+    if (!this.graph) {
+      this.graph = new BandAudioGraph(ctx, this.bandMixer, this.ambienceState.mute ? 0 : this.ambienceState.volume);
       const src = 'let t;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),25)}';
       this.worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
       this.worker.onmessage = () => this.schedule();
     }
     await Promise.all([
-      loadDrums(ctx, ['ride', 'hat', 'kick', 'snare', 'rim']),
+      loadDrums(ctx, ['ride', 'hat', 'hat_open', 'kick', 'snare', 'rim', 'tom', 'htom', 'crash']),
       loadInstrument(ctx, 'piano'),
+      loadInstrument(ctx, 'double-bass'),
       loadInstrument(ctx, 'cello'),
     ]);
     return ctx;
   }
 
-  setMix(mix: JazzMix) {
-    this.mix = mix;
-    const ctx = engine.ctx;
-    if (!ctx || !this.gains) return;
-    for (const id of Object.keys(this.gains) as JazzChannelId[]) {
-      const ch = mix[id];
-      this.gains[id].gain.setTargetAtTime(ch.mute ? 0 : ch.volume, ctx.currentTime, 0.025);
+  // =========================================================================
+  // CONTROLES DO MIXER DE 7 CANAIS INDEPENDENTES + CONFIGURAÇÕES
+  // =========================================================================
+
+  getBandMixer(): BandMixerState {
+    return this.bandMixer;
+  }
+
+  getInstrumentConfig(): InstrumentEngineConfig {
+    return this.instConfig;
+  }
+
+  getAmbience(): JazzChannelState {
+    return this.ambienceState;
+  }
+
+  getHumanPlaysBass(): boolean {
+    return this.humanPlaysBass;
+  }
+
+  getPresetState(): QuantizedPresetState {
+    return this.presetState;
+  }
+
+  getSpotlightState(): SpotlightState {
+    return this.spotlightState;
+  }
+
+  getLhFallbackStatus(): LhBassFallbackStatus {
+    return computeLhBassFallback(this.bandMixer, this.humanPlaysBass);
+  }
+
+  private syncFallbackAndGraph(onlyChannel?: BandChannelId) {
+    const fb = computeLhBassFallback(this.bandMixer, this.humanPlaysBass);
+    const bassPresent = !this.bandMixer.bass.mute || this.humanPlaysBass;
+    this.instConfig = { ...this.instConfig, bassPresent, lhBassFallback: fb.active };
+
+    const keysHpf = effectiveChannelHpfHz('keys', this.instConfig);
+    const bassHpf = effectiveChannelHpfHz('bass', this.instConfig);
+    if (this.bandMixer.keys.hpfHz !== keysHpf) {
+      this.bandMixer = setChannelState(this.bandMixer, 'keys', { hpfHz: keysHpf });
+      this.graph?.applyChannel('keys', this.bandMixer.keys);
     }
+    if (this.bandMixer.bass.hpfHz !== bassHpf) {
+      this.bandMixer = setChannelState(this.bandMixer, 'bass', { hpfHz: bassHpf });
+      this.graph?.applyChannel('bass', this.bandMixer.bass);
+    }
+    if (onlyChannel) {
+      this.graph?.applyChannel(onlyChannel, this.bandMixer[onlyChannel]);
+    } else {
+      this.graph?.applyMix(this.bandMixer);
+    }
+  }
+
+  /** Altera apenas 1 canal dos 7 de forma 100% independente (com rampa suave 20-60 ms). */
+  setBandChannel(channel: BandChannelId, patch: Partial<Omit<BandMixerState[BandChannelId], 'id'>>): BandMixerState {
+    this.bandMixer = setChannelState(this.bandMixer, channel, patch);
+    this.syncFallbackAndGraph(channel);
+    this.onStateChange?.();
+    return this.bandMixer;
+  }
+
+  setBandMixer(next: BandMixerState) {
+    this.bandMixer = next;
+    this.syncFallbackAndGraph();
+    this.onStateChange?.();
+  }
+
+  setAmbience(patch: Partial<JazzChannelState>) {
+    this.ambienceState = { ...this.ambienceState, ...patch };
+    this.graph?.setAmbience(this.ambienceState.volume, this.ambienceState.mute);
+    this.onStateChange?.();
+  }
+
+  setHumanPlaysBass(playsBass: boolean) {
+    this.humanPlaysBass = playsBass;
+    this.syncFallbackAndGraph();
+    this.onStateChange?.();
+  }
+
+  applyHumanInstrument(humanInstrument: HumanInstrument) {
+    const res = applyHumanTakeover(this.bandMixer, humanInstrument, this.instConfig.bassMode);
+    this.humanPlaysBass = res.humanPlaysBass;
+    this.bandMixer = res.mixer;
+    this.syncFallbackAndGraph();
+    this.onStateChange?.();
+  }
+
+  /** Compatibilidade com a API legada `setMix(JazzMix)`. */
+  setMix(mix: JazzMix) {
+    this.bandMixer = setChannelState(this.bandMixer, 'drums', { volume: mix.drums.volume, mute: mix.drums.mute });
+    this.bandMixer = setChannelState(this.bandMixer, 'keys', { volume: mix.piano.volume, mute: mix.piano.mute });
+    this.bandMixer = setChannelState(this.bandMixer, 'trumpet', { volume: mix.horns.volume, mute: mix.horns.mute });
+    this.bandMixer = setChannelState(this.bandMixer, 'trombone', { volume: mix.horns.volume, mute: mix.horns.mute });
+    this.bandMixer = setChannelState(this.bandMixer, 'sax', { volume: mix.horns.volume, mute: mix.horns.mute });
+    this.bandMixer = setChannelState(this.bandMixer, 'bass', { volume: mix.bassGuide.volume, mute: mix.bassGuide.mute });
+    this.ambienceState = { ...mix.ambience };
+    this.graph?.setAmbience(mix.ambience.volume, mix.ambience.mute);
+    this.syncFallbackAndGraph();
   }
 
   setTrumpetTimbre(mode: TrumpetTimbre) {
-    this.trumpetMode = mode;
+    this.instConfig = { ...this.instConfig, trumpetTimbre: mode };
+    this.onStateChange?.();
+  }
+
+  setKeysTimbre(timbre: KeysTimbre) {
+    this.instConfig = { ...this.instConfig, keysTimbre: timbre };
+    this.onStateChange?.();
+  }
+
+  setLeslieSpeed(speed: LeslieSpeed) {
+    this.instConfig = { ...this.instConfig, leslieSpeed: speed };
+    this.onStateChange?.();
+  }
+
+  setBassMode(mode: BassInstrumentMode) {
+    this.instConfig = { ...this.instConfig, bassMode: mode };
+    this.syncFallbackAndGraph('bass');
+    this.onStateChange?.();
   }
 
   setBpm(nextBpm: number) {
-    this.bpm = Math.max(52, Math.min(210, Math.round(nextBpm)));
+    this.bpm = Math.max(52, Math.min(220, Math.round(nextBpm)));
     if (this.playing && this.theme) {
       this.sched.update(this.buildPlanForChorus(this.theme, this.chorus), beatTicks(this.theme.meter));
     }
+    this.onStateChange?.();
   }
 
-  /** Dispara ou encerra o modo Conversa (Trading Fours 4x4) na virada de um compasso ainda não agendado. */
+  // =========================================================================
+  // PRESETS AO VIVO (QUANTIZADOS NA CABEÇA DO PRÓXIMO COMPASSO)
+  // =========================================================================
+
+  armPreset(presetId: BandPresetId): QuantizedPresetState {
+    if (!this.playing || !this.theme) {
+      this.presetState = { activePresetId: presetId, pendingPresetId: null, effectiveBar: -1 };
+      this.applyPresetImmediately(presetId);
+      return this.presetState;
+    }
+    const { unrolledTick } = this.position();
+    const barLen = barTicks(this.theme.meter);
+    this.presetState = armPresetChange(this.presetState, presetId, unrolledTick, barLen, this.sched.scheduledTo);
+    this.onStateChange?.();
+    return this.presetState;
+  }
+
+  private applyPresetImmediately(presetId: BandPresetId) {
+    const preset = getPreset(presetId);
+    const keepBassMuted = this.humanPlaysBass && this.bandMixer.bass.mute;
+    this.bandMixer = applyPresetToMixer(this.bandMixer, preset, {
+      keepBassMutedForStudent: keepBassMuted,
+      bassMode: this.instConfig.bassMode,
+      lhBassFallback: false,
+    });
+    if (preset.trumpetTimbre) this.instConfig = { ...this.instConfig, trumpetTimbre: preset.trumpetTimbre };
+    if (preset.keysTimbre) this.instConfig = { ...this.instConfig, keysTimbre: preset.keysTimbre };
+    if (preset.leslieSpeed) this.instConfig = { ...this.instConfig, leslieSpeed: preset.leslieSpeed };
+    this.syncFallbackAndGraph();
+    this.onStateChange?.();
+  }
+
+  // =========================================================================
+  // PASSA A BOLA (SPOTLIGHT ENGINE — JAZZ & GOSPEL)
+  // =========================================================================
+
+  setJazzTradingOrder(order: TradingParticipant[]) {
+    this.spotlightState = setJazzTradingOrder(this.spotlightState, order);
+    this.onStateChange?.();
+  }
+
+  setJazzAccompMode(mode: TradingAccompMode) {
+    this.spotlightState = setJazzAccompMode(this.spotlightState, mode);
+    this.onStateChange?.();
+  }
+
+  setGospelVampBars(vampBars: 2 | 4) {
+    this.spotlightState = setGospelVampBars(this.spotlightState, vampBars);
+    this.onStateChange?.();
+  }
+
+  /** Dispara ou encerra o Passa a Bola (Trading Fours no Jazz, Gospel Spotlight no Gospel) na cabeça do próximo compasso. */
   toggleTradingFours(): TradingFoursState {
     if (!this.theme || !this.playing) return TRADING_OFF;
     const { unrolledTick } = this.position();
     const bar = barTicks(this.theme.meter);
+
+    if (this.style === 'gospel') {
+      if (this.spotlightState.gospel.enabled && this.spotlightState.gospel.endBar === undefined) {
+        this.spotlightState = disarmGospelSpotlight(this.spotlightState, unrolledTick, bar, this.sched.scheduledTo);
+      } else {
+        this.spotlightState = armGospelSpotlight(this.spotlightState, unrolledTick, bar, this.sched.scheduledTo);
+      }
+      this.onStateChange?.();
+      return TRADING_OFF;
+    }
+
     const state = this.tradingState;
     const ending = state.endBar !== undefined && Math.floor(unrolledTick / bar) < state.endBar;
-    this.tradingState = state.enabled && state.endBar === undefined
-      ? disarmTradingFours(state, unrolledTick, bar, this.sched.scheduledTo)
-      : ending
-        ? { enabled: true, startBar: state.startBar } // desiste de encerrar
-        : armTradingFours(unrolledTick, bar, this.sched.scheduledTo);
+    if (state.enabled && state.endBar === undefined) {
+      this.tradingState = disarmTradingFours(state, unrolledTick, bar, this.sched.scheduledTo);
+      this.spotlightState = disarmJazzSpotlight(this.spotlightState, unrolledTick, bar, this.sched.scheduledTo);
+    } else if (ending) {
+      this.tradingState = { enabled: true, startBar: state.startBar };
+      this.spotlightState = {
+        ...this.spotlightState,
+        jazz: { ...this.spotlightState.jazz, enabled: true, endBar: undefined },
+      };
+    } else {
+      this.tradingState = armTradingFours(unrolledTick, bar, this.sched.scheduledTo);
+      this.spotlightState = armJazzSpotlight(this.spotlightState, unrolledTick, bar, this.sched.scheduledTo);
+    }
+    this.onStateChange?.();
     return this.tradingState;
   }
 
   /** Só arma (gesto do punho): nunca encerra uma conversa em andamento. */
   armTradingFoursNow(): TradingFoursState {
+    if (this.style === 'gospel') {
+      this.passGospelSpotlight();
+      return TRADING_OFF;
+    }
     if (this.tradingState.enabled && this.tradingState.endBar === undefined) return this.tradingState;
     return this.toggleTradingFours();
+  }
+
+  /** Botão "Passar a Bola" no Gospel: arma o próximo (ou alvo escolhido) na cabeça do próximo bloco de vamp. */
+  passGospelSpotlight(target?: GospelSpotlightTarget): SpotlightState {
+    if (!this.theme || !this.playing) return this.spotlightState;
+    const { unrolledTick } = this.position();
+    const bar = barTicks(this.theme.meter);
+    this.spotlightState = passGospelBall(this.spotlightState, unrolledTick, bar, this.sched.scheduledTo, target);
+    this.onStateChange?.();
+    return this.spotlightState;
+  }
+
+  stopGospelSpotlight(): SpotlightState {
+    if (!this.theme || !this.playing) return this.spotlightState;
+    const { unrolledTick } = this.position();
+    const bar = barTicks(this.theme.meter);
+    this.spotlightState = disarmGospelSpotlight(this.spotlightState, unrolledTick, bar, this.sched.scheduledTo);
+    this.onStateChange?.();
+    return this.spotlightState;
   }
 
   getTradingState(): TradingFoursState {
@@ -286,38 +602,201 @@ export class JazzClubEngine {
     return t < t0 && this.sched.pass === 0 ? (t - t0) / this.sched.tempo : this.sched.unrolledAt(t);
   }
 
-  private newBus(ctx: AudioContext) {
-    if (this.bus) {
-      const old = this.bus;
-      for (const g of Object.values(old)) g.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
-      setTimeout(() => Object.values(old).forEach(g => g.disconnect()), 150);
+  // =========================================================================
+  // CONSTRUÇÃO DO PLANO DO CHORUS (HÍBRIDO: ALGORÍTMICO + BLOCOS SIMBÓLICOS)
+  // =========================================================================
+
+  private buildSpotlightBlocksForChorus(theme: JazzTheme, chorusIdx: number): ClubEv[] {
+    const segs = themeSegments(theme);
+    const style: StageStyle = theme.style ?? 'jazz';
+    const rand = seededRand((this.seed + 3) * 1427 + chorusIdx * 401);
+    const out: ClubEv[] = [];
+    const blockStep = style === 'gospel' ? 2 : 4;
+
+    const channelsToBuild: BandChannelId[] =
+      style === 'gospel' ? ['keys', 'guitar', 'bass'] : ['trumpet', 'trombone', 'sax'];
+
+    for (const ch of channelsToBuild) {
+      const pool = blocksFor(ch, style).filter(b => b.kind === 'solo-4bar' || b.kind === 'solo-2bar');
+      if (!pool.length) continue;
+
+      for (let b = 0; b < theme.bars;) {
+        const block = pickNonRepeating(pool, this.ringBuffers[ch], rand);
+        const realized: RealizedBlockNote[] = realizeSymbolicBlock(block, segs, b, theme.meter, 'SOLO', this.bpm, {
+          bassMode: this.instConfig.bassMode,
+          bassPresent: this.instConfig.bassPresent,
+          lhBassFallback: false,
+          salt: chorusIdx * 31 + b,
+        });
+        for (const n of realized) {
+          if (n.tick >= theme.bars * barTicks(theme.meter)) continue;
+          if (ch === 'trumpet' || ch === 'trombone' || ch === 'sax') {
+            const artic: HornArtic =
+              n.artic === 'scoop' || n.artic === 'fall' || n.artic === 'doit' || n.artic === 'rip' ||
+              n.artic === 'swell' || n.artic === 'staccato' || n.artic === 'marcato' || n.artic === 'ghost'
+                ? n.artic
+                : 'normal';
+            out.push({
+              tick: n.tick,
+              kind: 'horn',
+              layer: 'spotlight',
+              ev: {
+                tick: n.tick,
+                dur: n.dur,
+                midi: n.midi,
+                vel: n.vel,
+                inst: ch,
+                artic,
+                role: 'trading',
+                bar: Math.floor(n.tick / barTicks(theme.meter)),
+                chord: segs[0]?.symbol ?? '',
+              },
+            });
+          } else if (ch === 'keys') {
+            out.push({
+              tick: n.tick,
+              kind: 'keys',
+              midi: n.midi,
+              dur: n.dur,
+              vel: n.vel,
+              layer: 'solo',
+              palmSmear: n.palmSmear,
+            });
+          } else if (ch === 'guitar') {
+            out.push({
+              tick: n.tick,
+              kind: 'guitar',
+              midi: n.midi,
+              dur: n.dur,
+              vel: n.vel,
+              layer: 'solo',
+            });
+          } else if (ch === 'bass') {
+            out.push({
+              tick: n.tick,
+              kind: 'bass',
+              midi: n.midi,
+              dur: n.dur,
+              vel: n.vel,
+              layer: 'solo',
+              artic: n.artic === 'slap' ? 'acento' : 'normal',
+            });
+          }
+        }
+        b += Math.max(blockStep, block.bars);
+      }
     }
-    const ids: JazzChannelId[] = ['drums', 'piano', 'horns', 'ambience', 'bassGuide'];
-    this.bus = Object.fromEntries(ids.map(id => {
-      const g = ctx.createGain();
-      g.connect(this.gains![id]);
-      return [id, g];
-    })) as Record<JazzChannelId, GainNode>;
+
+    return out;
+  }
+
+  private buildDrumSoloReturnCues(theme: JazzTheme): ClubEv[] {
+    // Chamada no tempo 4 de todo compasso (filtrada no schedule apenas para barInBlock === 4 do turno Só Bateria)
+    const segs = themeSegments(theme);
+    const barLen = barTicks(theme.meter);
+    const out: ClubEv[] = [];
+    for (let b = 0; b < theme.bars; b++) {
+      const tick = b * barLen + 3 * PPQ; // tempo 4
+      const seg = segs.find(s => tick >= s.start && tick < s.end) ?? segs[0];
+      const rootPc = seg ? mod(seg.chord.root.letter === 0 ? 0 : 0, 12) : 0;
+      void rootPc;
+      const bassNotes = buildKeysLhBassNotes([seg], theme.meter);
+      const cueBassMidi = enforceTessitura('bass', bassNotes[0]?.midi ?? 40, 'COMP', {
+        bassMode: this.instConfig.bassMode,
+      });
+      const cueKeyMidi = enforceTessitura('keys', cueBassMidi + 24, 'COMP');
+      out.push(
+        { tick, kind: 'bass', midi: cueBassMidi, dur: Math.round(PPQ * 0.45), vel: 0.78, layer: 'cue', artic: 'acento' },
+        { tick, kind: 'keys', midi: cueKeyMidi, dur: Math.round(PPQ * 0.45), vel: 0.7, layer: 'cue' },
+        { tick, kind: 'keys', midi: enforceTessitura('keys', cueKeyMidi + 4, 'COMP'), dur: Math.round(PPQ * 0.45), vel: 0.65, layer: 'cue' },
+      );
+    }
+    return out;
   }
 
   private buildPlanForChorus(theme: JazzTheme, chorusIdx: number) {
     const segs = themeSegments(theme);
+    const style: StageStyle = theme.style ?? 'jazz';
+    const totalTicks = theme.bars * barTicks(theme.meter);
+
     const { soloist, events: hornEvs } = buildJazzHorns(segs, theme.meter, chorusIdx, this.seed);
-    const gaps = soloGaps(hornEvs, theme.bars * barTicks(theme.meter));
-    const drumHits = buildJazzDrums(theme.bars, theme.meter, this.seed + chorusIdx, gaps);
-    const pianoNotes = buildJazzPianoComping(segs, theme.meter, this.seed + chorusIdx);
-    const bassNotes = buildOptionalJazzBassGuide(theme, this.seed + chorusIdx);
     this.soloist = soloist;
+    const gaps = soloGaps(hornEvs, totalTicks);
+
+    // Bateria calibrada por hierarquia de estilo
+    const jazzDrums = buildStyledJazzDrums(theme.bars, theme.meter, this.seed + chorusIdx, gaps, 1);
+    const gospelGrooveDrums = buildStyledGospelDrums(theme.bars, theme.meter, this.seed + chorusIdx, {
+      tribal: false,
+      shout: false,
+      energy: 3,
+    });
+    const gospelTribalDrums = buildStyledGospelDrums(theme.bars, theme.meter, this.seed + chorusIdx + 17, {
+      tribal: true,
+      shout: false,
+      energy: 4,
+    });
+    const gospelShoutDrums = buildStyledGospelDrums(theme.bars, theme.meter, this.seed + chorusIdx + 31, {
+      tribal: false,
+      shout: true,
+      energy: 5,
+    });
+
+    // Teclado (rootless >= 52) + camada LH_BASS_FALLBACK (tocada só quando fallback estiver ativo)
+    const keysComp =
+      style === 'gospel'
+        ? buildGospelKeysComping(segs, theme.meter, this.seed + chorusIdx, false)
+        : buildJazzPianoComping(segs, theme.meter, this.seed + chorusIdx);
+    const keysLh = buildKeysLhBassNotes(segs, theme.meter);
+
+    // Guitarra com regra anti-colisão Piano x Guitarra na faixa 48–64
+    const guitarComp = buildGuitarComping(segs, theme.meter, style, keysComp, true, this.seed + chorusIdx);
+
+    // Baixo algorítmico adaptável em tempo real
+    const bassNotes = buildOptionalJazzBassGuide(theme, this.seed + chorusIdx).map(n => ({
+      ...n,
+      midi: enforceTessitura('bass', n.midi, 'COMP', {
+        bassMode: this.instConfig.bassMode,
+        walking: style === 'jazz',
+        bassPresent: false,
+      }),
+    }));
+
+    // Punches de metais para Gospel Shout
+    const gospelPunches = style === 'gospel' ? buildGospelHornPunches(segs, theme.meter, this.seed + chorusIdx) : [];
+
+    // Blocos simbólicos pré-validados com Ring Buffer anti-repetição (N = 3)
+    const spotlightBlocks = this.buildSpotlightBlocksForChorus(theme, chorusIdx);
+
+    // Chamadas de devolução (Só Bateria comp. 4 tempo 4)
+    const returnCues = this.buildDrumSoloReturnCues(theme);
+
+    const drumEvents: ClubEv[] =
+      style === 'gospel'
+        ? [
+            ...gospelGrooveDrums.map(d => ({ tick: d.tick, kind: 'drum' as const, drum: d.drum, vel: d.vel, flavor: 'gospel' as const, isBandHit: d.isBandHit })),
+            ...gospelTribalDrums.map(d => ({ tick: d.tick, kind: 'drum' as const, drum: d.drum, vel: d.vel, flavor: 'gospel-tribal' as const, isBandHit: d.isBandHit })),
+            ...gospelShoutDrums.map(d => ({ tick: d.tick, kind: 'drum' as const, drum: d.drum, vel: d.vel, flavor: 'gospel-shout' as const, isBandHit: d.isBandHit })),
+          ]
+        : jazzDrums.map(d => ({ tick: d.tick, kind: 'drum' as const, drum: d.drum, vel: d.vel, flavor: 'jazz' as const, isBandHit: d.isBandHit }));
 
     const events: ClubEv[] = [
-      ...drumHits.map(d => ({ tick: d.tick, kind: 'drum' as const, drum: d.drum, vel: d.vel })),
-      ...pianoNotes.map(k => ({ tick: k.tick, kind: 'piano' as const, midi: k.midi, dur: k.dur, vel: k.vel })),
-      ...hornEvs.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h })),
-      ...bassNotes.map(b => ({ tick: b.tick, kind: 'bass' as const, midi: b.midi, dur: b.dur, vel: b.vel })),
+      ...drumEvents,
+      ...keysComp.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'comp' as const })),
+      ...keysLh.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'lh-fallback' as const })),
+      ...guitarComp.map(g => ({ tick: g.tick, kind: 'guitar' as const, midi: g.midi, dur: g.dur, vel: g.vel, layer: 'comp' as const })),
+      ...hornEvs.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'chorus' as const })),
+      ...gospelPunches.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'punch' as const })),
+      ...bassNotes.map(b => ({ tick: b.tick, kind: 'bass' as const, midi: b.midi, dur: b.dur, vel: b.vel, layer: 'comp' as const })),
+      ...spotlightBlocks,
+      ...returnCues,
     ].sort((a, b) => a.tick - b.tick);
 
     return { events, spt: secPerTick(this.bpm, theme.meter) };
   }
+
+  // =========================================================================
+  // TRANSPORTE (START / STOP / POSITION / LOOKAHEAD SCHEDULER)
+  // =========================================================================
 
   async start(theme: JazzTheme, bpm: number, countIn = true): Promise<void> {
     engine.stopPreview();
@@ -329,13 +808,25 @@ export class JazzClubEngine {
     if (my !== this.token) return;
 
     this.theme = theme;
-    this.bpm = bpm;
+    this.style = theme.style ?? 'jazz';
+    this.bpm = Math.max(52, Math.min(220, Math.round(bpm)));
     this.chorus = 0;
     this.tradingState = TRADING_OFF;
+    this.spotlightState = { ...createSpotlightState(this.style), jazz: { ...this.spotlightState.jazz, enabled: false, startBar: -1, endBar: undefined }, gospel: { ...this.spotlightState.gospel, enabled: false, startBar: -1, endBar: undefined, pendingIndex: null, pendingEffectiveBar: -1 } };
+    this.lastAppliedBar = -1;
     this.seed = (this.seed % 997) + 1;
 
-    this.newBus(ctx);
-    this.stopAmbience = startClubAmbience(ctx, this.bus!.ambience);
+    // Garante que o preset ativo combina com o estilo do tema
+    const currentPreset = getPreset(this.presetState.activePresetId);
+    if (currentPreset.style !== this.style) {
+      const defPreset: BandPresetId = this.style === 'gospel' ? 'gospel-groove' : 'jazz-tutti';
+      this.presetState = createPresetState(defPreset);
+      this.applyPresetImmediately(defPreset);
+    }
+
+    this.graph!.resetSessionInputs();
+    this.syncFallbackAndGraph();
+    this.stopAmbience = startClubAmbience(ctx, this.graph!.ambienceInput);
 
     const bar = barTicks(theme.meter);
     const totalTicks = theme.bars * bar;
@@ -343,9 +834,8 @@ export class JazzClubEngine {
     const now = ctx.currentTime + 0.08;
 
     if (countIn) {
-      // Contagem jazz: 1 · 2 · 3 · 4 no aro/clique
       for (let i = 0; i < 4; i++) {
-        playClick(ctx, this.bus!.drums, i === 0 ? 'um' : 'tempo', now + i * beatTicks(theme.meter) * spt);
+        playClick(ctx, this.graph!.channels.drums.input, i === 0 ? 'um' : 'tempo', now + i * beatTicks(theme.meter) * spt);
       }
     }
     const startAt = now + (countIn ? bar * spt : 0);
@@ -356,9 +846,11 @@ export class JazzClubEngine {
     this.sched.onBoundary = (pass, audibleAt) => {
       const finished = pass - 1;
       const delayMs = Math.max(0, (audibleAt - ctx.currentTime) * 1000);
-      this.uiTimers.push(window.setTimeout(() => {
-        if (this.playing) this.onChorusComplete?.(finished);
-      }, delayMs));
+      this.uiTimers.push(
+        window.setTimeout(() => {
+          if (this.playing) this.onChorusComplete?.(finished);
+        }, delayMs),
+      );
       this.chorus = pass;
       return this.buildPlanForChorus(theme, pass);
     };
@@ -366,21 +858,35 @@ export class JazzClubEngine {
     this.playing = true;
     this.schedule();
     this.worker!.postMessage(1);
+    this.onStateChange?.();
   }
 
   stop() {
     this.token++;
     this.playing = false;
     this.tradingState = TRADING_OFF;
+    this.spotlightState = {
+      ...this.spotlightState,
+      jazz: { ...this.spotlightState.jazz, enabled: false, startBar: -1, endBar: undefined },
+      gospel: { ...this.spotlightState.gospel, enabled: false, startBar: -1, endBar: undefined, pendingIndex: null, pendingEffectiveBar: -1 },
+    };
+    this.presetState = { ...this.presetState, pendingPresetId: null, effectiveBar: -1 };
     this.worker?.postMessage(0);
     this.uiTimers.forEach(clearTimeout);
     this.uiTimers = [];
     this.stopAmbience?.();
     this.stopAmbience = null;
-    if (engine.ctx && this.bus) this.newBus(engine.ctx);
+    if (engine.ctx && this.graph) {
+      this.graph.silenceAllSmooth(0.03);
+    }
+    this.onStateChange?.();
   }
 
   position(): JazzClubPosition {
+    const activePreset = getPreset(this.presetState.activePresetId);
+    const swing = this.style === 'gospel' ? 0.5 : dynamicSwingRatio(this.bpm);
+    const lhFallback = this.getLhFallbackStatus();
+
     if (!this.playing || !this.theme || !engine.ctx) {
       return {
         playing: false,
@@ -392,6 +898,12 @@ export class JazzClubEngine {
         chorus: 0,
         soloist: this.soloist,
         trading: tradingTurnAt(0, this.tradingState),
+        style: this.style,
+        bpm: this.bpm,
+        swingRatio: swing,
+        presetState: this.presetState,
+        spotlight: evaluateSpotlightAtBar(0, this.spotlightState, activePreset.roles),
+        lhFallback,
       };
     }
     const latency = engine.ctx.outputLatency || engine.ctx.baseLatency || 0;
@@ -404,6 +916,10 @@ export class JazzClubEngine {
     const unrolledBar = Math.floor(unrolledTick / barLen);
     const beat = Math.floor((tick % barLen) / bt) + 1;
     const chorus = Math.floor(unrolledTick / (this.theme.bars * barLen));
+    const resolvedPreset = resolvePresetAtBar(this.presetState, unrolledBar);
+    const baseRoles = getPreset(resolvedPreset.presetId).roles;
+    const spotlight = evaluateSpotlightAtBar(unrolledBar, this.spotlightState, baseRoles);
+
     return {
       playing: true,
       tick,
@@ -414,38 +930,210 @@ export class JazzClubEngine {
       chorus,
       soloist: chorus % 2 === 0 ? 'trumpet' : 'sax',
       trading: tradingTurnAt(unrolledBar, this.tradingState),
+      style: this.style,
+      bpm: this.bpm,
+      swingRatio: swing,
+      presetState: this.presetState,
+      spotlight,
+      lhFallback,
     };
   }
 
   private schedule() {
-    if (!this.playing || !this.theme || !engine.ctx || !this.bus) return;
+    if (!this.playing || !this.theme || !engine.ctx || !this.graph) return;
     const ctx = engine.ctx;
     const theme = this.theme;
     const barLen = barTicks(theme.meter);
     const horizon = ctx.currentTime + LOOKAHEAD;
+    const style: StageStyle = theme.style ?? 'jazz';
+    const swingRatio = style === 'gospel' ? theme.swing : dynamicSwingRatio(this.bpm);
 
     this.sched.advance(horizon, ({ ev, at, time, spt }) => {
-      const swung = time + (swingTick(ev.tick, theme.swing, theme.meter) - ev.tick) * spt;
-      const when = Math.max(ctx.currentTime, swung);
       const unrolledBar = Math.floor(at / barLen);
-      const trade = tradingTurnAt(unrolledBar, this.tradingState);
+      const inBar = mod(Math.round(at), barLen);
+      const isDownbeat = inBar === 0;
 
+      // Efetiva trocas de preset e spotlight estritamente na cabeça do compasso
+      if (unrolledBar !== this.lastAppliedBar) {
+        this.lastAppliedBar = unrolledBar;
+        const resolved = resolvePresetAtBar(this.presetState, unrolledBar);
+        if (resolved.justSwitched) {
+          this.presetState = resolved.nextState;
+          this.applyPresetImmediately(resolved.presetId);
+        }
+        const prevSpot = this.spotlightState;
+        this.spotlightState = commitGospelSpotlightIfDue(this.spotlightState, unrolledBar);
+        if (this.spotlightState !== prevSpot) {
+          this.onStateChange?.();
+        }
+      }
+
+      const activePreset = getPreset(this.presetState.activePresetId);
+      const spot = evaluateSpotlightAtBar(unrolledBar, this.spotlightState, activePreset.roles);
+      const effRoles = spot.active ? spot.roles : this.getEffectiveMixerRoles();
+      const lhFallbackActive = this.instConfig.lhBassFallback;
+      const leslie: LeslieSpeed = spot.active && style === 'gospel' ? spot.leslieSpeed : this.instConfig.leslieSpeed;
+
+      const swung = time + (swingTick(ev.tick, swingRatio, theme.meter) - ev.tick) * spt;
+      const baseWhen = Math.max(ctx.currentTime, swung);
+
+      // ---- 1. BATERIA ----
       if (ev.kind === 'drum') {
-        // Na vez do aluno em Trading Fours, bateria mantém swing suave e limpo
-        const vel = trade.phase === 'student' && ev.drum === 'snare' ? ev.vel * 0.55 : ev.vel;
-        playDrum(ctx, this.bus!.drums, ev.drum, Math.max(ctx.currentTime, when + microTimingSec(ev.drum, at)), vel);
-      } else if (ev.kind === 'piano') {
-        const vel = trade.phase === 'student' ? ev.vel * 0.62 : ev.vel;
-        playPitched(ctx, this.bus!.piano, 'piano', ev.midi, when, ev.dur * spt, vel * 0.6);
-      } else if (ev.kind === 'horn') {
-        // Vez do aluno: sopros abrem o palco. Vez da banda: um só responde (trompete → sax → trombone)
-        const horn = hornForTurn(ev.ev, trade);
-        if (horn) playHornNote(ctx, this.bus!.horns, horn, when, horn.dur * spt, this.trumpetMode);
-      } else if (ev.kind === 'bass') {
-        playPitched(ctx, this.bus!.bassGuide, 'cello', ev.midi, when, ev.dur * spt, ev.vel);
+        if (effRoles.drums === 'MUTED' || this.bandMixer.drums.mute) return;
+        const desiredFlavor: 'jazz' | 'gospel' | 'gospel-tribal' | 'gospel-shout' =
+          style === 'jazz'
+            ? 'jazz'
+            : spot.active && spot.gospelTarget === 'drums'
+              ? 'gospel-tribal'
+              : spot.active && spot.gospelTarget === 'shout'
+                ? 'gospel-shout'
+                : activePreset.drumFlavor === 'gospel-tribal'
+                  ? 'gospel-tribal'
+                  : activePreset.drumFlavor === 'gospel-shout'
+                    ? 'gospel-shout'
+                    : 'gospel';
+        if (ev.flavor !== desiredFlavor) return;
+
+        // Stop-Time: apenas hit no tempo 1 (kick/ride/crash)
+        if (spot.stopTime && !isDownbeat) return;
+        // Tempo Aberto: reduz caixa para densidade <= 50%
+        if (spot.active && spot.rhythmDensityCap <= 0.5 && (ev.drum === 'snare' || ev.drum === 'rim') && (inBar / PPQ) % 2 !== 0) {
+          return;
+        }
+        const scale = effRoles.drums === 'SOLO' ? 1.08 : spot.rhythmSectionScale;
+        const jitter = humanizeMicroTimingSec('drums', at, theme.meter, {
+          isBandHit: ev.isBandHit || isDownbeat,
+          drumPiece: ev.drum,
+        });
+        playDrum(ctx, this.graph!.channels.drums.input, ev.drum, Math.max(ctx.currentTime, baseWhen + jitter), Math.min(1.15, ev.vel * scale));
+        return;
+      }
+
+      // ---- 2. TECLADO / PIANO / ÓRGÃO ----
+      if (ev.kind === 'keys') {
+        if (this.bandMixer.keys.mute) return;
+        if (ev.layer === 'cue') {
+          if (!spot.drumSoloReturnCueBar) return;
+        } else {
+          if (effRoles.keys === 'MUTED' || spot.muteHarmonyAndBass) return;
+          if (ev.layer === 'lh-fallback' && !lhFallbackActive) return;
+          if (ev.layer === 'solo' && !(spot.active && style === 'gospel' && spot.gospelTarget === 'keys')) return;
+          if (ev.layer === 'comp' && spot.active && style === 'gospel' && spot.gospelTarget === 'keys') return;
+          if (spot.stopTime && !isDownbeat) return;
+          if (spot.active && spot.rhythmDensityCap <= 0.5 && !isDownbeat && ev.layer === 'comp' && inBar > PPQ * 2) return;
+        }
+
+        const roleScale = effRoles.keys === 'SOLO' ? 1.0 : effRoles.keys === 'BACKGROUND' ? 0.62 : spot.rhythmSectionScale;
+        const midi = ev.layer === 'lh-fallback'
+          ? ev.midi
+          : enforceTessitura('keys', ev.midi, effRoles.keys, { lhBassFallback: false });
+        const durSec = spot.stopTime ? Math.min(0.22, ev.dur * spt) : ev.dur * spt;
+        const jitter = humanizeMicroTimingSec('keys', at, theme.meter, { isBandHit: isDownbeat });
+        const when = Math.max(ctx.currentTime, baseWhen + jitter);
+        const vel = Math.min(1, ev.vel * roleScale);
+
+        if (this.instConfig.keysTimbre === 'organ' || (style === 'gospel' && ev.layer === 'solo')) {
+          if (ev.palmSmear && isDownbeat) {
+            playOrganPalmSmear(ctx, this.graph!.channels.keys.input, midi, when, vel, leslie);
+          }
+          playOrganNote(ctx, this.graph!.channels.keys.input, midi, when, durSec, vel, leslie);
+        } else if (this.instConfig.keysTimbre === 'epiano') {
+          playEPiano(ctx, this.graph!.channels.keys.input, midi, when, durSec, vel);
+        } else {
+          playPitched(ctx, this.graph!.channels.keys.input, 'piano', midi, when, durSec, vel * 0.68);
+        }
+        return;
+      }
+
+      // ---- 3. GUITARRA ----
+      if (ev.kind === 'guitar') {
+        if (this.bandMixer.guitar.mute || effRoles.guitar === 'MUTED' || spot.muteHarmonyAndBass) return;
+        if (ev.layer === 'solo' && !(spot.active && style === 'gospel' && spot.gospelTarget === 'guitar')) return;
+        if (ev.layer === 'comp' && spot.active && style === 'gospel' && spot.gospelTarget === 'guitar') return;
+        if (spot.stopTime && !isDownbeat) return;
+        if (spot.active && spot.rhythmDensityCap <= 0.5 && ev.layer === 'comp' && inBar > PPQ * 2) return;
+
+        const roleScale = effRoles.guitar === 'SOLO' ? 1.05 : effRoles.guitar === 'BACKGROUND' ? 0.6 : spot.rhythmSectionScale;
+        const midi = enforceTessitura('guitar', ev.midi, effRoles.guitar);
+        const jitter = humanizeMicroTimingSec('guitar', at, theme.meter, { isBandHit: isDownbeat });
+        const durSec = spot.stopTime ? Math.min(0.2, ev.dur * spt) : ev.dur * spt;
+        playGuitarNote(ctx, this.graph!.channels.guitar.input, midi, Math.max(ctx.currentTime, baseWhen + jitter), durSec, ev.vel * roleScale, style);
+        return;
+      }
+
+      // ---- 4. SOPROS (TROMPETE, TROMBONE, SAX — CANAIS 100% INDEPENDENTES) ----
+      if (ev.kind === 'horn') {
+        const ch = ev.ev.inst; // 'trumpet' | 'trombone' | 'sax'
+        const role = effRoles[ch];
+        if (this.bandMixer[ch].mute || role === 'MUTED') return;
+
+        if (style === 'gospel') {
+          if (ev.layer !== 'punch') return;
+        } else if (spot.active) {
+          // Em Jazz Trading Fours direcionado: só fala quem é SOLO (usando blocos simbólicos curados) ou BACKGROUND (cola)
+          if (role === 'SOLO') {
+            if (ev.layer !== 'spotlight') return;
+          } else if (role === 'BACKGROUND') {
+            if (ev.layer !== 'chorus' || ev.ev.role !== 'glue') return;
+          } else {
+            return;
+          }
+        } else {
+          if (ev.layer !== 'chorus') return;
+          if (ev.ev.role === 'solo' && role !== 'SOLO') return;
+        }
+
+        const midi = enforceTessitura(ch, ev.ev.midi, role);
+        const scale = role === 'SOLO' ? 1.05 : role === 'BACKGROUND' ? 0.65 : 0.9;
+        const jitter = humanizeMicroTimingSec(ch, at, theme.meter, { isBandHit: isDownbeat });
+        const hornEv: HornEvent = { ...ev.ev, midi, vel: Math.min(1, ev.ev.vel * scale) };
+        playHornNote(ctx, this.graph!.channels[ch].input, hornEv, Math.max(ctx.currentTime, baseWhen + jitter), hornEv.dur * spt, this.instConfig.trumpetTimbre);
+        return;
+      }
+
+      // ---- 5. CONTRABAIXO / VIOLONCELO ----
+      if (ev.kind === 'bass') {
+        if (this.bandMixer.bass.mute) return;
+        if (ev.layer === 'cue') {
+          if (!spot.drumSoloReturnCueBar) return;
+        } else {
+          if (effRoles.bass === 'MUTED' || spot.muteHarmonyAndBass) return;
+          if (ev.layer === 'solo' && !(spot.active && style === 'gospel' && spot.gospelTarget === 'bass')) return;
+          if (ev.layer === 'comp' && spot.active && style === 'gospel' && spot.gospelTarget === 'bass') return;
+          if (spot.stopTime && !isDownbeat) return;
+        }
+
+        const roleScale = effRoles.bass === 'SOLO' ? 1.08 : effRoles.bass === 'BACKGROUND' ? 0.72 : spot.rhythmSectionScale;
+        const sampleInst = this.instConfig.bassMode === 'cello' ? 'cello' : 'double-bass';
+        const midi = enforceTessitura('bass', ev.midi, effRoles.bass, {
+          bassMode: this.instConfig.bassMode,
+          walking: style === 'jazz' && ev.layer === 'comp',
+          bassPresent: false,
+        });
+        const jitter = humanizeMicroTimingSec('bass', at, theme.meter, { isBandHit: isDownbeat });
+        const durSec = spot.stopTime ? Math.min(0.24, ev.dur * spt) : ev.dur * spt;
+        playPitched(
+          ctx,
+          this.graph!.channels.bass.input,
+          sampleInst,
+          midi,
+          Math.max(ctx.currentTime, baseWhen + jitter),
+          durSec,
+          Math.min(1, ev.vel * roleScale),
+          ev.artic ?? 'normal',
+        );
       }
     });
+  }
+
+  private getEffectiveMixerRoles(): Record<BandChannelId, ChannelRole> {
+    const out = {} as Record<BandChannelId, ChannelRole>;
+    for (const id of BAND_CHANNELS) {
+      out[id] = this.bandMixer[id].mute ? 'MUTED' : this.bandMixer[id].role;
+    }
+    return out;
   }
 }
 
 export const jazzEngine = new JazzClubEngine();
+export { GOSPEL_THEMES };

@@ -1736,3 +1736,122 @@ h2 > .rec { font-family: var(--font-sans); font-size: 14px; font-weight: 500; ma
     transition: none !important;
   }
 }
+
+
+/* Marco 1: Banda Independente (7 Canais), Presets ao Vivo e Passa a Bola */
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+}
+.preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 10px 12px;
+}
+.preset-btn strong { font-size: 14px; }
+.preset-btn small { font-size: 11.5px; color: var(--ink-muted); line-height: 1.3; }
+.preset-btn.armed, button.armed {
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 0 1px var(--accent-bright);
+}
+.preset-pending-tag {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+.preset-armed-badge {
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
+}
+button.spotlight-now {
+  border-color: var(--good);
+  box-shadow: 0 0 12px rgba(74, 139, 100, 0.28);
+}
+
+.mixer-7 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.strip-7 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+.strip-7.muted {
+  opacity: 0.65;
+  border-style: dashed;
+}
+.strip-7-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.strip-meta {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.strip-7-controls {
+  display: grid;
+  gap: 6px;
+}
+.strip-7-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+.strip-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.strip-extra button {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.strip-7-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.role-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-strong);
+}
+.role-pill.role-solo {
+  background: rgba(197, 106, 46, 0.28);
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
+}
+.role-pill.role-comp {
+  background: rgba(74, 139, 100, 0.22);
+  border-color: var(--good);
+  color: var(--ink);
+}
+.role-pill.role-background {
+  background: rgba(60, 138, 166, 0.22);
+  border-color: #3C8AA6;
+  color: var(--ink);
+}
+.role-pill.role-muted {
+  background: transparent;
+  color: var(--ink-dim);
+}
