@@ -13,6 +13,7 @@ import {
   midiVelToNorm,
 } from './instrumentEngine';
 import type { HornArtic } from '../data/jazzClub';
+import { GrammarNote, applyHornMelodicGrammar } from './melodicGrammar';
 
 // =========================================================================
 // RING BUFFER ANTI-REPETIÇÃO (N = 3)
@@ -133,6 +134,7 @@ export interface RealizedBlockNote {
   midiVel: number;
   channel: BandChannelId;
   artic: NonNullable<SymbolicNoteSpec['artic']>;
+  slideToMidi?: number;
   isBandHit?: boolean;
   palmSmear?: boolean;
 }
@@ -142,31 +144,30 @@ export interface RealizedBlockNote {
 // =========================================================================
 
 export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
-  // --- TROMPETE (JAZZ — 4 blocos de 2/4 compassos + anacruse) ---
+  // --- TROMPETE (JAZZ — Miles Davis / Lee Morgan / Chet Baker: motivos curtos, notas repetidas com contraste >= 10, silêncio amplo, fall) ---
   {
     id: 'tpt-jazz-bebop-arch-4',
     channel: 'trumpet',
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Arco bebop com scoop, contratempos acentuados e pausa respiratória',
+    description: 'Motivos curtos Lee Morgan com notas repetidas (scoop → staccato → marcato) e fall final',
     notes: [
-      { beatOffset: 0.5, durBeats: 1.0, degree: 'guide3', midiVel: 96, artic: 'scoop' },
-      { beatOffset: 1.5, durBeats: 0.5, degree: '5', midiVel: 74, artic: 'ghost' },
-      { beatOffset: 2.0, durBeats: 0.5, degree: '9', midiVel: 88, artic: 'normal' },
-      { beatOffset: 2.5, durBeats: 1.0, degree: 'guide7', midiVel: 102, artic: 'marcato' },
-      // pausa 3.5..4.5 (1 tempo de respiração)
-      { beatOffset: 4.5, durBeats: 0.5, degree: 'guide3', midiVel: 92, artic: 'normal' },
-      { beatOffset: 5.0, durBeats: 0.5, degree: '5', midiVel: 86, artic: 'normal' },
-      { beatOffset: 5.5, durBeats: 0.5, degree: '13', midiVel: 98, artic: 'marcato' },
-      { beatOffset: 6.0, durBeats: 1.5, degree: 'guide7', midiVel: 94, artic: 'fall' },
-      // pausa 7.5..8.5 (1 tempo de respiração)
-      { beatOffset: 8.5, durBeats: 1.0, degree: '9', midiVel: 96, artic: 'rip' },
-      { beatOffset: 9.5, durBeats: 0.5, degree: 'guide3', midiVel: 84, artic: 'normal' },
-      { beatOffset: 10.0, durBeats: 1.5, degree: '5', midiVel: 90, artic: 'swell' },
-      // pausa 11.5..12.5
-      { beatOffset: 12.5, durBeats: 0.5, degree: 'guide7', midiVel: 98, artic: 'staccato' },
-      { beatOffset: 13.0, durBeats: 1.8, degree: 'guide3', midiVel: 92, artic: 'doit' },
+      { beatOffset: 0.5, durBeats: 0.5, degree: 'guide3', midiVel: 82, artic: 'scoop' },
+      { beatOffset: 1.0, durBeats: 0.5, degree: 'guide3', midiVel: 96, artic: 'staccato' },
+      { beatOffset: 1.5, durBeats: 1.0, degree: 'guide3', midiVel: 108, artic: 'marcato' },
+      // pausa 2.5..4.5 (2 tempos de respiração)
+      { beatOffset: 4.5, durBeats: 0.5, degree: '5', midiVel: 88, artic: 'normal' },
+      { beatOffset: 5.0, durBeats: 0.5, degree: '13', midiVel: 94, artic: 'normal' },
+      { beatOffset: 5.5, durBeats: 0.5, degree: 'guide7', midiVel: 102, artic: 'marcato' },
+      { beatOffset: 6.0, durBeats: 1.25, degree: 'guide3', midiVel: 94, artic: 'fall' },
+      // pausa 7.25..9.0
+      { beatOffset: 9.0, durBeats: 0.5, degree: '9', midiVel: 84, artic: 'staccato' },
+      { beatOffset: 9.5, durBeats: 1.0, degree: '9', midiVel: 98, artic: 'marcato' },
+      { beatOffset: 10.5, durBeats: 0.75, degree: '5', midiVel: 90, artic: 'swell' },
+      // pausa 11.25..12.5
+      { beatOffset: 12.5, durBeats: 0.5, degree: 'guide7', midiVel: 96, artic: 'staccato' },
+      { beatOffset: 13.0, durBeats: 1.75, degree: 'guide3', midiVel: 94, artic: 'fall' },
     ],
   },
   {
@@ -175,15 +176,16 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Fraseado espaçoso estilo Miles com notas longas e swell',
+    description: 'Fraseado espaçoso estilo Miles Davis com notas repetidas e amplo silêncio',
     notes: [
-      { beatOffset: 1.0, durBeats: 2.0, degree: 'guide3', midiVel: 84, artic: 'swell' },
-      { beatOffset: 3.5, durBeats: 0.4, degree: '9', midiVel: 96, artic: 'staccato' },
-      // pausa comp. 2 até beat 2.5
-      { beatOffset: 5.5, durBeats: 1.8, degree: 'guide7', midiVel: 88, artic: 'scoop' },
+      { beatOffset: 1.5, durBeats: 0.5, degree: 'guide3', midiVel: 80, artic: 'scoop' },
+      { beatOffset: 2.0, durBeats: 1.25, degree: 'guide3', midiVel: 94, artic: 'swell' },
+      // pausa comp. 2 até beat 5.5
+      { beatOffset: 5.5, durBeats: 0.5, degree: 'guide7', midiVel: 84, artic: 'staccato' },
+      { beatOffset: 6.0, durBeats: 1.5, degree: 'guide7', midiVel: 98, artic: 'marcato' },
       { beatOffset: 9.5, durBeats: 0.5, degree: '5', midiVel: 92, artic: 'marcato' },
-      { beatOffset: 10.0, durBeats: 1.5, degree: 'guide3', midiVel: 86, artic: 'fall' },
-      { beatOffset: 13.5, durBeats: 1.4, degree: '9', midiVel: 90, artic: 'swell' },
+      { beatOffset: 10.0, durBeats: 1.5, degree: 'guide3', midiVel: 88, artic: 'fall' },
+      { beatOffset: 13.0, durBeats: 1.75, degree: '1', midiVel: 92, artic: 'swell' },
     ],
   },
   {
@@ -192,18 +194,17 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Chamada bluesy sincopada em 4 compassos',
+    description: 'Chamada bluesy Chet Baker / Lee Morgan começando em anacruse (beat 3.5)',
     notes: [
-      { beatOffset: 0.5, durBeats: 0.5, degree: '5', midiVel: 94, artic: 'marcato' },
-      { beatOffset: 1.0, durBeats: 0.5, degree: 'guide7', midiVel: 86, artic: 'normal' },
-      { beatOffset: 1.5, durBeats: 1.5, degree: '1', octaveShift: 1, midiVel: 100, artic: 'scoop' },
+      { beatOffset: 3.5, durBeats: 0.5, degree: '5', midiVel: 84, artic: 'staccato' },
+      { beatOffset: 4.0, durBeats: 0.5, degree: '5', midiVel: 98, artic: 'marcato' },
       { beatOffset: 4.5, durBeats: 0.5, degree: 'guide7', midiVel: 92, artic: 'normal' },
-      { beatOffset: 5.0, durBeats: 0.5, degree: '5', midiVel: 80, artic: 'ghost' },
-      { beatOffset: 5.5, durBeats: 1.5, degree: 'guide3', midiVel: 96, artic: 'fall' },
-      { beatOffset: 8.5, durBeats: 1.0, degree: '9', midiVel: 94, artic: 'marcato' },
-      { beatOffset: 9.5, durBeats: 1.5, degree: 'guide3', midiVel: 90, artic: 'swell' },
-      { beatOffset: 12.5, durBeats: 0.5, degree: '5', midiVel: 98, artic: 'staccato' },
-      { beatOffset: 13.5, durBeats: 1.5, degree: 'guide7', midiVel: 94, artic: 'doit' },
+      { beatOffset: 5.0, durBeats: 1.5, degree: 'guide3', midiVel: 96, artic: 'fall' },
+      { beatOffset: 8.5, durBeats: 0.5, degree: '9', midiVel: 84, artic: 'scoop' },
+      { beatOffset: 9.0, durBeats: 0.5, degree: '9', midiVel: 98, artic: 'staccato' },
+      { beatOffset: 9.5, durBeats: 1.5, degree: 'guide3', midiVel: 92, artic: 'swell' },
+      { beatOffset: 12.5, durBeats: 0.5, degree: '5', midiVel: 96, artic: 'staccato' },
+      { beatOffset: 13.0, durBeats: 1.75, degree: 'guide7', midiVel: 94, artic: 'fall' },
     ],
   },
   {
@@ -212,15 +213,13 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-2bar',
     bars: 2,
-    description: 'Resposta ágil de 2 compassos com encerramento em 3ª/7ª',
+    description: 'Resposta rítmica curta de 2 compassos com notas repetidas e encerramento em 3ª',
     notes: [
-      { beatOffset: 0.5, durBeats: 0.5, degree: '9', midiVel: 94, artic: 'normal' },
-      { beatOffset: 1.0, durBeats: 0.5, degree: 'guide3', midiVel: 86, artic: 'normal' },
-      { beatOffset: 1.5, durBeats: 0.5, degree: '5', midiVel: 98, artic: 'marcato' },
-      { beatOffset: 2.0, durBeats: 0.5, degree: '13', midiVel: 84, artic: 'ghost' },
-      { beatOffset: 2.5, durBeats: 1.0, degree: 'guide7', midiVel: 100, artic: 'normal' },
-      { beatOffset: 4.5, durBeats: 0.5, degree: '5', midiVel: 92, artic: 'scoop' },
-      { beatOffset: 5.0, durBeats: 1.8, degree: 'guide3', midiVel: 95, artic: 'fall' },
+      { beatOffset: 1.5, durBeats: 0.5, degree: '9', midiVel: 82, artic: 'scoop' },
+      { beatOffset: 2.0, durBeats: 0.5, degree: '9', midiVel: 96, artic: 'staccato' },
+      { beatOffset: 2.5, durBeats: 1.0, degree: 'guide7', midiVel: 106, artic: 'marcato' },
+      { beatOffset: 4.5, durBeats: 0.5, degree: '5', midiVel: 90, artic: 'normal' },
+      { beatOffset: 5.0, durBeats: 1.75, degree: 'guide3', midiVel: 96, artic: 'fall' },
     ],
   },
   {
@@ -236,30 +235,26 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     ],
   },
 
-  // --- TROMBONE (JAZZ — 4 blocos expressivos: ~68–73% frase cantável, ~27–32% respiração, slides longos de vara e scoops) ---
+  // --- TROMBONE (JAZZ — J.J. Johnson / Curtis Fuller / Slide Hampton: >= 35% notas >= 1.0 tempo, saltos 4ª/5ª/6ª, scoop, slide/slide_to, fall; densidade 66–73%) ---
   {
     id: 'tbn-jazz-jj-slide-4',
     channel: 'trombone',
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Solo melódico de trombone com slides de vara, notas sustentadas expressivas e scoops',
+    description: 'Solo melódico de trombone com slides de vara, notas longas cantáveis (>= 1.0) e saltos expressivos',
     notes: [
-      // Frase 1 (comp. 1–2): 0.5..3.5 (3.0) + respiração 3.5..4.5 (1.0) + 4.5..7.25 (2.75) -> soma 5.75
-      { beatOffset: 0.5, durBeats: 1.5, degree: 'guide3', midiVel: 96, artic: 'slide' },
-      { beatOffset: 2.0, durBeats: 0.5, degree: '5', midiVel: 90, artic: 'normal' },
-      { beatOffset: 2.5, durBeats: 0.5, degree: '6', midiVel: 88, artic: 'normal' },
-      { beatOffset: 3.0, durBeats: 0.5, degree: 'guide7', midiVel: 100, artic: 'marcato' },
-      { beatOffset: 4.5, durBeats: 1.75, degree: '9', midiVel: 98, artic: 'swell' },
-      { beatOffset: 6.25, durBeats: 0.5, degree: '5', midiVel: 88, artic: 'normal' },
-      { beatOffset: 6.75, durBeats: 0.5, degree: 'guide3', midiVel: 94, artic: 'scoop' },
-      // Respiração 7.25..8.5 (1.25) -> Frase 2 (comp. 3–4): 8.5..11.5 (3.0) + resp. 11.5..12.5 (1.0) + 12.5..15.25 (2.75) -> total 11.5 / 16 = 71.9%
-      { beatOffset: 8.5, durBeats: 1.0, degree: '1', midiVel: 92, artic: 'slide' },
-      { beatOffset: 9.5, durBeats: 0.5, degree: 'guide3', midiVel: 98, artic: 'marcato' },
-      { beatOffset: 10.0, durBeats: 1.5, degree: '5', midiVel: 96, artic: 'swell' },
-      { beatOffset: 12.5, durBeats: 0.5, degree: 'guide7', midiVel: 94, artic: 'scoop' },
-      { beatOffset: 13.0, durBeats: 0.5, degree: '9', midiVel: 90, artic: 'normal' },
-      { beatOffset: 13.5, durBeats: 1.75, degree: 'guide3', midiVel: 98, artic: 'swell' },
+      // 0.5..3.5 (3.0) + resp. 3.5..4.5 + 4.5..7.25 (2.75) + resp. 7.25..8.5 + 8.5..11.5 (3.0) + resp. 11.5..12.5 + 12.5..15.0 (2.5) = 11.25 / 16 = 70.3%
+      { beatOffset: 0.5, durBeats: 1.5, degree: 'guide3', midiVel: 96, artic: 'scoop' },
+      { beatOffset: 2.0, durBeats: 1.0, degree: 'guide7', midiVel: 92, artic: 'slide_to' },
+      { beatOffset: 3.0, durBeats: 0.5, degree: '6', midiVel: 98, artic: 'marcato' },
+      { beatOffset: 4.5, durBeats: 1.5, degree: '9', midiVel: 98, artic: 'slide' },
+      { beatOffset: 6.0, durBeats: 1.25, degree: '5', midiVel: 92, artic: 'swell' },
+      { beatOffset: 8.5, durBeats: 1.0, degree: '1', midiVel: 92, artic: 'scoop' },
+      { beatOffset: 9.5, durBeats: 0.5, degree: '5', midiVel: 98, artic: 'marcato' },
+      { beatOffset: 10.0, durBeats: 1.5, degree: 'guide3', midiVel: 96, artic: 'swell' },
+      { beatOffset: 12.5, durBeats: 0.5, degree: 'guide7', midiVel: 94, artic: 'normal' },
+      { beatOffset: 13.0, durBeats: 2.0, degree: 'guide3', midiVel: 98, artic: 'fall' },
     ],
   },
   {
@@ -268,21 +263,19 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Frases cantáveis e rítmicas de trombone com glissandos de vara e respostas',
+    description: 'Frases cantáveis Curtis Fuller com salto de 5ª, glissandos de vara e fall final',
     notes: [
-      // 0.0..3.0 (3.0) + resp. 3.0..4.0 (1.0) + 4.0..7.0 (3.0) + resp. 7.0..8.5 (1.5) + 8.5..11.5 (3.0) + resp. 11.5..12.5 (1.0) + 12.5..15.0 (2.5) = 11.5 / 16 = 71.9%
-      { beatOffset: 0.0, durBeats: 0.75, degree: 'guide7', midiVel: 94, artic: 'scoop' },
-      { beatOffset: 0.75, durBeats: 0.75, degree: '5', midiVel: 90, artic: 'normal' },
-      { beatOffset: 1.5, durBeats: 1.5, degree: 'guide3', midiVel: 102, artic: 'slide' },
-      { beatOffset: 4.0, durBeats: 0.5, degree: '1', midiVel: 88, artic: 'normal' },
-      { beatOffset: 4.5, durBeats: 0.5, degree: '2', midiVel: 92, artic: 'normal' },
-      { beatOffset: 5.0, durBeats: 0.5, degree: 'guide3', midiVel: 98, artic: 'marcato' },
-      { beatOffset: 5.5, durBeats: 1.5, degree: 'guide7', midiVel: 96, artic: 'fall' },
-      { beatOffset: 8.5, durBeats: 1.5, degree: '9', midiVel: 96, artic: 'slide' },
+      // 1.5..4.0 (2.5) + 4.5..7.5 (3.0) + 8.5..11.5 (3.0) + 12.5..15.0 (2.5) = 11.0 / 16 = 68.75%
+      { beatOffset: 1.5, durBeats: 1.0, degree: 'guide7', midiVel: 94, artic: 'scoop' },
+      { beatOffset: 2.5, durBeats: 1.5, degree: 'guide3', midiVel: 100, artic: 'slide' },
+      { beatOffset: 4.5, durBeats: 0.5, degree: '1', midiVel: 88, artic: 'normal' },
+      { beatOffset: 5.0, durBeats: 1.0, degree: '5', midiVel: 98, artic: 'marcato' },
+      { beatOffset: 6.0, durBeats: 1.5, degree: 'guide7', midiVel: 96, artic: 'fall' },
+      { beatOffset: 8.5, durBeats: 1.5, degree: '9', midiVel: 96, artic: 'slide_to' },
       { beatOffset: 10.0, durBeats: 0.5, degree: 'guide7', midiVel: 90, artic: 'normal' },
       { beatOffset: 10.5, durBeats: 1.0, degree: 'guide3', midiVel: 100, artic: 'marcato' },
-      { beatOffset: 12.5, durBeats: 0.75, degree: '5', midiVel: 94, artic: 'scoop' },
-      { beatOffset: 13.25, durBeats: 1.75, degree: 'guide3', midiVel: 98, artic: 'doit' },
+      { beatOffset: 12.5, durBeats: 0.5, degree: '5', midiVel: 94, artic: 'scoop' },
+      { beatOffset: 13.0, durBeats: 2.0, degree: 'guide3', midiVel: 98, artic: 'fall' },
     ],
   },
   {
@@ -291,15 +284,14 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-2bar',
     bars: 2,
-    description: 'Linha expressiva de 2 compassos com slide de vara e nota longa com vibrato',
+    description: 'Linha expressiva Slide Hampton de 2 compassos com slide de vara e nota longa',
     notes: [
-      // 0.5..3.25 (2.75) + resp. 3.25..4.25 (1.0) + 4.25..7.0 (2.75) = 5.5 / 8 = 68.75%
-      { beatOffset: 0.5, durBeats: 1.5, degree: 'guide7', midiVel: 94, artic: 'slide' },
-      { beatOffset: 2.0, durBeats: 0.5, degree: '5', midiVel: 88, artic: 'normal' },
-      { beatOffset: 2.5, durBeats: 0.75, degree: 'guide3', midiVel: 96, artic: 'scoop' },
-      { beatOffset: 4.25, durBeats: 0.5, degree: '2', midiVel: 90, artic: 'normal' },
-      { beatOffset: 4.75, durBeats: 0.5, degree: 'guide3', midiVel: 96, artic: 'marcato' },
-      { beatOffset: 5.25, durBeats: 1.75, degree: 'guide7', midiVel: 98, artic: 'swell' },
+      // 0.0..3.0 (3.0) + 4.5..7.0 (2.5) = 5.5 / 8 = 68.75%
+      { beatOffset: 0.0, durBeats: 1.5, degree: 'guide7', midiVel: 94, artic: 'slide' },
+      { beatOffset: 1.5, durBeats: 0.5, degree: '5', midiVel: 88, artic: 'normal' },
+      { beatOffset: 2.0, durBeats: 1.0, degree: 'guide3', midiVel: 96, artic: 'scoop' },
+      { beatOffset: 4.5, durBeats: 0.5, degree: '5', midiVel: 92, artic: 'marcato' },
+      { beatOffset: 5.0, durBeats: 2.0, degree: 'guide7', midiVel: 98, artic: 'fall' },
     ],
   },
   {
@@ -308,50 +300,46 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Solo blues-jazz encorpado para trombone com rip, slides e arco melódico',
+    description: 'Solo blues-jazz de trombone com entrada em anacruse (beat 3.5), saltos de 5ª/6ª e slides',
     notes: [
-      // 0.5..3.5 (3.0) + resp. 3.5..4.5 (1.0) + 4.5..7.25 (2.75) + resp. 7.25..8.5 (1.25) + 8.5..11.25 (2.75) + resp. 11.25..12.25 (1.0) + 12.25..15.0 (2.75) = 11.25 / 16 = 70.3%
-      { beatOffset: 0.5, durBeats: 1.5, degree: '5', midiVel: 98, artic: 'rip' },
-      { beatOffset: 2.0, durBeats: 0.5, degree: 'guide7', midiVel: 92, artic: 'normal' },
-      { beatOffset: 2.5, durBeats: 1.0, degree: 'guide3', midiVel: 96, artic: 'slide' },
-      { beatOffset: 4.5, durBeats: 0.75, degree: '5', midiVel: 92, artic: 'scoop' },
-      { beatOffset: 5.25, durBeats: 0.5, degree: '6', midiVel: 88, artic: 'normal' },
+      // 3.5..7.25 (3.75) + 8.0..11.5 (3.5) + 12.0..15.25 (3.25) = 10.5 / 16 = 65.6%
+      { beatOffset: 3.5, durBeats: 0.5, degree: '5', midiVel: 94, artic: 'scoop' },
+      { beatOffset: 4.0, durBeats: 1.25, degree: 'guide3', midiVel: 98, artic: 'slide' },
+      { beatOffset: 5.25, durBeats: 0.5, degree: '6', midiVel: 90, artic: 'normal' },
       { beatOffset: 5.75, durBeats: 1.5, degree: 'guide7', midiVel: 96, artic: 'swell' },
-      { beatOffset: 8.5, durBeats: 0.75, degree: '9', midiVel: 96, artic: 'marcato' },
-      { beatOffset: 9.25, durBeats: 0.5, degree: '1', midiVel: 84, artic: 'ghost' },
-      { beatOffset: 9.75, durBeats: 1.5, degree: 'guide3', midiVel: 98, artic: 'slide' },
-      { beatOffset: 12.25, durBeats: 0.5, degree: '5', midiVel: 92, artic: 'normal' },
-      { beatOffset: 12.75, durBeats: 0.5, degree: 'guide3', midiVel: 96, artic: 'scoop' },
-      { beatOffset: 13.25, durBeats: 1.75, degree: 'guide7', midiVel: 96, artic: 'fall' },
+      { beatOffset: 8.0, durBeats: 1.0, degree: '1', midiVel: 94, artic: 'marcato' },
+      { beatOffset: 9.0, durBeats: 1.0, degree: '5', midiVel: 96, artic: 'slide_to' },
+      { beatOffset: 10.0, durBeats: 1.5, degree: 'guide3', midiVel: 98, artic: 'swell' },
+      { beatOffset: 12.0, durBeats: 1.0, degree: '5', midiVel: 92, artic: 'scoop' },
+      { beatOffset: 13.0, durBeats: 2.25, degree: 'guide7', midiVel: 96, artic: 'fall' },
     ],
   },
 
-  // --- SAX TENOR (JAZZ — 4 blocos fluídos: ~68–74% frase swingada com arpejos, aproximações e vibrato tardio) ---
+  // --- SAX TENOR (JAZZ — Dexter Gordon / Sonny Rollins / Hank Mobley: colcheias swingadas, arpejos 3-5-7-9, blues b3->3, 10–20% ghost notes vel 25–45 no contratempo, vib_late >= 1.5 tempo; densidade 66–74%) ---
   {
     id: 'sax-jazz-dexter-4',
     channel: 'sax',
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Linha fluida de sax tenor estilo Dexter Gordon com colcheias swingadas e respirações',
+    description: 'Linha fluida Dexter Gordon com arpejo 3-5-7-9, ghost notes no contratempo e vib_late',
     notes: [
-      // 0.5..3.5 (3.0) + resp. 3.5..4.5 (1.0) + 4.5..7.5 (3.0) + resp. 7.5..8.5 (1.0) + 8.5..11.5 (3.0) + resp. 11.5..12.5 (1.0) + 12.5..15.25 (2.75) = 11.75 / 16 = 73.4%
-      { beatOffset: 0.5, durBeats: 0.5, degree: 'guide3', midiVel: 96, artic: 'scoop' },
-      { beatOffset: 1.0, durBeats: 0.5, degree: '5', midiVel: 88, artic: 'normal' },
-      { beatOffset: 1.5, durBeats: 0.5, degree: 'guide7', midiVel: 100, artic: 'marcato' },
-      { beatOffset: 2.0, durBeats: 0.5, degree: '9', midiVel: 84, artic: 'ghost' },
-      { beatOffset: 2.5, durBeats: 1.0, degree: 'guide3', midiVel: 96, artic: 'normal' },
-      { beatOffset: 4.5, durBeats: 0.5, degree: '13', midiVel: 98, artic: 'normal' },
-      { beatOffset: 5.0, durBeats: 0.5, degree: '5', midiVel: 90, artic: 'normal' },
-      { beatOffset: 5.5, durBeats: 0.5, degree: '6', midiVel: 94, artic: 'normal' },
-      { beatOffset: 6.0, durBeats: 1.5, degree: 'guide7', midiVel: 98, artic: 'swell' },
-      { beatOffset: 8.5, durBeats: 0.5, degree: '9', midiVel: 94, artic: 'scoop' },
-      { beatOffset: 9.0, durBeats: 0.5, degree: '1', midiVel: 88, artic: 'normal' },
-      { beatOffset: 9.5, durBeats: 0.5, degree: 'guide3', midiVel: 98, artic: 'marcato' },
-      { beatOffset: 10.0, durBeats: 1.5, degree: '5', midiVel: 96, artic: 'normal' },
-      { beatOffset: 12.5, durBeats: 0.5, degree: 'guide7', midiVel: 96, artic: 'normal' },
-      { beatOffset: 13.0, durBeats: 0.5, degree: '9', midiVel: 92, artic: 'normal' },
-      { beatOffset: 13.5, durBeats: 1.75, degree: 'guide3', midiVel: 98, artic: 'doit' },
+      // 0.5..3.5 (3.0) + 4.5..7.5 (3.0) + 8.5..11.5 (3.0) + 12.5..15.0 (2.5) = 11.5 / 16 = 71.9% (16 notas, 3 ghosts = 18.75%)
+      { beatOffset: 0.5, durBeats: 0.5, degree: 'b3', midiVel: 88, artic: 'scoop' },
+      { beatOffset: 1.0, durBeats: 0.5, degree: 'guide3', midiVel: 96, artic: 'normal' },
+      { beatOffset: 1.5, durBeats: 0.5, degree: '5', midiVel: 34, artic: 'ghost' },
+      { beatOffset: 2.0, durBeats: 0.5, degree: 'guide7', midiVel: 100, artic: 'marcato' },
+      { beatOffset: 2.5, durBeats: 1.0, degree: '9', midiVel: 94, artic: 'normal' },
+      { beatOffset: 4.5, durBeats: 0.5, degree: '13', midiVel: 36, artic: 'ghost' },
+      { beatOffset: 5.0, durBeats: 0.5, degree: '5', midiVel: 98, artic: 'marcato' },
+      { beatOffset: 5.5, durBeats: 0.5, degree: '6', midiVel: 92, artic: 'normal' },
+      { beatOffset: 6.0, durBeats: 1.5, degree: 'guide7', midiVel: 96, artic: 'vib_late' },
+      { beatOffset: 8.5, durBeats: 0.5, degree: 'guide3', midiVel: 94, artic: 'scoop' },
+      { beatOffset: 9.0, durBeats: 0.5, degree: '5', midiVel: 88, artic: 'normal' },
+      { beatOffset: 9.5, durBeats: 0.5, degree: 'guide7', midiVel: 35, artic: 'ghost' },
+      { beatOffset: 10.0, durBeats: 1.5, degree: '9', midiVel: 100, artic: 'vib_late' },
+      { beatOffset: 12.5, durBeats: 0.5, degree: 'b3', midiVel: 90, artic: 'normal' },
+      { beatOffset: 13.0, durBeats: 2.0, degree: 'guide3', midiVel: 98, artic: 'vib_late' },
     ],
   },
   {
@@ -360,23 +348,23 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Colcheias swingadas estilo Hank Mobley com aproximações e vibrato tardio',
+    description: 'Colcheias swingadas Hank Mobley começando no beat 1.5 com blues b3→3, ghost notes e vib_late',
     notes: [
-      // 0.5..3.5 (3.0) + resp. 3.5..4.5 (1.0) + 4.5..7.25 (2.75) + resp. 7.25..8.5 (1.25) + 8.5..11.25 (2.75) + resp. 11.25..12.25 (1.0) + 12.25..15.0 (2.75) = 11.25 / 16 = 70.3%
-      { beatOffset: 0.5, durBeats: 0.5, degree: '1', midiVel: 90, artic: 'scoop' },
-      { beatOffset: 1.0, durBeats: 0.5, degree: '2', midiVel: 86, artic: 'normal' },
-      { beatOffset: 1.5, durBeats: 0.5, degree: 'guide3', midiVel: 98, artic: 'marcato' },
-      { beatOffset: 2.0, durBeats: 0.5, degree: '5', midiVel: 82, artic: 'ghost' },
-      { beatOffset: 2.5, durBeats: 1.0, degree: 'guide7', midiVel: 96, artic: 'normal' },
-      { beatOffset: 4.5, durBeats: 0.75, degree: '9', midiVel: 96, artic: 'scoop' },
-      { beatOffset: 5.25, durBeats: 0.5, degree: '5', midiVel: 90, artic: 'normal' },
-      { beatOffset: 5.75, durBeats: 1.5, degree: 'guide3', midiVel: 94, artic: 'fall' },
-      { beatOffset: 8.5, durBeats: 0.5, degree: '1', midiVel: 88, artic: 'normal' },
+      // 1.5..4.0 (2.5) + 4.5..7.5 (3.0) + 8.5..11.5 (3.0) + 12.5..15.0 (2.5) = 11.0 / 16 = 68.75% (14 notas, 2 ghosts = 14.3%)
+      { beatOffset: 1.5, durBeats: 0.5, degree: 'guide3', midiVel: 94, artic: 'scoop' },
+      { beatOffset: 2.0, durBeats: 0.5, degree: '5', midiVel: 90, artic: 'normal' },
+      { beatOffset: 2.5, durBeats: 0.5, degree: 'guide7', midiVel: 36, artic: 'ghost' },
+      { beatOffset: 3.0, durBeats: 1.0, degree: '9', midiVel: 100, artic: 'marcato' },
+      { beatOffset: 4.5, durBeats: 0.5, degree: 'b3', midiVel: 88, artic: 'scoop' },
+      { beatOffset: 5.0, durBeats: 0.5, degree: 'guide3', midiVel: 96, artic: 'normal' },
+      { beatOffset: 5.5, durBeats: 0.5, degree: '5', midiVel: 92, artic: 'normal' },
+      { beatOffset: 6.0, durBeats: 1.5, degree: 'guide7', midiVel: 96, artic: 'vib_late' },
+      { beatOffset: 8.5, durBeats: 0.5, degree: '1', midiVel: 90, artic: 'normal' },
       { beatOffset: 9.0, durBeats: 0.5, degree: '9', midiVel: 94, artic: 'normal' },
-      { beatOffset: 9.5, durBeats: 1.75, degree: 'guide3', midiVel: 100, artic: 'swell' },
-      { beatOffset: 12.25, durBeats: 0.5, degree: '5', midiVel: 96, artic: 'staccato' },
-      { beatOffset: 12.75, durBeats: 0.5, degree: '6', midiVel: 92, artic: 'normal' },
-      { beatOffset: 13.25, durBeats: 1.75, degree: 'guide7', midiVel: 96, artic: 'fall' },
+      { beatOffset: 9.5, durBeats: 0.5, degree: 'guide3', midiVel: 34, artic: 'ghost' },
+      { beatOffset: 10.0, durBeats: 1.5, degree: '5', midiVel: 100, artic: 'vib_late' },
+      { beatOffset: 12.5, durBeats: 0.5, degree: '6', midiVel: 92, artic: 'normal' },
+      { beatOffset: 13.0, durBeats: 2.0, degree: 'guide7', midiVel: 96, artic: 'vib_late' },
     ],
   },
   {
@@ -385,16 +373,17 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-2bar',
     bars: 2,
-    description: 'Motivo swingado marcante estilo Sonny Rollins de 2 compassos',
+    description: 'Motivo swingado Sonny Rollins de 2 compassos com ghost note no contratempo e vib_late',
     notes: [
-      // 0.5..3.25 (2.75) + resp. 3.25..4.25 (1.0) + 4.25..7.0 (2.75) = 5.5 / 8 = 68.75%
-      { beatOffset: 0.5, durBeats: 0.5, degree: '1', midiVel: 96, artic: 'staccato' },
-      { beatOffset: 1.0, durBeats: 0.5, degree: '2', midiVel: 90, artic: 'normal' },
-      { beatOffset: 1.5, durBeats: 1.0, degree: 'guide3', midiVel: 100, artic: 'marcato' },
-      { beatOffset: 2.5, durBeats: 0.75, degree: '5', midiVel: 92, artic: 'normal' },
-      { beatOffset: 4.25, durBeats: 0.5, degree: '6', midiVel: 92, artic: 'normal' },
-      { beatOffset: 4.75, durBeats: 0.75, degree: '9', midiVel: 98, artic: 'rip' },
-      { beatOffset: 5.5, durBeats: 1.5, degree: 'guide7', midiVel: 96, artic: 'swell' },
+      // 0.0..3.0 (3.0) + 4.5..7.0 (2.5) = 5.5 / 8 = 68.75% (8 notas, 1 ghost = 12.5%)
+      { beatOffset: 0.0, durBeats: 0.5, degree: 'guide3', midiVel: 94, artic: 'staccato' },
+      { beatOffset: 0.5, durBeats: 0.5, degree: '5', midiVel: 35, artic: 'ghost' },
+      { beatOffset: 1.0, durBeats: 0.5, degree: 'guide7', midiVel: 100, artic: 'marcato' },
+      { beatOffset: 1.5, durBeats: 0.5, degree: '9', midiVel: 92, artic: 'normal' },
+      { beatOffset: 2.0, durBeats: 1.0, degree: 'guide3', midiVel: 96, artic: 'normal' },
+      { beatOffset: 4.5, durBeats: 0.5, degree: 'b3', midiVel: 90, artic: 'scoop' },
+      { beatOffset: 5.0, durBeats: 0.5, degree: 'guide3', midiVel: 96, artic: 'marcato' },
+      { beatOffset: 5.5, durBeats: 1.5, degree: 'guide7', midiVel: 96, artic: 'vib_late' },
     ],
   },
   {
@@ -403,24 +392,23 @@ export const SYMBOLIC_BLOCKS: readonly SymbolicBlock[] = [
     style: 'jazz',
     kind: 'solo-4bar',
     bars: 4,
-    description: 'Arpejo ascendente 1-3-5-7-9 com aproximações e frases cantáveis',
+    description: 'Arpejos 3-5-7-9 com entrada em anacruse (beat 3.5), ghost notes e notas longas vib_late',
     notes: [
-      // 0.5..3.5 (3.0) + resp. 3.5..4.5 (1.0) + 4.5..7.25 (2.75) + resp. 7.25..8.25 (1.0) + 8.25..11.25 (3.0) + resp. 11.25..12.25 (1.0) + 12.25..15.0 (2.75) = 11.5 / 16 = 71.9%
-      { beatOffset: 0.5, durBeats: 0.5, degree: '1', midiVel: 90, artic: 'normal' },
-      { beatOffset: 1.0, durBeats: 0.5, degree: 'guide3', midiVel: 94, artic: 'normal' },
-      { beatOffset: 1.5, durBeats: 0.5, degree: '5', midiVel: 98, artic: 'marcato' },
-      { beatOffset: 2.0, durBeats: 0.5, degree: 'guide7', midiVel: 92, artic: 'normal' },
-      { beatOffset: 2.5, durBeats: 1.0, degree: '9', midiVel: 100, artic: 'swell' },
-      { beatOffset: 4.5, durBeats: 0.5, degree: '13', midiVel: 94, artic: 'normal' },
-      { beatOffset: 5.0, durBeats: 0.5, degree: '9', midiVel: 90, artic: 'normal' },
-      { beatOffset: 5.5, durBeats: 1.75, degree: '5', midiVel: 96, artic: 'swell' },
-      { beatOffset: 8.25, durBeats: 0.5, degree: 'guide3', midiVel: 98, artic: 'scoop' },
-      { beatOffset: 8.75, durBeats: 0.5, degree: '5', midiVel: 88, artic: 'normal' },
-      { beatOffset: 9.25, durBeats: 0.5, degree: '6', midiVel: 92, artic: 'normal' },
-      { beatOffset: 9.75, durBeats: 1.5, degree: 'guide7', midiVel: 96, artic: 'normal' },
-      { beatOffset: 12.25, durBeats: 0.5, degree: '9', midiVel: 94, artic: 'normal' },
-      { beatOffset: 12.75, durBeats: 0.5, degree: '5', midiVel: 90, artic: 'normal' },
-      { beatOffset: 13.25, durBeats: 1.75, degree: 'guide3', midiVel: 98, artic: 'swell' },
+      // 3.5..7.5 (4.0) + 8.0..11.5 (3.5) + 12.0..15.0 (3.0) = 10.5 / 16 = 65.6% (15 notas, 2 ghosts = 13.3%)
+      { beatOffset: 3.5, durBeats: 0.5, degree: 'guide3', midiVel: 92, artic: 'scoop' },
+      { beatOffset: 4.0, durBeats: 0.5, degree: '5', midiVel: 94, artic: 'normal' },
+      { beatOffset: 4.5, durBeats: 0.5, degree: 'guide7', midiVel: 34, artic: 'ghost' },
+      { beatOffset: 5.0, durBeats: 0.5, degree: '9', midiVel: 102, artic: 'marcato' },
+      { beatOffset: 5.5, durBeats: 0.5, degree: '13', midiVel: 92, artic: 'normal' },
+      { beatOffset: 6.0, durBeats: 1.5, degree: '5', midiVel: 96, artic: 'vib_late' },
+      { beatOffset: 8.0, durBeats: 0.5, degree: 'b3', midiVel: 88, artic: 'scoop' },
+      { beatOffset: 8.5, durBeats: 0.5, degree: 'guide3', midiVel: 96, artic: 'normal' },
+      { beatOffset: 9.0, durBeats: 0.5, degree: '5', midiVel: 92, artic: 'normal' },
+      { beatOffset: 9.5, durBeats: 0.5, degree: '6', midiVel: 36, artic: 'ghost' },
+      { beatOffset: 10.0, durBeats: 1.5, degree: 'guide7', midiVel: 98, artic: 'vib_late' },
+      { beatOffset: 12.0, durBeats: 0.5, degree: '9', midiVel: 94, artic: 'normal' },
+      { beatOffset: 12.5, durBeats: 0.5, degree: '5', midiVel: 90, artic: 'normal' },
+      { beatOffset: 13.0, durBeats: 2.0, degree: 'guide3', midiVel: 98, artic: 'vib_late' },
     ],
   },
 
@@ -1020,7 +1008,7 @@ export function enforceWindBreathing<T extends { tick: number; dur: number }>(
   return sorted;
 }
 
-/** Realiza um bloco simbólico sobre os segmentos harmônicos de um trecho, respeitando concert pitch e tessitura. */
+/** Realiza um bloco simbólico sobre os segmentos harmônicos de um trecho, respeitando concert pitch, tessitura e gramática melódica dos sopros. */
 export function realizeSymbolicBlock(
   block: SymbolicBlock,
   segs: Segment[],
@@ -1033,6 +1021,7 @@ export function realizeSymbolicBlock(
     bassPresent?: boolean;
     lhBassFallback?: boolean;
     salt?: number;
+    prevStartBeat?: number | null;
   },
 ): RealizedBlockNote[] {
   const barLen = barTicks(meter);
@@ -1071,9 +1060,12 @@ export function realizeSymbolicBlock(
       lhBassFallback: opts?.lhBassFallback,
     });
 
-    const normVel = humanizeVelocity(midiVelToNorm(spec.midiVel), tick, (opts?.salt ?? 1) + i, 0.05);
-    const mv = Math.round(normVel * 127);
     const artic = spec.artic ?? 'normal';
+    const normVel =
+      artic === 'ghost'
+        ? midiVelToNorm(Math.max(25, Math.min(45, spec.midiVel)))
+        : humanizeVelocity(midiVelToNorm(spec.midiVel), tick, (opts?.salt ?? 1) + i, 0.05);
+    const mv = Math.round(normVel * 127);
     const isPalmSmear =
       artic === 'palm-smear' ||
       (block.palmSmearAtBeat !== undefined && Math.abs(spec.beatOffset - block.palmSmearAtBeat) < 0.01);
@@ -1111,6 +1103,47 @@ export function realizeSymbolicBlock(
         }
       }
     }
+  }
+
+  // Aplica a gramática melódica real de jazz para solos dos 3 sopros (Trombone, Sax Tenor, Trompete)
+  if (
+    block.style === 'jazz' &&
+    block.kind !== 'anacrusis-1beat' &&
+    (block.channel === 'trumpet' || block.channel === 'trombone' || block.channel === 'sax')
+  ) {
+    const inst = block.channel;
+    const grammarInput: GrammarNote[] = out.map(n => ({
+      tick: n.tick,
+      dur: n.dur,
+      midi: n.midi,
+      vel: n.vel,
+      midiVel: n.midiVel,
+      inst,
+      artic: (n.artic === 'slap' || n.artic === 'double-stop' || n.artic === 'palm-smear' || n.artic === 'passing-chord'
+        ? 'normal'
+        : n.artic) as HornArtic,
+    }));
+    const refined = applyHornMelodicGrammar(grammarInput, inst, {
+      segs,
+      startTick,
+      bars: block.bars,
+      meter,
+      role,
+      seed: opts?.salt ?? 1,
+      prevStartBeat: opts?.prevStartBeat,
+    });
+    const realizedRefined: RealizedBlockNote[] = refined.map(n => ({
+      tick: n.tick,
+      dur: n.dur,
+      midi: n.midi,
+      vel: n.vel,
+      midiVel: n.midiVel,
+      channel: inst,
+      artic: n.artic,
+      slideToMidi: n.slideToMidi,
+      isBandHit: mod(n.tick, barLen) === 0,
+    }));
+    return enforceWindBreathing(realizedRefined, block.channel, bpm, meter);
   }
 
   return enforceWindBreathing(out, block.channel, bpm, meter);

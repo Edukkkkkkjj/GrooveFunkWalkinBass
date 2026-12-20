@@ -1,5 +1,23 @@
 # Onde paramos (20/12/2026)
 
+## Motor Melódico de Jazz Definitivo — Gramática Melódica, Identidade Física dos Sopros e 3 Modelos de Background (20/12)
+- **Gramática Melódica Real (`src/core/melodicGrammar.ts`, `src/core/symbolicBlocks.ts`):**
+  - **Esqueleto de Notas-Guia (`resolveGuideToneStep`):** resoluções por semitom entre 3ª e 7ª nas trocas de acorde (`C → B`, `F → E`, `Eb → D`, `A → Ab`) em tempos fortes ou antecipações de `0.5` tempo.
+  - **Enclosures (`buildEnclosure`):** cercamentos clássicos (`acima diatônico + abaixo cromático → alvo`, ex.: `C → Bb → B` em `G7`, `F → Eb → E` em `Cmaj7`) aplicados em ~1/3 dos pousos em notas-guia.
+  - **Alinhamento Bebop (Barry Harris / David Baker):** `>= 80%` dos tempos fortes em notas do acorde ou cores (`9, 13`), com notas de passagem cromáticas nos contratempos (`"e"`).
+  - **Fim da "Síndrome do Tempo 1" + Respiração:** `>= 45–50%` das frases de solo começam fora do `beat 0.0` (`0.5`, `1.5`, `3.5`) sem jamais repetir a posição inicial de duas frases consecutivas; no máximo 5–6 notas seguidas por grau conjunto na mesma direção; `>= 20%` de silêncio/respiração por bloco de 4 compassos; fechamento em nota do acorde (`1, 3, 5, 7`) em tempo forte com duração `>= 1.0` tempo + pausa.
+- **Identidade Física e DSP por Instrumento (`src/core/hornArticulation.ts`, `src/audio/jazzEngine.ts`):**
+  - **Trombone:** validador físico de slide contínuo (`isValidTromboneSlide`, harmônicos da 1ª posição `[46, 53, 58, 62, 65, 70]`), fallback automático para lip slur limpo quando inválido, `scoop` de `2–3` semitons em `80–150 ms`, `slide_to` (~`100 ms`), `fall`, frases cantáveis (`>= 35%` com `dur >= 1.0` tempo) e saltos expressivos de `4ª / 5ª / 6ª`.
+  - **Sax Tenor:** linhas swingadas com arpejos `3-5-7-9`, inflexões de blues (`b3 → 3`), `10–20%` de `ghost` notes reais no contratempo antes de acentos (`vel 25–45` + abafamento transitório no filtro low-pass) e vibrato tardio (`vib_late`: `~5 Hz`, `±25 cents` após `55–60%` em notas `>= 1.5` tempos).
+  - **Trompete:** motivos rítmicos curtos (2–4 notas), notas repetidas no mesmo pitch com contraste obrigatório `>= 10` pontos (`scoop → staccato → marcato`), `scoop` fisicamente bloqueado abaixo de `E4` (`MIDI 64`) e `fall` sustentando metade da nota com queda de `~4` semitons nos últimos `0.4` tempos + decrescendo.
+- **Três Modelos Coerentes de Background (`buildHornBackgroundComping` em `src/data/jazzClub.ts` + `src/audio/jazzEngine.ts`):**
+  - Um modelo coerente por ciclo, máximo 2 sopros ativos simultaneamente em `BACKGROUND` (exceto `Naipe Cheio / Tutti`), `velocity <= solista - 15` e voicings 100% sem fundamental (*rootless*):
+  - **`PAD`:** pads de notas-guia (2–4 tempos) caminhando por semitom com `swell` e DSP de `fp_swell` (ataque nítido → recuo para `~55%` em `0.25` tempo → crescendo suave).
+  - **`PUNCH`:** ataques curtos `staccato` (~45% gate) nos contratempos (`1.5`, `3.5`) / Charleston (`0.0`, `1.5`) com antecipações harmônicas no `"e"` do 4 (`3.5`).
+  - **`RIFF`:** motivo Count Basie / Blues de 2 compassos (`5 → 5 → b7 → 3 → 5`) com `>= 45%` de silêncio e **"Regra do Três"** (variação de remate na 3ª/4ª repetição).
+- **Preservados intactos:** Ambiente do Clube, Nível 2 (acompanhamento gradativo sem solo virtual) e relógio único (`AudioContext.currentTime` com lookahead).
+- **Testes e validação:** 292 testes passando em 23 arquivos (`tests/melodic_grammar.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Correção do Nível 2 (Banda Gradativa — Só o Usuário Sola) e Presença/Solos de Trombone e Sax Tenor (20/12)
 - **Nível 2 redefinido (`src/core/arrangementEngine.ts`, `src/audio/jazzEngine.ts`, `src/ui/JazzClub.tsx`):**
   - `SpotlightEngine` fica **100% desligado** no Nível 2 — nenhum instrumento virtual entra em `SOLO` (apenas o usuário sola; todos os canais ativos tocam exclusivamente em `COMP` / `BACKGROUND`).

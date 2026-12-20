@@ -12,6 +12,7 @@ import {
   GOSPEL_THEMES,
   HornArtic,
   HornEvent,
+  HornInst,
   JazzTheme,
   buildGospelHornPunches,
   buildGospelKeysComping,
@@ -19,6 +20,7 @@ import {
   buildJazzHorns,
   buildJazzPianoComping,
   buildOptionalJazzBassGuide,
+  selectBackgroundHorns,
   soloGaps,
   themeSegments,
 } from '../data/jazzClub';
@@ -192,15 +194,16 @@ export function playHornNote(
     );
   });
 
-  // Vibrato tardio leve em notas longas (>= 1.5 tempos)
+  // Vibrato tardio leve em notas longas (>= 1.5 tempos; no Sax Tenor `vib_late` entra reto e floresce após 55–60%)
   if (plan.vibrato) {
     const lfo = ctx.createOscillator();
     const depth = ctx.createGain();
     lfo.frequency.setValueAtTime(plan.vibrato.hz, time);
     const onset = time + plan.vibrato.delaySec;
+    const ramp = Math.min(0.24, Math.max(0.06, (plan.dur - plan.vibrato.delaySec) * 0.55));
     depth.gain.setValueAtTime(0, time);
     depth.gain.setValueAtTime(0, onset);
-    depth.gain.linearRampToValueAtTime(plan.vibrato.cents, Math.min(stopAt - 0.02, onset + 0.3));
+    depth.gain.linearRampToValueAtTime(plan.vibrato.cents, Math.min(stopAt - 0.02, onset + ramp));
     lfo.connect(depth);
     depth.connect(oscMain.detune);
     depth.connect(oscWarm.detune);
@@ -790,10 +793,12 @@ export class JazzClubEngine {
         ? ['keys', 'guitar', 'bass']
         : ['trumpet', 'trombone', 'sax', 'keys', 'guitar', 'bass'];
 
+    const barLen = barTicks(theme.meter);
     for (const ch of channelsToBuild) {
       const pool = blocksFor(ch, style).filter(b => b.kind === 'solo-4bar' || b.kind === 'solo-2bar');
       if (!pool.length) continue;
 
+      let prevStartBeat: number | null = null;
       for (let b = 0; b < theme.bars;) {
         const block = pickNonRepeating(pool, this.ringBuffers[ch], rand);
         const realized: RealizedBlockNote[] = realizeSymbolicBlock(block, segs, b, theme.meter, 'SOLO', this.bpm, {
@@ -801,13 +806,18 @@ export class JazzClubEngine {
           bassPresent: this.instConfig.bassPresent,
           lhBassFallback: false,
           salt: chorusIdx * 31 + b,
+          prevStartBeat,
         });
+        if (realized.length > 0) {
+          prevStartBeat = mod(realized[0].tick - b * barLen, barLen) / PPQ;
+        }
         for (const n of realized) {
-          if (n.tick >= theme.bars * barTicks(theme.meter)) continue;
+          if (n.tick >= theme.bars * barLen) continue;
           if (ch === 'trumpet' || ch === 'trombone' || ch === 'sax') {
             const artic: HornArtic =
-              n.artic === 'scoop' || n.artic === 'slide' || n.artic === 'fall' || n.artic === 'doit' || n.artic === 'rip' ||
-              n.artic === 'swell' || n.artic === 'staccato' || n.artic === 'marcato' || n.artic === 'ghost'
+              n.artic === 'scoop' || n.artic === 'slide' || n.artic === 'slide_to' || n.artic === 'fall' || n.artic === 'doit' ||
+              n.artic === 'rip' || n.artic === 'swell' || n.artic === 'fp_swell' || n.artic === 'staccato' ||
+              n.artic === 'marcato' || n.artic === 'ghost' || n.artic === 'vib_late'
                 ? n.artic
                 : 'normal';
             out.push({
@@ -821,8 +831,9 @@ export class JazzClubEngine {
                 vel: n.vel,
                 inst: ch,
                 artic,
+                slideToMidi: n.slideToMidi,
                 role: 'trading',
-                bar: Math.floor(n.tick / barTicks(theme.meter)),
+                bar: Math.floor(n.tick / barLen),
                 chord: segs[0]?.symbol ?? '',
               },
             });
@@ -936,9 +947,12 @@ export class JazzClubEngine {
       }),
     }));
 
-    // Punches de metais para Gospel Shout + acompanhamento vivo BACKGROUND para cada sopro no Jazz
+    // Punches de metais para Gospel Shout + acompanhamento vivo BACKGROUND coerente (PAD / PUNCH / RIFF) no Jazz
     const gospelPunches = style === 'gospel' ? buildGospelHornPunches(segs, theme.meter, this.seed + chorusIdx) : [];
-    const hornBgComp = style === 'jazz' ? buildHornBackgroundComping(segs, theme.meter, this.seed + chorusIdx) : [];
+    const hornBgComp =
+      style === 'jazz'
+        ? buildHornBackgroundComping(segs, theme.meter, this.seed + chorusIdx, { tutti: true })
+        : [];
 
     // Blocos simbólicos pré-validados com Ring Buffer anti-repetição (N = 3)
     const spotlightBlocks = this.buildSpotlightBlocksForChorus(theme, chorusIdx);
@@ -1314,6 +1328,16 @@ export class JazzClubEngine {
           } else {
             if (ev.layer !== 'bg-comp') return;
           }
+        }
+
+        if (role === 'BACKGROUND' && style === 'jazz') {
+          // Máximo 2 sopros ativos em BACKGROUND simultaneamente (exceto Naipe Cheio / Tutti)
+          const bgRequested: HornInst[] = (['trombone', 'sax', 'trumpet'] as const).filter(
+            h => !this.bandMixer[h].mute && effRoles[h] === 'BACKGROUND',
+          );
+          const isTutti = this.presetState.activePresetId === 'jazz-tutti';
+          const allowedBg = selectBackgroundHorns(bgRequested, isTutti);
+          if (!allowedBg.includes(ch)) return;
         }
 
         const midi = enforceTessitura(ch, ev.ev.midi, role);

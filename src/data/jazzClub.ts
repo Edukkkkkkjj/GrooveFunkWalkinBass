@@ -9,10 +9,27 @@ import { Note, generateLine } from '../core/generator';
 import type { DrumHit, KeyNote } from '../core/backing';
 import type { TradingParticipant } from '../core/spotlightEngine';
 import type { BandChannelId } from '../core/instrumentEngine';
+import { midiVelToNorm } from '../core/instrumentEngine';
+import { isTrumpetScoopAllowed } from '../core/hornArticulation';
+import { resolveGuideToneStep } from '../core/melodicGrammar';
 
 export type HornInst = 'trumpet' | 'sax' | 'trombone';
-export type HornArtic = 'normal' | 'scoop' | 'slide' | 'fall' | 'doit' | 'rip' | 'swell' | 'staccato' | 'marcato' | 'ghost';
+export type HornArtic =
+  | 'normal'
+  | 'scoop'
+  | 'slide'
+  | 'slide_to'
+  | 'fall'
+  | 'doit'
+  | 'rip'
+  | 'swell'
+  | 'fp_swell'
+  | 'staccato'
+  | 'marcato'
+  | 'ghost'
+  | 'vib_late';
 export type HornRole = 'solo' | 'glue' | 'trading';
+export type HornBackgroundMode = 'PAD' | 'PUNCH' | 'RIFF';
 
 export interface HornEvent {
   tick: number;
@@ -24,6 +41,10 @@ export interface HornEvent {
   role: HornRole;
   bar: number;
   chord: string;
+  /** Alvo MIDI de slide contínuo (`slide_to`) no Trombone — validado fisicamente por `isValidTromboneSlide`. */
+  slideToMidi?: number;
+  /** Modelo coerente de background (`PAD` | `PUNCH` | `RIFF`) quando `role === 'glue'`. */
+  bgMode?: HornBackgroundMode;
 }
 
 export interface JazzTheme {
@@ -396,11 +417,25 @@ export function buildJazzHorns(
           midi = ahead[Math.min(ahead.length - 1, rand() < 0.75 ? 0 : 1)] ?? prev;
         }
         prev = midi;
+        // Respeita restrições físicas e idiomáticas por instrumento no solo do chorus
+        let artic: HornArtic = sl.artic;
+        let vel = sl.vel;
+        const dur = Math.min(sl.dur, Math.max(E8 * 0.6, seg.end - tick - 20));
+        if (soloist === 'trumpet' && artic === 'scoop' && !isTrumpetScoopAllowed(midi)) {
+          artic = 'normal';
+        }
+        if (soloist === 'sax') {
+          if (artic === 'ghost') {
+            vel = Math.min(45 / 127, Math.max(25 / 127, vel * 0.72));
+          } else if (dur >= Math.round(q * 1.5) && (artic === 'normal' || artic === 'swell')) {
+            artic = 'vib_late';
+          }
+        }
         out.push({
           tick,
           // Nunca invade o acorde seguinte
-          dur: Math.min(sl.dur, Math.max(E8 * 0.6, seg.end - tick - 20)),
-          midi, vel: sl.vel, inst: soloist, artic: sl.artic, role: 'solo', bar: b, chord: seg.symbol,
+          dur,
+          midi, vel, inst: soloist, artic, role: 'solo', bar: b, chord: seg.symbol,
         });
       });
     }
@@ -431,111 +466,313 @@ export function buildJazzHorns(
   return { soloist, events: out.sort((a, b) => a.tick - b.tick) };
 }
 
+export interface HornBackgroundOptions {
+  /** Modelo coerente para o ciclo inteiro ('PAD' | 'PUNCH' | 'RIFF'). Se omitido, escolhe determinísticamente por `seed`. */
+  mode?: HornBackgroundMode;
+  /** Lista de sopros ativos em BACKGROUND (limitada a no máximo 2 simultâneos, exceto quando `tutti === true`). */
+  activeHorns?: readonly HornInst[];
+  /** Se verdadeiro (ex.: preset Naipe Cheio / Tutti), libera até os 3 sopros em fundo simultaneamente. */
+  tutti?: boolean;
+  /** Velocity MIDI de referência do solista (padrão 96). Fundo nunca passa de `soloistMidiVel - 15`. */
+  soloistMidiVel?: number;
+}
+
 /**
- * Gera acompanhamento vivo (`BACKGROUND` / `role: 'glue'`) independente para cada um dos 3 sopros:
- * - Trombone: linhas de notas-guia (3ª e 7ª) em contratempos, slides de vara e swells expressivos
- * - Sax Tenor: contracantos cantáveis e respostas nos espaços harmônicos com dinâmica variada
- * - Trompete: respostas leves e pontuações em surdina deixando amplo espaço para o solo do usuário
+ * Seleciona os sopros ativos em BACKGROUND respeitando o limite máximo de 2 simultâneos
+ * (exceto quando `tutti === true`, ex.: Naipe Cheio / Tutti).
+ */
+export function selectBackgroundHorns(
+  requested: readonly HornInst[],
+  tutti = false,
+): HornInst[] {
+  const unique = [...new Set(requested)];
+  if (tutti || unique.length <= 2) return unique;
+  const priority: HornInst[] = ['trombone', 'sax', 'trumpet'];
+  return priority.filter(h => unique.includes(h)).slice(0, 2);
+}
+
+/** Voicing estritamente sem fundamental (rootless): [3ª, 7ª, cor 9ª/13ª/5ª], jamais contendo a fundamental. */
+function rootlessBackgroundPcs(seg: Segment, next?: Segment): [number, number, number] {
+  const c = seg.chord;
+  const root = pcOf(c.root);
+  const [g3, g7] = guidePcs(seg);
+  const pc5 = pcOf(chordTone(c, fifth(c)));
+  const candidates = resolvesToMinor(seg, next)
+    ? [mod(root + 8, 12), pc5, mod(root + 1, 12)]
+    : [mod(root + 2, 12), mod(root + 9, 12), pc5];
+  const color = candidates.find(pc => pc !== root && pc !== g3 && pc !== g7) ?? pc5;
+  const safe3 = g3 === root ? mod(root + 4, 12) : g3;
+  const safe7 = g7 === root ? (pc5 === root ? mod(root + 10, 12) : pc5) : g7;
+  const safeColor = color === root ? mod(root + 2, 12) : color;
+  return [safe3, safe7, safeColor];
+}
+
+const BG_HORN_RANGES: Record<HornInst, { min: number; max: number; anchor: number }> = {
+  trombone: { min: 48, max: 64, anchor: 56 },
+  sax: { min: 52, max: 69, anchor: 61 },
+  trumpet: { min: 64, max: 77, anchor: 70 },
+};
+
+/**
+ * Gera acompanhamento vivo (`BACKGROUND` / `role: 'glue'`) usando UM modelo coerente por ciclo:
+ * - `PAD` (Guide-Tone Pads com `swell` / `fp_swell`): notas longas (2–4 tempos) caminhando por semitom entre 3ª e 7ª.
+ * - `PUNCH` (Hits / Charleston): ataques curtos (`staccato`, gate ~45%) nos contratempos (1.5 e 3.5 ou Charleston 0.0 e 1.5)
+ *   com antecipações harmônicas no "e" do 4 (3.5).
+ * - `RIFF` (Count Basie / Blues): motivo curto de 2 compassos adaptado ao acorde (`5 → 5 → b7 → 3 → 5`),
+ *   `>= 45%` de silêncio e "Regra do Três" (variação de remate na 3ª/4ª repetição).
+ *
+ * Regras globais:
+ * - Máximo 2 sopros ativos simultaneamente em fundo (exceto `Naipe Cheio / Tutti`).
+ * - `velocity` sempre `<= solista - 15` (MIDI).
+ * - Voicings estritamente sem fundamental (rootless).
  */
 export function buildHornBackgroundComping(
   segs: Segment[],
   meter: Meter,
   seed = 1,
+  opts: HornBackgroundOptions = {},
 ): HornEvent[] {
   const rand = prng((seed + 5) * 1217 + 41);
   const barLen = barTicks(meter);
   const q = PPQ;
   const e = PPQ / 2;
-  const totalBars = Math.max(1, Math.round(segs[segs.length - 1].end / barLen));
+  const totalTicks = segs[segs.length - 1]?.end ?? barLen;
+  const totalBars = Math.max(1, Math.round(totalTicks / barLen));
+
+  const modes: readonly HornBackgroundMode[] = ['PAD', 'PUNCH', 'RIFF'];
+  const mode: HornBackgroundMode = opts.mode ?? modes[mod(Math.abs(seed) - 1, 3)];
+  const activeHorns: HornInst[] = opts.activeHorns
+    ? selectBackgroundHorns(opts.activeHorns, !!opts.tutti)
+    : opts.tutti === false
+      ? ['trombone', 'sax']
+      : ['trombone', 'sax', 'trumpet'];
+
+  const soloistMidiVel = opts.soloistMidiVel ?? 96;
+  const maxBgMidiVel = Math.max(40, soloistMidiVel - 15);
+  const bgVel = (targetMidiVel: number): number => {
+    const jittered = Math.round(targetMidiVel + (rand() - 0.5) * 12);
+    const clamped = Math.max(38, Math.min(maxBgMidiVel, jittered));
+    return midiVelToNorm(clamped);
+  };
+
   const segIndexAt = (tick: number) => {
-    const i = segs.findIndex(s => tick >= s.start && tick < s.end);
+    const local = mod(tick, totalTicks);
+    const i = segs.findIndex(s => local >= s.start && local < s.end);
     return i < 0 ? segs.length - 1 : i;
   };
-  const guideLine = buildGuideToneLine(segs);
+  const segAt = (tick: number) => segs[segIndexAt(tick)];
+
   const out: HornEvent[] = [];
 
-  for (let b = 0; b < totalBars; b++) {
-    const s = b * barLen;
+  if (mode === 'PAD') {
+    // 1. PAD: Guide-Tone Pads longos (2–4 tempos) caminhando por semitom entre 3ª e 7ª com swell / fp_swell
+    const prevMidiByInst: Record<HornInst, number> = {
+      trombone: BG_HORN_RANGES.trombone.anchor,
+      sax: BG_HORN_RANGES.sax.anchor,
+      trumpet: BG_HORN_RANGES.trumpet.anchor,
+    };
 
-    // 1. TROMBONE: notas-guia expressivas nos contratempos e camas harmônicas (dinâmica orgânica)
-    const tbnOff = b % 2 === 0 ? e : 2 * q + e;
-    const tbnTick = s + tbnOff;
-    const ti = segIndexAt(tbnTick);
-    const tbnDur = Math.min(b % 2 === 0 ? q * 1.85 : q * 1.25, Math.max(e * 0.8, segs[ti].end - tbnTick - 20));
-    const tbnArtic: HornArtic = b % 4 === 0 ? 'slide' : b % 2 === 0 ? 'swell' : 'scoop';
-    out.push({
-      tick: tbnTick,
-      dur: tbnDur,
-      midi: guideLine[ti],
-      vel: 0.62 + (rand() - 0.5) * 0.14,
-      inst: 'trombone',
-      artic: tbnArtic,
-      role: 'glue',
-      bar: b,
-      chord: segs[ti].symbol,
-    });
-    if (b % 2 === 1 && rand() < 0.72) {
-      const t2 = s + 3 * q + e;
-      const i2 = segIndexAt(t2);
-      out.push({
-        tick: t2,
-        dur: Math.min(q * 0.7, Math.max(e * 0.6, segs[i2].end - t2 - 20)),
-        midi: nearestInRange(guidePcs(segs[i2])[1], guideLine[i2] + 2, 48, 65),
-        vel: 0.54 + (rand() - 0.5) * 0.12,
-        inst: 'trombone',
-        artic: 'normal',
-        role: 'glue',
-        bar: b,
-        chord: segs[i2].symbol,
+    for (let b = 0; b < totalBars; b++) {
+      const barStart = b * barLen;
+      // Percorre cada segmento harmônico dentro do compasso (1 acorde = 4 tempos; 2 acordes = 2 tempos cada)
+      const barSegs = segs.filter(s => s.start < barStart + barLen && s.end > barStart);
+      const chunks = barSegs.length
+        ? barSegs.map(s => ({
+            start: Math.max(barStart, s.start),
+            end: Math.min(barStart + barLen, s.end),
+            seg: s,
+          }))
+        : [{ start: barStart, end: barStart + barLen, seg: segAt(barStart) }];
+
+      chunks.forEach((chunk, cIdx) => {
+        const idx = segs.indexOf(chunk.seg);
+        const prevSeg = segs[mod(idx - 1, segs.length)];
+        const nextSeg = nextChordAfter(segs, Math.max(0, idx));
+        const [g3, g7, color] = rootlessBackgroundPcs(chunk.seg, nextSeg);
+        const span = chunk.end - chunk.start;
+        // Duração de 2 a 4 tempos (sem invadir o próximo acorde)
+        const dur = Math.max(q * 1.8, Math.min(q * 3.85, span - 30));
+        const artic: HornArtic = (b + cIdx) % 2 === 0 ? 'fp_swell' : 'swell';
+
+        activeHorns.forEach((inst, voiceIdx) => {
+          const r = BG_HORN_RANGES[inst];
+          let midi: number;
+          if (voiceIdx === 0) {
+            // Voz 1 (ex.: Trombone): caminha por semitom nas notas-guia 3ª <-> 7ª
+            const step = resolveGuideToneStep(prevSeg.chord, chunk.seg.chord, prevMidiByInst[inst], r);
+            midi = step.targetMidi;
+          } else if (voiceIdx === 1) {
+            // Voz 2 (ex.: Sax): nota-guia complementar (evitando duplicar voz 1 quando possível)
+            const targetPc = mod(prevMidiByInst.trombone, 12) === g3 ? g7 : g3;
+            midi = nearestInRange(targetPc, prevMidiByInst[inst], r.min, r.max);
+          } else {
+            // Voz 3 (ex.: Trompete no Tutti): cor (9ª/13ª/5ª) sem fundamental
+            midi = nearestInRange(color, prevMidiByInst[inst], r.min, r.max);
+          }
+          // Garante estritamente sem fundamental
+          if (mod(midi, 12) === pcOf(chunk.seg.chord.root)) {
+            midi = nearestInRange(g3, r.anchor, r.min, r.max);
+          }
+          prevMidiByInst[inst] = midi;
+
+          out.push({
+            tick: chunk.start,
+            dur,
+            midi,
+            vel: bgVel(inst === 'trumpet' ? 66 : 70),
+            inst,
+            artic,
+            role: 'glue',
+            bar: b,
+            chord: chunk.seg.symbol,
+            bgMode: 'PAD',
+          });
+        });
       });
     }
+  } else if (mode === 'PUNCH') {
+    // 2. PUNCH: Hits curtos (staccato, gate ~45%) nos contratempos (1.5 e 3.5) ou Charleston (0.0 e 1.5),
+    // com antecipações harmônicas no "e" do 4 (3.5) mirando o acorde seguinte!
+    for (let b = 0; b < totalBars; b++) {
+      const s = b * barLen;
+      const isCharleston = b % 2 === 0;
+      const slots = isCharleston
+        ? [
+            { off: 0, anticipate: false, baseVel: 72 },
+            { off: q + e, anticipate: false, baseVel: 66 },
+            { off: 3 * q + e, anticipate: true, baseVel: 74 }, // antecipação harmônica no "e" do 4 (3.5)
+          ]
+        : [
+            { off: q + e, anticipate: false, baseVel: 68 },
+            { off: 3 * q + e, anticipate: true, baseVel: 74 },
+          ];
 
-    // 2. SAX TENOR: contracanto melódico com variação rítmica e dinâmica viva
-    const saxSlots = b % 2 === 0
-      ? [
-          { off: q + e, dur: q * 0.9, artic: 'scoop' as HornArtic, v: 0.64 },
-          { off: 2 * q + e, dur: q * 1.15, artic: 'swell' as HornArtic, v: 0.58 },
-        ]
-      : [
-          { off: e, dur: q * 0.7, artic: 'normal' as HornArtic, v: 0.56 },
-          { off: 3 * q, dur: q * 0.85, artic: 'marcato' as HornArtic, v: 0.68 },
-        ];
-    for (const sl of saxSlots) {
-      const tick = s + sl.off;
-      const si = segIndexAt(tick);
-      const safe = safeSoloPcs(segs[si], nextChordAfter(segs, si));
-      const pc = safe[(b + Math.floor(sl.off / q)) % safe.length];
-      out.push({
-        tick,
-        dur: Math.min(sl.dur, Math.max(e * 0.6, segs[si].end - tick - 20)),
-        midi: nearestInRange(pc, 60, 50, 70),
-        vel: Math.max(0.38, Math.min(0.84, sl.v + (rand() - 0.5) * 0.14)),
-        inst: 'sax',
-        artic: sl.artic,
-        role: 'glue',
-        bar: b,
-        chord: segs[si].symbol,
-      });
+      for (const sl of slots) {
+        const tick = s + sl.off;
+        // Antecipação no "e" do 4 usa a harmonia do compasso seguinte (sem fundamental)
+        const harmTick = sl.anticipate ? (b + 1) * barLen : tick;
+        const hi = segIndexAt(harmTick);
+        const hSeg = segs[hi];
+        const nextSeg = nextChordAfter(segs, hi);
+        const [g3, g7, color] = rootlessBackgroundPcs(hSeg, nextSeg);
+        const pcsByVoice: Record<HornInst, number> = {
+          trombone: g7,
+          sax: g3,
+          trumpet: color,
+        };
+        const gateDur = Math.round(q * 0.45); // staccato gate ~45%
+
+        for (const inst of activeHorns) {
+          const r = BG_HORN_RANGES[inst];
+          let midi = nearestInRange(pcsByVoice[inst], r.anchor, r.min, r.max);
+          if (mod(midi, 12) === pcOf(hSeg.chord.root)) {
+            midi = nearestInRange(g3, r.anchor, r.min, r.max);
+          }
+          out.push({
+            tick,
+            dur: gateDur,
+            midi,
+            vel: bgVel(sl.baseVel - (inst === 'trumpet' ? 4 : 0)),
+            inst,
+            artic: 'staccato',
+            role: 'glue',
+            bar: b,
+            chord: hSeg.symbol,
+            bgMode: 'PUNCH',
+          });
+        }
+      }
     }
+  } else {
+    // 3. RIFF (Count Basie / Blues): motivo curto de 2 compassos adaptado ao acorde (5 -> 5 -> b7 -> 3 -> 5)
+    // com >= 45% de silêncio e "Regra do Três" (variação do remate na 3ª/4ª repetição).
+    for (let b = 0; b < totalBars; b += 2) {
+      const repIdx = Math.floor(b / 2);
+      const isRuleOfThree = repIdx % 4 === 2 || repIdx % 4 === 3;
+      const cycleStart = b * barLen;
+      const cycleEnd = Math.min(totalTicks, (b + 2) * barLen);
 
-    // 3. TROMPETE: respostas leves e pontuações em surdina nos espaços (sem competir com o solo do usuário)
-    if (b % 2 === 1 || rand() < 0.65) {
-      const tptOff = b % 2 === 1 ? 2 * q + e : q + e;
-      const tptTick = s + tptOff;
-      const pi = segIndexAt(tptTick);
-      const [g3, g7] = guidePcs(segs[pi]);
-      const pc = b % 2 === 0 ? g3 : g7;
-      out.push({
-        tick: tptTick,
-        dur: Math.min(b % 2 === 1 ? q * 1.1 : q * 0.55, Math.max(e * 0.6, segs[pi].end - tptTick - 20)),
-        midi: nearestInRange(pc, 70, 62, 77),
-        vel: (b % 2 === 1 ? 0.62 : 0.52) + (rand() - 0.5) * 0.12,
-        inst: 'trumpet',
-        artic: b % 2 === 1 ? 'scoop' : 'staccato',
-        role: 'glue',
-        bar: b,
-        chord: segs[pi].symbol,
-      });
+      // Motivo base (5 -> 5 -> b7 -> 3 -> 5) ocupa ~3.15 tempos de 8 tempos (> 60% de silêncio, >= 45% garantido!)
+      // Na 3ª/4ª repetição (Regra do Três), varia o remate rítmico e melódico (5 -> 5 -> b7 -> 9/13 -> 3 com marcato/fall)
+      const motifSlots: {
+        beatOff: number;
+        durBeats: number;
+        deg: '5' | 'b7' | '3' | 'color';
+        artic: HornArtic;
+        vel: number;
+      }[] = !isRuleOfThree
+        ? [
+            { beatOff: 0.5, durBeats: 0.45, deg: '5', artic: 'staccato', vel: 66 },
+            { beatOff: 1.0, durBeats: 0.45, deg: '5', artic: 'normal', vel: 62 },
+            { beatOff: 1.5, durBeats: 0.5, deg: 'b7', artic: 'marcato', vel: 74 },
+            { beatOff: 2.5, durBeats: 0.5, deg: '3', artic: 'scoop', vel: 68 },
+            { beatOff: 3.0, durBeats: 0.85, deg: '5', artic: 'normal', vel: 70 },
+          ]
+        : repIdx % 4 === 2
+          ? [
+              { beatOff: 0.5, durBeats: 0.45, deg: '5', artic: 'staccato', vel: 66 },
+              { beatOff: 1.0, durBeats: 0.45, deg: '5', artic: 'normal', vel: 64 },
+              { beatOff: 1.5, durBeats: 0.5, deg: 'b7', artic: 'marcato', vel: 74 },
+              { beatOff: 2.5, durBeats: 0.45, deg: 'color', artic: 'staccato', vel: 76 },
+              { beatOff: 3.5, durBeats: 0.9, deg: '3', artic: 'fall', vel: 72 },
+            ]
+          : [
+              { beatOff: 0.5, durBeats: 0.45, deg: '5', artic: 'staccato', vel: 64 },
+              { beatOff: 1.5, durBeats: 0.5, deg: 'b7', artic: 'marcato', vel: 72 },
+              { beatOff: 2.0, durBeats: 0.5, deg: '3', artic: 'normal', vel: 68 },
+              { beatOff: 3.0, durBeats: 0.45, deg: 'color', artic: 'marcato', vel: 76 },
+              { beatOff: 3.5, durBeats: 0.95, deg: '5', artic: 'doit', vel: 74 },
+            ];
+
+      for (const sl of motifSlots) {
+        const tick = cycleStart + Math.round(sl.beatOff * q);
+        if (tick >= cycleEnd) continue;
+        const si = segIndexAt(tick);
+        const seg = segs[si];
+        const nextSeg = nextChordAfter(segs, si);
+        const root = pcOf(seg.chord.root);
+        const [g3, g7, color] = rootlessBackgroundPcs(seg, nextSeg);
+        const pc5 = pcOf(chordTone(seg.chord, fifth(seg.chord)));
+
+        const leadPc =
+          sl.deg === '5' ? pc5
+          : sl.deg === 'b7' ? g7
+          : sl.deg === '3' ? g3
+          : color;
+        const harmLowerPc = leadPc === g3 ? g7 : g3;
+        const harmUpperPc = leadPc === color ? g3 : color;
+
+        const pcForInst: Record<HornInst, number> = {
+          sax: leadPc,
+          trombone: harmLowerPc,
+          trumpet: harmUpperPc,
+        };
+        const dur = Math.min(Math.round(sl.durBeats * q), Math.max(Math.round(e * 0.6), cycleEnd - tick - 20));
+
+        for (const inst of activeHorns) {
+          const r = BG_HORN_RANGES[inst];
+          let midi = nearestInRange(pcForInst[inst], r.anchor, r.min, r.max);
+          if (mod(midi, 12) === root) {
+            midi = nearestInRange(g3, r.anchor, r.min, r.max);
+          }
+          let artic = sl.artic;
+          if (inst === 'trumpet' && artic === 'scoop' && !isTrumpetScoopAllowed(midi)) {
+            artic = 'normal';
+          }
+          out.push({
+            tick,
+            dur,
+            midi,
+            vel: bgVel(sl.vel - (inst === 'trumpet' ? 3 : 0)),
+            inst,
+            artic,
+            role: 'glue',
+            bar: Math.floor(tick / barLen),
+            chord: seg.symbol,
+            bgMode: 'RIFF',
+          });
+        }
+      }
     }
   }
 
