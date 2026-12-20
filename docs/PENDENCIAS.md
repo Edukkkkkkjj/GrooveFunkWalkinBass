@@ -1,5 +1,15 @@
 # Onde paramos (20/12/2026)
 
+## Tour Interativo com Spotlight no Clube de Jazz (20/12)
+- **Módulo de lógica e componente Spotlight (`src/core/jazzTour.ts`, `src/ui/JazzClubTour.tsx`, `src/styles.css`):**
+  - Camada guiada passo a passo que escurece o fundo sem apagá-lo (`box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.68)` + contorno luminoso suave) destacando exclusivamente o controle atual via `getBoundingClientRect()`, com `scrollIntoView({ block: 'center', behavior: 'smooth' })` quando fora da tela e reposicionamento automático em `resize`, `scroll` e `ResizeObserver` (desktop e mobile `390×844`, respeitando `prefers-reduced-motion`).
+  - Cartão flutuante com contador (`1 / 7` até `7 / 7`), descrição funcional + bloco **Quando usar** por estilo musical, pontos clicáveis de progresso, botões **`Anterior`**, **`Próximo`** / **`Concluir`**, **`Pular tour`** e navegação por teclado (`←` / `→` e `Esc`), com fallback centralizado caso algum elemento-alvo esteja desmontado.
+- **Integração e consentimento local (`src/ui/JazzClub.tsx`, `src/ui/JazzRecorder.tsx`):**
+  - Atributos `data-tour` nos 7 controles reais: Barra de Transporte (`transport`), Níveis 1 a 4 (`level-1`..`level-4`), Mesa de Som (`mixer`) e Gravador de Sessão & Exportação (`recorder`).
+  - Abertura automática na **primeira visita** ao Clube de Jazz, gravando `groove_lab_jazz_tour_seen` no `localStorage` **somente quando o consentimento local está `granted`** (em `undecided`/`denied`, mantém apenas em memória na sessão atual).
+  - Botão discreto e fixo no topo do Clube de Jazz (**`? Dica / Tour`**) para reabrir o tutorial a qualquer momento.
+- **Testes e validação:** **327 testes passando em 28 arquivos** (`tests/jazz_tour.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Correções da Auditoria — Parte 1 (10 Achados) e Parte 2 (Biblioteca, Lições e Visual/Mobile) (20/12)
 - **Auditoria Parte 1 (10 achados — Consentimento, Nível 4 / Piano Roll e UX):**
   1. **Salvamento manual de 1 take sem alterar consentimento global (`src/ui/JazzRecorder.tsx`):** salvar manualmente um take no IndexedDB quando o consentimento está `denied` salva apenas aquele take sem alterar o estado global para `granted`.

@@ -233,7 +233,7 @@ export function JazzRecorder({
   const profile = getInstrumentProfile(humanInstrument);
 
   return (
-    <section className="panel recorder-panel">
+    <section className="panel recorder-panel" data-tour="recorder">
       <div className="card-head">
         <div>
           <span className="deck-kicker">Marco 2 · Relógio Único · 100% Local (IndexedDB + WAV)</span>

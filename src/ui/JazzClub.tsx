@@ -70,6 +70,15 @@ import { BandleaderCamera } from '../audio/handGesture';
 import { JazzClubGrid } from './JazzClubGrid';
 import { JazzPianoRoll } from './JazzPianoRoll';
 import { JazzRecorder } from './JazzRecorder';
+import { JazzClubTour } from './JazzClubTour';
+import {
+  JAZZ_TOUR_STEPS,
+  createInitialTourState,
+  markJazzTourSeen,
+  reduceJazzTour,
+  shouldAutoOpenJazzTour,
+  syncJazzTourSeenOnConsentGrant,
+} from '../core/jazzTour';
 import { clonePianoRollTrackMap, setThemePianoRollChannel } from '../core/pianoRoll';
 import {
   applyExportBundleToStorage,
@@ -123,9 +132,37 @@ export function JazzClub({
 }: JazzClubProps = {}) {
   const instrumentProfile = useMemo(() => getInstrumentProfile(humanInstrument), [humanInstrument]);
   const [pulseCount, setPulseCount] = useState(0);
-  // Nível de controle ativo (1..4) + Mesa de Som recolhível
+  // Nível de controle ativo (1..4) + Mesa de Som recolhível + Tour Interativo com Spotlight
   const [controlLevel, setControlLevelState] = useState<ControlLevel>(() => jazzEngine.getControlLevel());
   const [mixerOpen, setMixerOpen] = useState(false);
+  const [tourState, setTourState] = useState(() =>
+    createInitialTourState(shouldAutoOpenJazzTour(consentStatus), JAZZ_TOUR_STEPS.length),
+  );
+  const tourOpenRef = useRef(tourState.open);
+  tourOpenRef.current = tourState.open;
+
+  // Caso o usuário aceite o consentimento local após já ter fechado o tour nesta sessão, persiste a flag
+  useEffect(() => {
+    syncJazzTourSeenOnConsentGrant(consentStatus);
+  }, [consentStatus]);
+
+  const handleOpenTour = useCallback(() => {
+    setTourState(prev => reduceJazzTour(prev, { type: 'open', stepIndex: 0 }));
+  }, []);
+
+  const handleTourStepChange = useCallback((nextIndex: number) => {
+    setTourState(prev => reduceJazzTour(prev, { type: 'goTo', stepIndex: nextIndex }));
+  }, []);
+
+  const handleTourFinish = useCallback(() => {
+    markJazzTourSeen(consentStatus);
+    setTourState(prev => reduceJazzTour(prev, { type: 'finish' }));
+  }, [consentStatus]);
+
+  const handleTourSkip = useCallback(() => {
+    markJazzTourSeen(consentStatus);
+    setTourState(prev => reduceJazzTour(prev, { type: 'skip' }));
+  }, [consentStatus]);
 
   // Temas originais (imutáveis) + Temas personalizados salvos em localStorage
   const [customThemes, setCustomThemes] = useState<JazzTheme[]>(() => loadCustomJazzThemes());
@@ -366,6 +403,7 @@ export function JazzClub({
   // Atalho de teclado / pedal USB-Bluetooth: Espaço ou C dispara Passa a Bola
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (tourOpenRef.current) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? '')) return;
       if (e.code === 'KeyC' || (e.code === 'Space' && jazzEngine.playing)) {
@@ -374,6 +412,7 @@ export function JazzClub({
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
+      if (tourOpenRef.current) return;
       if (e.code === 'Space' && jazzEngine.playing) e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
@@ -808,8 +847,8 @@ export function JazzClub({
         </div>
       </div>
 
-      {/* BARRA SUPERIOR FIXA E LIMPA (PLAY, TOM, BPM, VELOCIDADE, SWING, BAIXO) */}
-      <div className="transport jazz-transport jazz-sticky-bar">
+      {/* BARRA SUPERIOR FIXA E LIMPA (PLAY, TOM, BPM, VELOCIDADE, SWING, BAIXO, DICA/TOUR) */}
+      <div className="transport jazz-transport jazz-sticky-bar" data-tour="transport">
         <button className={'primary' + (playing ? ' playing' : '')} onClick={() => void togglePlay()}>
           {playing ? '■ Parar' : `▶ Tocar (${effectiveBpm} BPM)`}
         </button>
@@ -868,6 +907,16 @@ export function JazzClub({
               : `✊ Passa a Bola (${spotlightState.jazz.blockBars}c)`}
           </button>
         )}
+
+        <button
+          type="button"
+          className="jazz-tour-trigger"
+          onClick={handleOpenTour}
+          title="Abrir guia interativo passo a passo do Clube de Jazz"
+          aria-label="Abrir dica e tour interativo do Clube de Jazz"
+        >
+          ? Dica / Tour
+        </button>
       </div>
 
       {signalToast && (
@@ -895,6 +944,7 @@ export function JazzClub({
               key={lvl}
               role="tab"
               aria-selected={isSelected}
+              data-tour={`level-${lvl}`}
               className={'level-tab' + (isSelected ? ' active' : '')}
               onClick={() => selectControlLevel(lvl)}
             >
@@ -1317,7 +1367,7 @@ export function JazzClub({
       </section>
 
       {/* MESA DE SOM RECOLHÍVEL (7 CANAIS INDEPENDENTES + AMBIENTE) */}
-      <section className="panel mixer-collapsible">
+      <section className="panel mixer-collapsible" data-tour="mixer">
         <div className="card-head">
           <div>
             <span className="deck-kicker">InstrumentEngine · 7 Canais Independentes · HPF Permanente · Rampas sem clique</span>
@@ -1600,6 +1650,15 @@ export function JazzClub({
           )}
         </section>
       </div>
+
+      {/* TOUR INTERATIVO COM SPOTLIGHT (PRIMEIRA VISITA + BOTÃO ? DICA / TOUR) */}
+      <JazzClubTour
+        open={tourState.open}
+        stepIndex={tourState.stepIndex}
+        onStepChange={handleTourStepChange}
+        onFinish={handleTourFinish}
+        onSkip={handleTourSkip}
+      />
     </div>
   );
 }
