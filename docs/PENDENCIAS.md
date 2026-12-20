@@ -1,5 +1,20 @@
 # Onde paramos (20/12/2026)
 
+## Correção Definitiva dos Playbacks Gravados — 404 no Pages, Player Assíncrono, Schema v2 e `multiMeasureRest` (20/12)
+- **Correção do HTTP 404 no GitHub Pages (`.gitignore`, `.github/workflows/deploy.yml`, `scripts/verify_playbacks_bundle.mjs`, `src/core/playbackV2.ts`):**
+  - Liberadas no `.gitignore` exclusivamente as 10 faixas licenciadas do catálogo (`CC0`, `CC BY 3.0`, `CC BY-SA 4.0`) e os 6 loops de bateria acústica (`CC BY 3.0`), mantendo arquivos brutos e `library/inbox/` ignorados.
+  - Workflow `.github/workflows/deploy.yml` passa a empacotar `library/playbacks/` em `dist/library/playbacks/` e executar `node scripts/verify_playbacks_bundle.mjs dist/library` (falhando o deploy se qualquer faixa/loop estiver ausente ou com `sha256` divergente).
+  - Resolução normalizada de URLs (`resolveLibraryUrl`) aplicada em `Studio.tsx`, `pages.tsx` e `Ritmos.tsx` compatível com `/` (local) e `/GrooveFunkWalkinBass/` (GitHub Pages).
+- **Máquina de estados assíncrona segura no player (`src/core/playbackV2.ts`, `src/audio/engine.ts`, `src/ui/Studio.tsx`):**
+  - `MediaPlaybackController` cobre `idle`, `loading`, `playing`, `paused` e `error`, aguardando `loadedmetadata`/`canplay`, `seeked` e resolução de `await media.play()` com token de cancelamento para pausas, trocas de faixa e loops sem race conditions.
+  - Em caso de 404 / `MediaError` / rejeição de `play()`, interrompe o metrônomo, reverte o botão imediatamente para **`▶ Tocar`** e exibe mensagem clara de erro ao usuário (nunca mais trava em `⏸ Pausar` com cursor congelado).
+- **Schema v2, dados reais auditados e pausa de múltiplos compassos (`library/metadata/catalog.json`, `src/core/project.ts`, `src/ui/MultiMeasureRestBanner.tsx`, `src/ui/Studio.tsx`, `src/ui/pages.tsx`):**
+  - Adicionados em todas as 10 faixas os campos `audioOffsetSec`, `leadingSilenceSec`, `anacrusisSec`, `introBars`, `multiMeasureRest`, `sections` e `tempoMap` (`constant` com `stableSegments` vs `variable` preservando curvas reais sem avisos falsos nas faixas constantes).
+  - **Just Foolish:** compensados os 2 compassos (`6,857 s`) de silêncio inicial, removidos acordes fictícios `Db7`/`Bmaj7` sobre silêncio e corrigida a seção B (`G`/`Dm7`).
+  - **Winter Fusion (Instrumental):** grade ancorada em `0,600 s` (anacruse de bateria `0,439 s`, entrada de baixo/banda no compasso 2 em `2,395 s`), pausa de introdução de 1 compasso e harmonia real `Bm` (`Bm7`/`Em7`).
+  - **Exibição visual de `multiMeasureRest`:** novo `MultiMeasureRestBanner` no Estúdio exibindo barra musical numerada `[ N ] compassos de espera · cue`, contagem regressiva ao vivo em compassos/tempos e seção ativa.
+- **Testes e validação:** **337 testes passando em 30 arquivos** (`tests/playbacks_v2.test.ts` + suíte completa), `npx tsc --noEmit`, `npm run build` e `scripts/verify_playbacks_bundle.mjs` verdes.
+
 ## Tela "Início" como Hub Inteligente por Instrumento (20/12)
 - **Hub "Início" (`src/ui/HomeHub.tsx`, `src/App.tsx`, `src/styles.css`):**
   - Clicar em **`Início`** ou abrir o aplicativo abre o Hub (nunca mais redireciona direto para a Aula 1.1), mantendo o foco exclusivo no Clube de Jazz quando **`Treino Livre`** estiver marcado.

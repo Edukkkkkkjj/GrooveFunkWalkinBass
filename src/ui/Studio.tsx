@@ -5,6 +5,7 @@ import { chooseFingering, fingeringText, playable } from '../core/cello';
 import { Project, buildSong, lineFor, transposeProject } from '../core/project';
 import { toMidi, toMusicXml } from '../core/export';
 import { CHANNELS, ChannelId, Mix, defaultMix, engine } from '../audio/engine';
+import { PlaybackStatus, resolveLibraryUrl } from '../core/playbackV2';
 import { renderWav } from '../audio/render';
 import { BASES } from '../data/bases';
 import { Why } from '../learn/Why';
@@ -13,6 +14,7 @@ import { Grid } from './Grid';
 import { Fingerboard } from './Fingerboard';
 import { RecTag } from './RecTag';
 import { PitchTuner } from './PitchTuner';
+import { MultiMeasureRestBanner } from './MultiMeasureRestBanner';
 import { ALL_KEYS } from '../core/cifra';
 import { download, getAudio, read, saveProject, write } from './store';
 import { scrollScoreIntoView, syncStickyOffsetVar } from './scrollToScore';
@@ -25,6 +27,7 @@ interface Props { project: Project; change: (p: Project) => void; undo: () => vo
 
 export function Studio({ project, change, undo, redo, advanced, focus }: Props) {
   const [playing, setPlaying] = useState(false);
+  const [playStatus, setPlayStatus] = useState<PlaybackStatus>('idle');
   const [mix, setMix] = useState<Mix>(defaultMix);
   const [loop, setLoop] = useState(true);
   const [countIn, setCountIn] = useState(true);
@@ -64,7 +67,7 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
     const r = project.recording;
     if (blobUrlRef.current) { URL.revokeObjectURL(blobUrlRef.current); blobUrlRef.current = ''; }
     if (!r) { setRecUrl(null); engine.setRecording(null); return; }
-    if (r.source === 'biblioteca') { setRecUrl(`${import.meta.env.BASE_URL}library/${r.ref}`); return; }
+    if (r.source === 'biblioteca') { setRecUrl(resolveLibraryUrl(import.meta.env.BASE_URL, r.ref)); return; }
     void (async () => {
       const blob = await getAudio(r.ref);
       if (dead) return;
@@ -92,6 +95,17 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
 
   useEffect(() => {
     engine.onStop = () => { setPlaying(false); setComparing(false); };
+    engine.onError = msg => {
+      setPlaying(false);
+      setPlayStatus('error');
+      setStatus(msg);
+    };
+    engine.onStateChange = (st, err) => {
+      setPlayStatus(st);
+      setPlaying(st === 'playing');
+      if (st === 'error' && err) setStatus(err);
+      else if (st === 'playing') setStatus(prev => (prev.startsWith('Carregando') || prev.includes('404') || prev.includes('playback') ? '' : prev));
+    };
     // decidido no agendador, na virada exata do loop (mesma grade de tempo)
     engine.nextPass = pass => {
       const s = passRef.current;
@@ -104,7 +118,14 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
       if (s.comparing && s.compare.length) change({ ...s.project, version: s.compare[pass % s.compare.length] as Project['version'] });
       else if (s.ramp) change({ ...s.project, bpm: Math.min(240, s.project.bpm + s.ramp) });
     };
-    return () => { engine.onPass = engine.nextPass = null; engine.onStop = null; engine.stop(); engine.setMix(defaultMix()); };
+    return () => {
+      engine.onPass = engine.nextPass = null;
+      engine.onStop = null;
+      engine.onError = null;
+      engine.onStateChange = null;
+      engine.stop();
+      engine.setMix(defaultMix());
+    };
   }, [change]);
 
   // UI lê a posição do relógio de áudio a cada quadro
@@ -128,18 +149,46 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
 
   const starting = useRef(false);
   const toggle = useCallback(async () => {
+    if (engine.playing || engine.status === 'loading') {
+      engine.pause();
+      setPlaying(false);
+      setPlayStatus('paused');
+      starting.current = false;
+      return;
+    }
     if (starting.current) return;
-    if (engine.playing) { engine.pause(); setPlaying(false); return; }
     starting.current = true;
-    setStatus('Carregando instrumentos…');
-    await engine.init();
-    const ok = await engine.load([project.cello, 'double-bass', 'piano']);
-    setStatus(ok.every(Boolean) ? '' : 'Samples não encontrados: tocando sons sintéticos. Rode "npm run instrumentos".');
-    engine.setSong(buildSong(project));
-    await engine.play(countIn ? 1 : 0);
-    setPlaying(true);
-    scrollScoreIntoView(scoreRef.current);
-    starting.current = false;
+    setPlayStatus('loading');
+    setStatus(project.recording ? 'Carregando áudio do playback…' : 'Carregando instrumentos…');
+    try {
+      await engine.init();
+      const ok = await engine.load([project.cello, 'double-bass', 'piano']);
+      if (!ok.every(Boolean)) {
+        setStatus('Samples não encontrados: tocando sons sintéticos. Rode "npm run instrumentos".');
+      }
+      engine.setSong(buildSong(project));
+      const started = await engine.play(countIn ? 1 : 0);
+      if (started) {
+        setPlaying(true);
+        setPlayStatus('playing');
+        if (ok.every(Boolean)) setStatus('');
+        scrollScoreIntoView(scoreRef.current);
+      } else {
+        setPlaying(false);
+        if (engine.status === 'error' && engine.lastError) {
+          setPlayStatus('error');
+          setStatus(engine.lastError);
+        } else {
+          setPlayStatus(engine.status);
+        }
+      }
+    } catch {
+      setPlaying(false);
+      setPlayStatus('error');
+      setStatus('Não foi possível iniciar a reprodução do playback.');
+    } finally {
+      starting.current = false;
+    }
   }, [project, countIn]);
 
   useEffect(() => {
@@ -224,8 +273,10 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
       )}
       {!focus && <h2>{project.title}{project.rec && <RecTag rec={project.rec} />}</h2>}
       <div className="transport">
-        <button className="primary" onClick={() => void toggle()}>{playing ? '⏸ Pausar' : '▶ Tocar'}</button>
-        <button onClick={() => { engine.stop(); setPlaying(false); }}>⏹ Parar</button>
+        <button className="primary" onClick={() => void toggle()}>
+          {playStatus === 'loading' ? '⏳ Carregando…' : playing ? '⏸ Pausar' : '▶ Tocar'}
+        </button>
+        <button onClick={() => { engine.stop(); setPlaying(false); setPlayStatus('idle'); }}>⏹ Parar</button>
         <button onClick={() => engine.seek(selection ? selection[0] * bar : 0)}>⏮ Reiniciar</button>
         <label><input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} /> Loop</label>
         <label><input type="checkbox" checked={countIn} onChange={e => setCountIn(e.target.checked)} /> Contagem</label>
@@ -245,15 +296,34 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
         <label>Metrônomo <select value={project.subdivision} onChange={e => change({ ...project, subdivision: +e.target.value })}><option value={1}>pulso</option><option value={2}>colcheias (1 e 2 e)</option><option value={3}>tercinas</option><option value={4}>semicolcheias</option></select></label>
         <span className="pos">{now.label}</span>
       </div>
-      {status && <p className="warn">{status}</p>}
+      {status && <p className={'warn' + (playStatus === 'error' ? ' transport-error' : '')} role="alert">{status}</p>}
       {project.recording && (
         <div className="row wrap panel">
           <span>Gravação: <b>{project.recording.name}</b></span>
+          {project.recording.tempoMap?.mode === 'constant' && (
+            <span className="tag">
+              Pulso constante · {Math.round(project.recording.tempoMap.bpm)} BPM
+            </span>
+          )}
+          {project.recording.tempoMap?.mode === 'variable' && project.recording.tempoMap.intendedRangeBpm && (
+            <span className="tag">
+              Curva real: {project.recording.tempoMap.intendedRangeBpm[0]} → {project.recording.tempoMap.intendedRangeBpm[1]} BPM
+            </span>
+          )}
           <span>Alinhar o tempo 1:</span>
           {[-1, 1].map(d => <button key={d} onClick={() => change({ ...project, recording: { ...project.recording!, shiftBeats: (project.recording!.shiftBeats ?? 0) + d } })}>{d > 0 ? '+1 pulso' : '−1 pulso'}</button>)}
           {!project.recording.beats && <label>1º tempo (s) <input type="number" step={0.05} value={project.recording.offsetSec} onChange={e => change({ ...project, recording: { ...project.recording!, offsetSec: +e.target.value } })} /></label>}
-          <span className="hint">Confira com o metrônomo ligado. Os pulsos e acordes foram estimados por algoritmo.</span>
-          {project.recording.beats && <span className="warn">⚠ ANDAMENTO VARIÁVEL: esta gravação não mantém um BPM constante (é assim no arquivo). O clique e a grade podem não coincidir. Para treinar andamento, use outra base.</span>}
+          {project.recording.leadingSilenceSec !== undefined && project.recording.leadingSilenceSec >= 1 && (
+            <span className="hint">Silêncio inicial de {project.recording.leadingSilenceSec.toFixed(2)} s compensado automaticamente.</span>
+          )}
+          <span className="hint">Confira com o metrônomo ligado.</span>
+          {(project.recording.tempoMap?.mode === 'variable' || (!project.recording.tempoMap && Boolean(project.recording.beats))) && (
+            <span className="warn">
+              ⚠ ANDAMENTO PROGRESSIVO: esta faixa acelera gradualmente no arquivo
+              {project.recording.tempoMap?.intendedRangeBpm ? ` (${project.recording.tempoMap.intendedRangeBpm[0]}→${project.recording.tempoMap.intendedRangeBpm[1]} BPM)` : ''}.
+              {project.recording.tempoMap?.stableSegments?.[0] ? ` Sugestão de trecho estável: ${project.recording.tempoMap.stableSegments[0].label}.` : ''}
+            </span>
+          )}
           {project.recording.originalKey && project.recording.originalKey !== project.key && (
             <span className="warn">⚠ TOM DIVERGENTE: a grade foi transposta para <b>{project.key}</b>, mas o áudio gravado continua no tom original (<b>{project.recording.originalKey}</b>). Para tocar junto da gravação, volte para {project.recording.originalKey} ou silencie a gravação no Mixer.</span>
           )}
@@ -265,6 +335,17 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
             </span>
           )}
         </div>
+      )}
+
+      {project.recording && (
+        <MultiMeasureRestBanner
+          barIndex={now.barIndex}
+          beat={now.beat}
+          beatsPerBar={Math.max(1, Math.round(bar / beatTicks(project.meter)))}
+          playing={playing}
+          multiMeasureRest={project.recording.multiMeasureRest}
+          sections={project.recording.sections}
+        />
       )}
 
       <div className="now-chords" role="status" aria-live="polite">
@@ -311,7 +392,9 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
             const next = { ...project, version: compare[0] as Project['version'] };
             change(next);
             await engine.init(); await engine.load([project.cello, 'double-bass', 'piano']);
-            engine.setSong(buildSong(next)); await engine.play(countIn ? 1 : 0); setPlaying(true);
+            engine.setSong(buildSong(next));
+            const ok = await engine.play(countIn ? 1 : 0);
+            if (!ok) setComparing(false);
           }}>{comparing ? 'Parar de alternar' : 'Alternar a cada volta'}</button>
           {compare.slice(0, 4).map((id, i) => <button key={id} onClick={() => change({ ...project, version: id as Project['version'] })}>{'ABCD'[i]}: {VERSIONS.find(v => v.id === id)?.name ?? 'Minha linha'}</button>)}
           <button onClick={() => channel('guia', { mute: !mix.guia.mute })}>{mix.guia.mute ? 'Ligar a linha' : 'Silenciar a linha'}</button>

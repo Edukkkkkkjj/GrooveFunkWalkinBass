@@ -3,6 +3,7 @@
 // Áudio 100% real: loops CC BY 3.0 + samples acústicos CC0 1.0 (Virtuosity Drums + VSCO 2 CE) no relógio único do engine.
 import { useEffect, useRef, useState } from 'react';
 import { RHYTHMS, RhythmDef, RhythmFeel, RhythmGroup, isCompound, stepsOf } from '../core/rhythms';
+import { resolveLibraryUrl } from '../core/playbackV2';
 import {
   FEEL_CONCEPTS, SUBDIVISION_MODES, SubdivisionFeel, WORSHIP_TOOLS, WorshipToolId, buildSubdivisionSong,
 } from '../core/gospelLab';
@@ -37,7 +38,7 @@ export function Ritmos() {
   const audio = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}library/metadata/catalog.json`)
+    fetch(resolveLibraryUrl(import.meta.env.BASE_URL, 'metadata/catalog.json'))
       .then(r => r.json())
       .then(d => setLoops(d.drumLoops ?? []))
       .catch(() => setLoops([]));
@@ -65,7 +66,7 @@ export function Ritmos() {
     const real = loopOf(r);
     if (r.real) {
       if (!real) return;
-      const a = new Audio(`${import.meta.env.BASE_URL}library/${real.file}`);
+      const a = new Audio(resolveLibraryUrl(import.meta.env.BASE_URL, real.file));
       a.loop = true;
       a.preservesPitch = true;
       a.playbackRate = f;

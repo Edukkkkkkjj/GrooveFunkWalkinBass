@@ -51,7 +51,7 @@ jobs:
         env:
           GITHUB_ACTIONS: 'true'
 
-      - name: Bundle metadata and CC0 samples into dist/library
+      - name: Bundle metadata, licensed playbacks and CC0 samples into dist/library
         run: |
           mkdir -p dist/library/metadata
           cp library/metadata/catalog.json dist/library/metadata/
@@ -59,6 +59,10 @@ jobs:
           if [ -d library/instruments ]; then
             cp -r library/instruments dist/library/
           fi
+          if [ -d library/playbacks ]; then
+            cp -r library/playbacks dist/library/
+          fi
+          node scripts/verify_playbacks_bundle.mjs dist/library
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

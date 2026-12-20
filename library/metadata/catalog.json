@@ -20,7 +20,7 @@
    "analysis": {
     "file": "blues-en-f-tempo-60-120-e807e4.ogg",
     "durationSec": 685.9,
-    "bpm": 107.67,
+    "bpm": 60.4,
     "constantTempo": false,
     "tempoResidualMs": 2271,
     "bpmConfidence": "baixa (pulso varia ou detecção instável)",
@@ -4700,6 +4700,87 @@
      "presença de baixo (energia grave também vem do bumbo)",
      "ghost notes, articulação e notas individuais do baixo"
     ]
+   },
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.07,
+    "leadingSilenceSec": 0.029,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "unconfirmed",
+    "totalBars": 309,
+    "introBars": 0,
+    "bassEntryBar": {
+     "originalStem": null,
+     "studyTrack": null,
+     "evidence": "unconfirmed"
+    },
+    "multiMeasureRest": [],
+    "sections": [
+     {
+      "id": "accel-study",
+      "label": "Estudo progressivo (60→120 BPM)",
+      "startBar": 1,
+      "endBar": 309,
+      "role": "head",
+      "bassRole": "unconfirmed"
+     }
+    ],
+    "tempoMap": {
+     "mode": "variable",
+     "bpm": 60.4,
+     "beatUnit": "quarter",
+     "intendedRangeBpm": [
+      60,
+      120
+     ],
+     "residualMs": 2271,
+     "curveNodes": [
+      {
+       "timeSec": 8.0,
+       "bpm": 60.4,
+       "confidence": "high"
+      },
+      {
+       "timeSec": 175.83,
+       "bpm": 73.0,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 343.66,
+       "bpm": 85.4,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 511.49,
+       "bpm": 101.2,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 671.32,
+       "bpm": 118.7,
+       "confidence": "high"
+      }
+     ],
+     "stableSegments": [
+      {
+       "id": "start-60",
+       "label": "Trecho inicial lento (~60 BPM)",
+       "startSec": 0.07,
+       "endSec": 48.0,
+       "bpm": 60.4,
+       "residualMs": 18,
+       "recommendedForPulse": false
+      }
+     ]
+    },
+    "harmonyStatus": "draft_requires_ear_verification",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "swing"
+    },
+    "keyOverride": "F"
    }
   },
   {
@@ -4722,7 +4803,7 @@
    "analysis": {
     "file": "blues-en-f-tempo-120-240-55d0b9.ogg",
     "durationSec": 677.2,
-    "bpm": 123.05,
+    "bpm": 122.0,
     "constantTempo": false,
     "tempoResidualMs": 3150,
     "bpmConfidence": "baixa (pulso varia ou detecção instável)",
@@ -9777,6 +9858,87 @@
      "presença de baixo (energia grave também vem do bumbo)",
      "ghost notes, articulação e notas individuais do baixo"
     ]
+   },
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.07,
+    "leadingSilenceSec": 0.053,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "unconfirmed",
+    "totalBars": 334,
+    "introBars": 0,
+    "bassEntryBar": {
+     "originalStem": null,
+     "studyTrack": null,
+     "evidence": "unconfirmed"
+    },
+    "multiMeasureRest": [],
+    "sections": [
+     {
+      "id": "accel-study",
+      "label": "Estudo progressivo (120→240 BPM)",
+      "startBar": 1,
+      "endBar": 334,
+      "role": "head",
+      "bassRole": "unconfirmed"
+     }
+    ],
+    "tempoMap": {
+     "mode": "variable",
+     "bpm": 122.0,
+     "beatUnit": "quarter",
+     "intendedRangeBpm": [
+      120,
+      240
+     ],
+     "residualMs": 3150,
+     "curveNodes": [
+      {
+       "timeSec": 8.0,
+       "bpm": 122.0,
+       "confidence": "high"
+      },
+      {
+       "timeSec": 167.84,
+       "bpm": 142.1,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 335.67,
+       "bpm": 170.1,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 503.49,
+       "bpm": 201.9,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 663.33,
+       "bpm": 238.5,
+       "confidence": "high"
+      }
+     ],
+     "stableSegments": [
+      {
+       "id": "start-120",
+       "label": "Trecho inicial (~122 BPM)",
+       "startSec": 0.07,
+       "endSec": 40.0,
+       "bpm": 122.0,
+       "residualMs": 19,
+       "recommendedForPulse": false
+      }
+     ]
+    },
+    "harmonyStatus": "draft_requires_ear_verification",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "swing"
+    },
+    "keyOverride": "F"
    }
   },
   {
@@ -9799,7 +9961,7 @@
    "analysis": {
     "file": "blues-en-c-bgbooogie-tempo-60-120-efd54c.ogg",
     "durationSec": 791.5,
-    "bpm": 117.45,
+    "bpm": 60.0,
     "constantTempo": false,
     "tempoResidualMs": 1905,
     "bpmConfidence": "baixa (pulso varia ou detecção instável)",
@@ -16266,6 +16428,87 @@
      "presença de baixo (energia grave também vem do bumbo)",
      "ghost notes, articulação e notas individuais do baixo"
     ]
+   },
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.07,
+    "leadingSilenceSec": 0.051,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "unconfirmed",
+    "totalBars": 428,
+    "introBars": 0,
+    "bassEntryBar": {
+     "originalStem": null,
+     "studyTrack": null,
+     "evidence": "unconfirmed"
+    },
+    "multiMeasureRest": [],
+    "sections": [
+     {
+      "id": "accel-study",
+      "label": "Estudo progressivo (60→120 BPM)",
+      "startBar": 1,
+      "endBar": 428,
+      "role": "head",
+      "bassRole": "unconfirmed"
+     }
+    ],
+    "tempoMap": {
+     "mode": "variable",
+     "bpm": 60.0,
+     "beatUnit": "quarter",
+     "intendedRangeBpm": [
+      60,
+      120
+     ],
+     "residualMs": 1905,
+     "curveNodes": [
+      {
+       "timeSec": 8.0,
+       "bpm": 58.1,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 199.8,
+       "bpm": 82.8,
+       "confidence": "low"
+      },
+      {
+       "timeSec": 399.6,
+       "bpm": 96.1,
+       "confidence": "low"
+      },
+      {
+       "timeSec": 591.4,
+       "bpm": 94.0,
+       "confidence": "low"
+      },
+      {
+       "timeSec": 783.21,
+       "bpm": 118.6,
+       "confidence": "high"
+      }
+     ],
+     "stableSegments": [
+      {
+       "id": "start-60",
+       "label": "Trecho inicial lento (~60 BPM)",
+       "startSec": 0.07,
+       "endSec": 48.0,
+       "bpm": 60.0,
+       "residualMs": 22,
+       "recommendedForPulse": false
+      }
+     ]
+    },
+    "harmonyStatus": "draft_requires_ear_verification",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "boogie"
+    },
+    "keyOverride": "C"
    }
   },
   {
@@ -16288,7 +16531,7 @@
    "analysis": {
     "file": "ii-v-i-progression-5-jazcool-100-200-d858b6.ogg",
     "durationSec": 723.2,
-    "bpm": 152.0,
+    "bpm": 100.0,
     "constantTempo": false,
     "tempoResidualMs": 3384,
     "bpmConfidence": "baixa (pulso varia ou detecção instável)",
@@ -23233,6 +23476,86 @@
      "presença de baixo (energia grave também vem do bumbo)",
      "ghost notes, articulação e notas individuais do baixo"
     ]
+   },
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.093,
+    "leadingSilenceSec": 0.063,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "unconfirmed",
+    "totalBars": 460,
+    "introBars": 0,
+    "bassEntryBar": {
+     "originalStem": null,
+     "studyTrack": null,
+     "evidence": "unconfirmed"
+    },
+    "multiMeasureRest": [],
+    "sections": [
+     {
+      "id": "accel-study",
+      "label": "Estudo progressivo (100→200 BPM)",
+      "startBar": 1,
+      "endBar": 460,
+      "role": "head",
+      "bassRole": "unconfirmed"
+     }
+    ],
+    "tempoMap": {
+     "mode": "variable",
+     "bpm": 100.0,
+     "beatUnit": "quarter",
+     "intendedRangeBpm": [
+      100,
+      200
+     ],
+     "residualMs": 3384,
+     "curveNodes": [
+      {
+       "timeSec": 8.0,
+       "bpm": 100.0,
+       "confidence": "high"
+      },
+      {
+       "timeSec": 183.82,
+       "bpm": 118.2,
+       "confidence": "low"
+      },
+      {
+       "timeSec": 359.64,
+       "bpm": 143.9,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 535.46,
+       "bpm": 170.3,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 711.28,
+       "bpm": 204.8,
+       "confidence": "medium"
+      }
+     ],
+     "stableSegments": [
+      {
+       "id": "start-100",
+       "label": "Trecho inicial (~100 BPM)",
+       "startSec": 0.093,
+       "endSec": 36.0,
+       "bpm": 100.0,
+       "residualMs": 18,
+       "recommendedForPulse": false
+      }
+     ]
+    },
+    "harmonyStatus": "draft_requires_ear_verification",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "swing"
+    }
    }
   },
   {
@@ -25807,7 +26130,73 @@
      "ghost notes, articulação e notas individuais do baixo"
     ]
    },
-   "originalFile": "playbacks/funk/out-of-step-e2ed93.mp3"
+   "originalFile": "playbacks/funk/out-of-step-e2ed93.mp3",
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.042,
+    "leadingSilenceSec": 0.005,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "spectral_indication",
+    "totalBars": 167,
+    "introBars": 3,
+    "bassEntryBar": {
+     "originalStem": 4,
+     "studyTrack": null,
+     "evidence": "spectral_indication"
+    },
+    "multiMeasureRest": [
+     {
+      "startBar": 1,
+      "bars": 3,
+      "appliesTo": "bass",
+      "cue": "Intro: banda sem baixo (indício espectral · prepare entrada no comp. 4)",
+      "evidence": "spectral_indication"
+     }
+    ],
+    "sections": [
+     {
+      "id": "intro",
+      "label": "Intro (Banda sem baixo)",
+      "startBar": 1,
+      "endBar": 3,
+      "role": "intro",
+      "bassRole": "tacet"
+     },
+     {
+      "id": "groove",
+      "label": "Funk Groove (Am)",
+      "startBar": 4,
+      "endBar": 167,
+      "role": "verse",
+      "bassRole": "active"
+     }
+    ],
+    "tempoMap": {
+     "mode": "constant",
+     "bpm": 108.0,
+     "beatUnit": "quarter",
+     "halfTimeCandidateBpm": 54.0,
+     "residualMs": 16,
+     "stableSegments": [
+      {
+       "id": "full",
+       "label": "Faixa completa (108 BPM constante)",
+       "startBar": 1,
+       "endBar": 167,
+       "bpm": 108.0,
+       "residualMs": 16,
+       "recommendedForPulse": true
+      }
+     ]
+    },
+    "harmonyStatus": "draft_requires_ear_verification",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "funk-16th"
+    }
+   }
   },
   {
    "id": "outta-sight-6bb0c0",
@@ -28743,7 +29132,72 @@
      "ghost notes, articulação e notas individuais do baixo"
     ]
    },
-   "originalFile": "playbacks/funk/outta-sight-6bb0c0.mp3"
+   "originalFile": "playbacks/funk/outta-sight-6bb0c0.mp3",
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.032,
+    "leadingSilenceSec": 0.006,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "spectral_indication",
+    "totalBars": 191,
+    "introBars": 3,
+    "bassEntryBar": {
+     "originalStem": 4,
+     "studyTrack": null,
+     "evidence": "spectral_indication"
+    },
+    "multiMeasureRest": [
+     {
+      "startBar": 1,
+      "bars": 3,
+      "appliesTo": "bass",
+      "cue": "Intro: bateria e guitarras (indício espectral · prepare entrada no comp. 4)",
+      "evidence": "spectral_indication"
+     }
+    ],
+    "sections": [
+     {
+      "id": "intro",
+      "label": "Intro (Bateria e guitarras)",
+      "startBar": 1,
+      "endBar": 3,
+      "role": "intro",
+      "bassRole": "tacet"
+     },
+     {
+      "id": "groove",
+      "label": "Funk Groove (Dm7)",
+      "startBar": 4,
+      "endBar": 191,
+      "role": "verse",
+      "bassRole": "active"
+     }
+    ],
+    "tempoMap": {
+     "mode": "constant",
+     "bpm": 97.0,
+     "beatUnit": "quarter",
+     "residualMs": 11,
+     "stableSegments": [
+      {
+       "id": "full",
+       "label": "Faixa completa (97 BPM constante)",
+       "startBar": 1,
+       "endBar": 191,
+       "bpm": 97.0,
+       "residualMs": 11,
+       "recommendedForPulse": true
+      }
+     ]
+    },
+    "harmonyStatus": "draft_requires_ear_verification",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "funk-16th"
+    }
+   }
   },
   {
    "id": "ballade-jazz-tempo-60-120-fa620e",
@@ -28765,7 +29219,7 @@
    "analysis": {
     "file": "ballade-jazz-tempo-60-120-fa620e.oga",
     "durationSec": 690.0,
-    "bpm": 123.05,
+    "bpm": 60.4,
     "constantTempo": false,
     "tempoResidualMs": 3309,
     "bpmConfidence": "baixa (pulso varia ou detecção instável)",
@@ -33640,6 +34094,86 @@
      "presença de baixo (energia grave também vem do bumbo)",
      "ghost notes, articulação e notas individuais do baixo"
     ]
+   },
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.07,
+    "leadingSilenceSec": 0.054,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "unconfirmed",
+    "totalBars": 322,
+    "introBars": 0,
+    "bassEntryBar": {
+     "originalStem": null,
+     "studyTrack": null,
+     "evidence": "unconfirmed"
+    },
+    "multiMeasureRest": [],
+    "sections": [
+     {
+      "id": "accel-study",
+      "label": "Estudo progressivo (60→120 BPM)",
+      "startBar": 1,
+      "endBar": 322,
+      "role": "head",
+      "bassRole": "unconfirmed"
+     }
+    ],
+    "tempoMap": {
+     "mode": "variable",
+     "bpm": 60.4,
+     "beatUnit": "quarter",
+     "intendedRangeBpm": [
+      60,
+      120
+     ],
+     "residualMs": 3309,
+     "curveNodes": [
+      {
+       "timeSec": 8.0,
+       "bpm": 60.4,
+       "confidence": "high"
+      },
+      {
+       "timeSec": 175.83,
+       "bpm": 71.4,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 343.66,
+       "bpm": 85.0,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 511.49,
+       "bpm": 101.6,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 679.31,
+       "bpm": 118.6,
+       "confidence": "high"
+      }
+     ],
+     "stableSegments": [
+      {
+       "id": "start-60",
+       "label": "Trecho inicial balada (~60 BPM)",
+       "startSec": 0.07,
+       "endSec": 48.0,
+       "bpm": 60.4,
+       "residualMs": 20,
+       "recommendedForPulse": false
+      }
+     ]
+    },
+    "harmonyStatus": "draft_requires_ear_verification",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "ballad"
+    }
    }
   },
   {
@@ -33662,7 +34196,7 @@
    "analysis": {
     "file": "jazz-3-temps-bb-tempo-80-160-0694d9.ogg",
     "durationSec": 546.1,
-    "bpm": 161.5,
+    "bpm": 80.5,
     "constantTempo": false,
     "tempoResidualMs": 1872,
     "bpmConfidence": "baixa (pulso varia ou detecção instável)",
@@ -38629,6 +39163,87 @@
      "presença de baixo (energia grave também vem do bumbo)",
      "ghost notes, articulação e notas individuais do baixo"
     ]
+   },
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.093,
+    "leadingSilenceSec": 0.059,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "unconfirmed",
+    "totalBars": 328,
+    "introBars": 0,
+    "bassEntryBar": {
+     "originalStem": null,
+     "studyTrack": null,
+     "evidence": "unconfirmed"
+    },
+    "multiMeasureRest": [],
+    "sections": [
+     {
+      "id": "accel-study",
+      "label": "Estudo progressivo (80→160 BPM)",
+      "startBar": 1,
+      "endBar": 328,
+      "role": "head",
+      "bassRole": "unconfirmed"
+     }
+    ],
+    "tempoMap": {
+     "mode": "variable",
+     "bpm": 80.5,
+     "beatUnit": "quarter",
+     "intendedRangeBpm": [
+      80,
+      160
+     ],
+     "residualMs": 1872,
+     "curveNodes": [
+      {
+       "timeSec": 8.0,
+       "bpm": 80.5,
+       "confidence": "high"
+      },
+      {
+       "timeSec": 135.87,
+       "bpm": 92.3,
+       "confidence": "low"
+      },
+      {
+       "timeSec": 271.73,
+       "bpm": 112.8,
+       "confidence": "low"
+      },
+      {
+       "timeSec": 407.59,
+       "bpm": 135.9,
+       "confidence": "medium"
+      },
+      {
+       "timeSec": 535.46,
+       "bpm": 159.6,
+       "confidence": "high"
+      }
+     ],
+     "stableSegments": [
+      {
+       "id": "start-80",
+       "label": "Trecho inicial valsa 3/4 (~80 BPM)",
+       "startSec": 0.093,
+       "endSec": 36.0,
+       "bpm": 80.5,
+       "residualMs": 19,
+       "recommendedForPulse": false
+      }
+     ]
+    },
+    "harmonyStatus": "draft_requires_ear_verification",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 3,
+     "den": 4,
+     "feel": "jazz-waltz"
+    },
+    "keyOverride": "Bb"
    }
   },
   {
@@ -38656,132 +39271,124 @@
     "tempoResidualMs": 31,
     "bpmConfidence": "média",
     "beatJitter": 0.0,
-    "firstBeatSec": 0.0,
+    "firstBeatSec": 6.857,
     "beats": [
-     0.0,
-     0.857,
-     1.714,
-     2.571,
-     3.429,
-     4.286,
-     5.143,
-     6.0,
      6.857,
      7.714,
      8.571,
-     9.429,
+     9.428,
      10.286,
      11.143,
      12.0,
      12.857,
      13.714,
      14.571,
-     15.429,
+     15.428,
      16.286,
      17.143,
      18.0,
      18.857,
      19.714,
      20.571,
-     21.429,
+     21.428,
      22.286,
      23.143,
      24.0,
      24.857,
      25.714,
      26.571,
-     27.429,
+     27.428,
      28.286,
      29.143,
      30.0,
      30.857,
      31.714,
      32.571,
-     33.429,
+     33.428,
      34.286,
      35.143,
      36.0,
      36.857,
      37.714,
      38.571,
-     39.429,
+     39.428,
      40.286,
      41.143,
      42.0,
      42.857,
      43.714,
      44.571,
-     45.429,
+     45.428,
      46.286,
      47.143,
      48.0,
      48.857,
      49.714,
      50.571,
-     51.429,
+     51.428,
      52.286,
      53.143,
      54.0,
      54.857,
      55.714,
      56.571,
-     57.429,
+     57.428,
      58.286,
      59.143,
      60.0,
      60.857,
      61.714,
      62.571,
-     63.429,
+     63.428,
      64.286,
      65.143,
      66.0,
      66.857,
      67.714,
      68.571,
-     69.429,
+     69.428,
      70.286,
      71.143,
      72.0,
      72.857,
      73.714,
      74.571,
-     75.429,
+     75.428,
      76.286,
      77.143,
      78.0,
      78.857,
      79.714,
      80.571,
-     81.429,
+     81.428,
      82.286,
      83.143,
      84.0,
      84.857,
      85.714,
      86.571,
-     87.429,
+     87.428,
      88.286,
      89.143,
      90.0,
      90.857,
      91.714,
      92.571,
-     93.429,
+     93.428,
      94.286,
      95.143,
      96.0,
      96.857,
      97.714,
      98.571,
-     99.429,
+     99.428,
      100.286,
      101.143,
      102.0,
      102.857,
      103.714,
      104.571,
-     105.429,
+     105.428,
      106.286
     ],
     "key": "C",
@@ -38790,348 +39397,181 @@
      "Am",
      "F"
     ],
-    "bars": 31,
+    "bars": 29,
     "chords": [
      {
       "bar": 1,
-      "time": 0.0,
-      "symbol": "Db7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Bmaj7",
-       "G7",
-       "Bbm7"
-      ]
+      "time": 6.86,
+      "symbol": "Dm7",
+      "confidence": "stem_root_only"
      },
      {
       "bar": 2,
-      "time": 3.43,
-      "symbol": "Bmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Db7",
-       "G7",
-       "Bm7"
-      ]
+      "time": 10.29,
+      "symbol": "F",
+      "confidence": "stem_root_only"
      },
      {
       "bar": 3,
-      "time": 6.86,
+      "time": 13.71,
       "symbol": "C",
-      "confidence": "média",
-      "alternatives": [
-       "Cmaj7",
-       "C7",
-       "Am7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 4,
-      "time": 10.29,
+      "time": 17.14,
       "symbol": "F",
-      "confidence": "baixa",
-      "alternatives": [
-       "Fmaj7",
-       "Dm7",
-       "F7"
-      ]
+      "confidence": "stem_root_only"
      },
      {
       "bar": 5,
-      "time": 13.71,
-      "symbol": "C",
-      "confidence": "média",
-      "alternatives": [
-       "Cmaj7",
-       "C7",
-       "Am"
-      ]
+      "time": 20.57,
+      "symbol": "Dm7",
+      "confidence": "stem_root_only"
      },
      {
       "bar": 6,
-      "time": 17.14,
+      "time": 24.0,
       "symbol": "F",
-      "confidence": "média",
-      "alternatives": [
-       "Dm7",
-       "Fmaj7",
-       "F7"
-      ]
+      "confidence": "stem_root_only"
      },
      {
       "bar": 7,
-      "time": 20.57,
-      "symbol": "C",
-      "confidence": "média",
-      "alternatives": [
-       "Cmaj7",
-       "C7",
-       "Am"
-      ]
+      "time": 27.43,
+      "symbol": "Dm7",
+      "confidence": "stem_root_only"
      },
      {
       "bar": 8,
-      "time": 24.0,
+      "time": 30.86,
       "symbol": "F",
-      "confidence": "média",
-      "alternatives": [
-       "Fmaj7",
-       "Dm7",
-       "F7"
-      ]
+      "confidence": "stem_root_only"
      },
      {
       "bar": 9,
-      "time": 27.43,
-      "symbol": "C",
-      "confidence": "média",
-      "alternatives": [
-       "Cmaj7",
-       "C7",
-       "Am7"
-      ]
+      "time": 34.29,
+      "symbol": "G",
+      "confidence": "alta"
      },
      {
       "bar": 10,
-      "time": 30.86,
-      "symbol": "F",
-      "confidence": "baixa",
-      "alternatives": [
-       "Fmaj7",
-       "Dm7",
-       "F7"
-      ]
+      "time": 37.71,
+      "symbol": "G",
+      "confidence": "alta"
      },
      {
       "bar": 11,
-      "time": 34.29,
-      "symbol": "C",
-      "confidence": "média",
-      "alternatives": [
-       "Cmaj7",
-       "Am7",
-       "C7"
-      ]
+      "time": 41.14,
+      "symbol": "Dm7",
+      "confidence": "alta"
      },
      {
       "bar": 12,
-      "time": 37.71,
-      "symbol": "C",
-      "confidence": "baixa",
-      "alternatives": [
-       "Cm",
-       "Am7",
-       "Cmaj7"
-      ]
+      "time": 44.57,
+      "symbol": "G",
+      "confidence": "alta"
      },
      {
       "bar": 13,
-      "time": 41.14,
-      "symbol": "Dm",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dm7",
-       "D7",
-       "D"
-      ]
+      "time": 48.0,
+      "symbol": "Dm7",
+      "confidence": "alta"
      },
      {
       "bar": 14,
-      "time": 44.57,
+      "time": 51.43,
       "symbol": "G",
-      "confidence": "média",
-      "alternatives": [
-       "Gmaj7",
-       "Em7",
-       "G7"
-      ]
+      "confidence": "alta"
      },
      {
       "bar": 15,
-      "time": 48.0,
-      "symbol": "Dm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dm",
-       "D7",
-       "D"
-      ]
+      "time": 54.86,
+      "symbol": "G",
+      "confidence": "média"
      },
      {
       "bar": 16,
-      "time": 51.43,
-      "symbol": "G",
-      "confidence": "média",
-      "alternatives": [
-       "Gm",
-       "Gmaj7",
-       "D7"
-      ]
+      "time": 58.29,
+      "symbol": "C",
+      "confidence": "média"
      },
      {
       "bar": 17,
-      "time": 54.86,
-      "symbol": "G",
-      "confidence": "média",
-      "alternatives": [
-       "Gmaj7",
-       "Em7",
-       "G7"
-      ]
+      "time": 61.71,
+      "symbol": "Fmaj7",
+      "confidence": "baixa"
      },
      {
       "bar": 18,
-      "time": 58.29,
+      "time": 65.14,
       "symbol": "C",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Cmaj7",
-       "Am"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 19,
-      "time": 61.71,
+      "time": 68.57,
       "symbol": "Fmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F",
-       "Dm7",
-       "F7"
-      ]
+      "confidence": "baixa"
      },
      {
       "bar": 20,
-      "time": 65.14,
+      "time": 72.0,
       "symbol": "C",
-      "confidence": "média",
-      "alternatives": [
-       "Am",
-       "Cmaj7",
-       "Am7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 21,
-      "time": 68.57,
-      "symbol": "Fmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F",
-       "Dm7",
-       "F7"
-      ]
+      "time": 75.43,
+      "symbol": "F",
+      "confidence": "baixa"
      },
      {
       "bar": 22,
-      "time": 72.0,
+      "time": 78.86,
       "symbol": "C",
-      "confidence": "média",
-      "alternatives": [
-       "Am",
-       "Cmaj7",
-       "Am7"
-      ]
+      "confidence": "alta"
      },
      {
       "bar": 23,
-      "time": 75.43,
-      "symbol": "F",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dm7",
-       "Fmaj7",
-       "F7"
-      ]
+      "time": 82.29,
+      "symbol": "Am7",
+      "confidence": "baixa"
      },
      {
       "bar": 24,
-      "time": 78.86,
-      "symbol": "C",
-      "confidence": "alta",
-      "alternatives": [
-       "Cmaj7",
-       "Am7",
-       "C7"
-      ]
+      "time": 85.71,
+      "symbol": "Dm",
+      "confidence": "média"
      },
      {
       "bar": 25,
-      "time": 82.29,
-      "symbol": "Am7",
-      "confidence": "baixa",
-      "alternatives": [
-       "G",
-       "Gmaj7",
-       "Cmaj7"
-      ]
+      "time": 89.14,
+      "symbol": "G",
+      "confidence": "média"
      },
      {
       "bar": 26,
-      "time": 85.71,
+      "time": 92.57,
       "symbol": "Dm",
-      "confidence": "média",
-      "alternatives": [
-       "Dm7",
-       "D",
-       "Bbmaj7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 27,
-      "time": 89.14,
+      "time": 96.0,
       "symbol": "G",
-      "confidence": "média",
-      "alternatives": [
-       "Gmaj7",
-       "Em7",
-       "D7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 28,
-      "time": 92.57,
-      "symbol": "Dm",
-      "confidence": "média",
-      "alternatives": [
-       "Dm7",
-       "Bbmaj7",
-       "D"
-      ]
+      "time": 99.43,
+      "symbol": "G",
+      "confidence": "baixa"
      },
      {
       "bar": 29,
-      "time": 96.0,
-      "symbol": "G",
-      "confidence": "média",
-      "alternatives": [
-       "Gmaj7",
-       "C",
-       "Em7"
-      ]
-     },
-     {
-      "bar": 30,
-      "time": 99.43,
-      "symbol": "G",
-      "confidence": "baixa",
-      "alternatives": [
-       "Gm",
-       "Gmaj7",
-       "G7"
-      ]
-     },
-     {
-      "bar": 31,
       "time": 102.86,
       "symbol": "G",
-      "confidence": "baixa",
-      "alternatives": [
-       "G7",
-       "Gmaj7",
-       "Em7"
-      ]
+      "confidence": "baixa"
      }
     ],
     "rhythm": {
@@ -39166,6 +39606,144 @@
      "tempo 1 e leitura de andamento corrigidos na E4 por medida (ver ajusteE4); conferir de ouvido"
     ],
     "ajusteE4": "E4: detector deu 139,93 BPM (dobro). No stem de bateria a caixa cai uma vez a cada 4 pulsos de 140 (meio-tempo) e as mudanças de acorde a cada 8; a 70 BPM a caixa fica no 2 e 4, o bumbo no 1 e o baixo original muda de nota no tempo 1. Andamento 70,0 (fase das janelas indicou 140,01 no dobro). Tempo 1 em ~-0,02 s, limitado a 0,0. Grade, compassos, acordes e ritmo recalculados; tempoResidualMs é do rastreador original (no dobro); medida independente: 20 ms de desvio-padrão, 11,9 ms em torno da reta."
+   },
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 6.857,
+    "leadingSilenceSec": 6.844,
+    "anacrusisSec": 0.0,
+    "downbeatStatus": "stem_aligned_pending_ear",
+    "totalBars": 29,
+    "introBars": 0,
+    "bassEntryBar": {
+     "originalStem": 1,
+     "studyTrack": null,
+     "evidence": "stem_isolated"
+    },
+    "multiMeasureRest": [],
+    "sections": [
+     {
+      "id": "secao-a",
+      "label": "Seção A (Soul lento)",
+      "startBar": 1,
+      "endBar": 8,
+      "role": "verse",
+      "bassRole": "active"
+     },
+     {
+      "id": "secao-b",
+      "label": "Seção B (Ponte em G / Dm7)",
+      "startBar": 9,
+      "endBar": 16,
+      "role": "bridge",
+      "bassRole": "active"
+     },
+     {
+      "id": "retorno",
+      "label": "Retorno e Final",
+      "startBar": 17,
+      "endBar": 29,
+      "role": "outro",
+      "bassRole": "active"
+     }
+    ],
+    "tempoMap": {
+     "mode": "constant",
+     "bpm": 70.0,
+     "beatUnit": "quarter",
+     "residualMs": 31,
+     "stableSegments": [
+      {
+       "id": "full",
+       "label": "Faixa completa (70 BPM · silêncio inicial de 6,86 s pulado)",
+       "startBar": 1,
+       "endBar": 29,
+       "bpm": 70.0,
+       "residualMs": 31,
+       "recommendedForPulse": true
+      }
+     ]
+    },
+    "harmonyStatus": "verified_by_stem",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "soul-slow"
+    },
+    "keyOverride": "C",
+    "correctedChords": [
+     {
+      "bar": 1,
+      "symbol": "Dm7",
+      "confidence": "stem_root_only"
+     },
+     {
+      "bar": 2,
+      "symbol": "F",
+      "confidence": "stem_root_only"
+     },
+     {
+      "bar": 3,
+      "symbol": "C",
+      "confidence": "média"
+     },
+     {
+      "bar": 4,
+      "symbol": "F",
+      "confidence": "stem_root_only"
+     },
+     {
+      "bar": 5,
+      "symbol": "Dm7",
+      "confidence": "stem_root_only"
+     },
+     {
+      "bar": 6,
+      "symbol": "F",
+      "confidence": "stem_root_only"
+     },
+     {
+      "bar": 7,
+      "symbol": "Dm7",
+      "confidence": "stem_root_only"
+     },
+     {
+      "bar": 8,
+      "symbol": "F",
+      "confidence": "stem_root_only"
+     },
+     {
+      "bar": 9,
+      "symbol": "G",
+      "confidence": "alta"
+     },
+     {
+      "bar": 10,
+      "symbol": "G",
+      "confidence": "alta"
+     },
+     {
+      "bar": 11,
+      "symbol": "Dm7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 12,
+      "symbol": "G",
+      "confidence": "alta"
+     },
+     {
+      "bar": 13,
+      "symbol": "Dm7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 14,
+      "symbol": "G",
+      "confidence": "alta"
+     }
+    ]
    }
   },
   {
@@ -39193,400 +39771,399 @@
     "tempoResidualMs": 9,
     "bpmConfidence": "média",
     "beatJitter": 0.0,
-    "firstBeatSec": 0.184,
+    "firstBeatSec": 0.6,
     "beats": [
-     0.184,
-     0.634,
-     1.084,
-     1.534,
-     1.984,
-     2.434,
-     2.884,
-     3.334,
-     3.784,
-     4.234,
-     4.684,
-     5.134,
-     5.584,
-     6.034,
-     6.484,
-     6.934,
-     7.384,
-     7.834,
-     8.284,
-     8.734,
-     9.184,
-     9.634,
-     10.084,
-     10.534,
-     10.984,
-     11.434,
-     11.884,
-     12.334,
-     12.784,
-     13.234,
-     13.684,
-     14.134,
-     14.584,
-     15.034,
-     15.484,
-     15.934,
-     16.384,
-     16.834,
-     17.284,
-     17.734,
-     18.184,
-     18.634,
-     19.084,
-     19.534,
-     19.984,
-     20.434,
-     20.884,
-     21.334,
-     21.784,
-     22.234,
-     22.684,
-     23.134,
-     23.584,
-     24.034,
-     24.484,
-     24.934,
-     25.384,
-     25.834,
-     26.284,
-     26.734,
-     27.184,
-     27.634,
-     28.084,
-     28.534,
-     28.984,
-     29.434,
-     29.884,
-     30.334,
-     30.784,
-     31.234,
-     31.684,
-     32.134,
-     32.584,
-     33.034,
-     33.484,
-     33.934,
-     34.384,
-     34.834,
-     35.284,
-     35.734,
-     36.184,
-     36.634,
-     37.085,
-     37.535,
-     37.985,
-     38.435,
-     38.885,
-     39.335,
-     39.785,
-     40.235,
-     40.685,
-     41.135,
-     41.585,
-     42.035,
-     42.485,
-     42.935,
-     43.385,
-     43.835,
-     44.285,
-     44.735,
-     45.185,
-     45.635,
-     46.085,
-     46.535,
-     46.985,
-     47.435,
-     47.885,
-     48.335,
-     48.785,
-     49.235,
-     49.685,
-     50.135,
-     50.585,
-     51.035,
-     51.485,
-     51.935,
-     52.385,
-     52.835,
-     53.285,
-     53.735,
-     54.185,
-     54.635,
-     55.085,
-     55.535,
-     55.985,
-     56.435,
-     56.885,
-     57.335,
-     57.785,
-     58.235,
-     58.685,
-     59.135,
-     59.585,
-     60.035,
-     60.485,
-     60.935,
-     61.385,
-     61.835,
-     62.285,
-     62.735,
-     63.185,
-     63.635,
-     64.085,
-     64.535,
-     64.985,
-     65.435,
-     65.885,
-     66.335,
-     66.785,
-     67.235,
-     67.685,
-     68.135,
-     68.585,
-     69.035,
-     69.485,
-     69.935,
-     70.385,
-     70.835,
-     71.285,
-     71.735,
-     72.185,
-     72.635,
-     73.085,
-     73.535,
-     73.985,
-     74.435,
-     74.885,
-     75.335,
-     75.785,
-     76.235,
-     76.685,
-     77.135,
-     77.585,
-     78.035,
-     78.485,
-     78.935,
-     79.385,
-     79.835,
-     80.285,
-     80.735,
-     81.185,
-     81.635,
-     82.085,
-     82.535,
-     82.985,
-     83.435,
-     83.885,
-     84.335,
-     84.785,
-     85.235,
-     85.685,
-     86.135,
-     86.585,
-     87.035,
-     87.486,
-     87.936,
-     88.386,
-     88.836,
-     89.286,
-     89.736,
-     90.186,
-     90.636,
-     91.086,
-     91.536,
-     91.986,
-     92.436,
-     92.886,
-     93.336,
-     93.786,
-     94.236,
-     94.686,
-     95.136,
-     95.586,
-     96.036,
-     96.486,
-     96.936,
-     97.386,
-     97.836,
-     98.286,
-     98.736,
-     99.186,
-     99.636,
-     100.086,
-     100.536,
-     100.986,
-     101.436,
-     101.886,
-     102.336,
-     102.786,
-     103.236,
-     103.686,
-     104.136,
-     104.586,
-     105.036,
-     105.486,
-     105.936,
-     106.386,
-     106.836,
-     107.286,
-     107.736,
-     108.186,
-     108.636,
-     109.086,
-     109.536,
-     109.986,
-     110.436,
-     110.886,
-     111.336,
-     111.786,
-     112.236,
-     112.686,
-     113.136,
-     113.586,
-     114.036,
-     114.486,
-     114.936,
-     115.386,
-     115.836,
-     116.286,
-     116.736,
-     117.186,
-     117.636,
-     118.086,
-     118.536,
-     118.986,
-     119.436,
-     119.886,
-     120.336,
-     120.786,
-     121.236,
-     121.686,
-     122.136,
-     122.586,
-     123.036,
-     123.486,
-     123.936,
-     124.386,
-     124.836,
-     125.286,
-     125.736,
-     126.186,
-     126.636,
-     127.086,
-     127.536,
-     127.986,
-     128.436,
-     128.886,
-     129.336,
-     129.786,
-     130.236,
-     130.686,
-     131.136,
-     131.586,
-     132.036,
-     132.486,
-     132.936,
-     133.386,
-     133.836,
-     134.286,
-     134.736,
-     135.186,
-     135.636,
-     136.086,
-     136.536,
-     136.986,
-     137.436,
-     137.887,
-     138.337,
-     138.787,
-     139.237,
-     139.687,
-     140.137,
-     140.587,
-     141.037,
-     141.487,
-     141.937,
-     142.387,
-     142.837,
-     143.287,
-     143.737,
-     144.187,
-     144.637,
-     145.087,
-     145.537,
-     145.987,
-     146.437,
-     146.887,
-     147.337,
-     147.787,
-     148.237,
-     148.687,
-     149.137,
-     149.587,
-     150.037,
-     150.487,
-     150.937,
-     151.387,
-     151.837,
-     152.287,
-     152.737,
-     153.187,
-     153.637,
-     154.087,
-     154.537,
-     154.987,
-     155.437,
-     155.887,
-     156.337,
-     156.787,
-     157.237,
-     157.687,
-     158.137,
-     158.587,
-     159.037,
-     159.487,
-     159.937,
-     160.387,
-     160.837,
-     161.287,
-     161.737,
-     162.187,
-     162.637,
-     163.087,
-     163.537,
-     163.987,
-     164.437,
-     164.887,
-     165.337,
-     165.787,
-     166.237,
-     166.687,
-     167.137,
-     167.587,
-     168.037,
-     168.487,
-     168.937,
-     169.387,
-     169.837,
-     170.287,
-     170.737,
-     171.187,
-     171.637,
-     172.087,
-     172.537,
-     172.987,
-     173.437,
-     173.887,
-     174.337,
-     174.787
+     0.6,
+     1.05,
+     1.5,
+     1.95,
+     2.4,
+     2.85,
+     3.3,
+     3.75,
+     4.2,
+     4.65,
+     5.1,
+     5.55,
+     6.0,
+     6.45,
+     6.9,
+     7.35,
+     7.8,
+     8.25,
+     8.7,
+     9.15,
+     9.6,
+     10.05,
+     10.5,
+     10.95,
+     11.4,
+     11.85,
+     12.3,
+     12.75,
+     13.2,
+     13.65,
+     14.1,
+     14.55,
+     15.0,
+     15.45,
+     15.9,
+     16.35,
+     16.8,
+     17.25,
+     17.7,
+     18.15,
+     18.6,
+     19.05,
+     19.5,
+     19.95,
+     20.4,
+     20.85,
+     21.3,
+     21.75,
+     22.2,
+     22.65,
+     23.1,
+     23.55,
+     24.0,
+     24.45,
+     24.9,
+     25.35,
+     25.8,
+     26.25,
+     26.7,
+     27.15,
+     27.6,
+     28.05,
+     28.5,
+     28.95,
+     29.4,
+     29.85,
+     30.3,
+     30.75,
+     31.2,
+     31.65,
+     32.1,
+     32.55,
+     33.0,
+     33.45,
+     33.9,
+     34.35,
+     34.8,
+     35.25,
+     35.7,
+     36.15,
+     36.6,
+     37.05,
+     37.5,
+     37.95,
+     38.4,
+     38.85,
+     39.3,
+     39.75,
+     40.2,
+     40.65,
+     41.1,
+     41.55,
+     42.0,
+     42.45,
+     42.9,
+     43.35,
+     43.8,
+     44.25,
+     44.7,
+     45.15,
+     45.6,
+     46.05,
+     46.5,
+     46.95,
+     47.4,
+     47.85,
+     48.3,
+     48.75,
+     49.2,
+     49.65,
+     50.1,
+     50.55,
+     51.0,
+     51.45,
+     51.9,
+     52.35,
+     52.8,
+     53.25,
+     53.7,
+     54.15,
+     54.6,
+     55.05,
+     55.5,
+     55.95,
+     56.4,
+     56.85,
+     57.3,
+     57.75,
+     58.2,
+     58.65,
+     59.1,
+     59.55,
+     60.0,
+     60.45,
+     60.9,
+     61.35,
+     61.8,
+     62.25,
+     62.7,
+     63.15,
+     63.6,
+     64.05,
+     64.5,
+     64.95,
+     65.4,
+     65.85,
+     66.3,
+     66.75,
+     67.2,
+     67.65,
+     68.1,
+     68.55,
+     69.0,
+     69.45,
+     69.9,
+     70.35,
+     70.8,
+     71.25,
+     71.7,
+     72.15,
+     72.6,
+     73.05,
+     73.5,
+     73.95,
+     74.4,
+     74.85,
+     75.3,
+     75.75,
+     76.2,
+     76.65,
+     77.1,
+     77.55,
+     78.0,
+     78.45,
+     78.9,
+     79.35,
+     79.8,
+     80.25,
+     80.7,
+     81.15,
+     81.6,
+     82.05,
+     82.5,
+     82.95,
+     83.4,
+     83.85,
+     84.3,
+     84.75,
+     85.2,
+     85.65,
+     86.1,
+     86.55,
+     87.0,
+     87.45,
+     87.9,
+     88.35,
+     88.8,
+     89.25,
+     89.7,
+     90.15,
+     90.6,
+     91.05,
+     91.5,
+     91.95,
+     92.4,
+     92.85,
+     93.3,
+     93.75,
+     94.2,
+     94.65,
+     95.1,
+     95.55,
+     96.0,
+     96.45,
+     96.9,
+     97.35,
+     97.8,
+     98.25,
+     98.7,
+     99.15,
+     99.6,
+     100.05,
+     100.5,
+     100.95,
+     101.4,
+     101.85,
+     102.3,
+     102.75,
+     103.2,
+     103.65,
+     104.1,
+     104.55,
+     105.0,
+     105.45,
+     105.9,
+     106.35,
+     106.8,
+     107.25,
+     107.7,
+     108.15,
+     108.6,
+     109.05,
+     109.5,
+     109.95,
+     110.4,
+     110.85,
+     111.3,
+     111.75,
+     112.2,
+     112.65,
+     113.1,
+     113.55,
+     114.0,
+     114.45,
+     114.9,
+     115.35,
+     115.8,
+     116.25,
+     116.7,
+     117.15,
+     117.6,
+     118.05,
+     118.5,
+     118.95,
+     119.4,
+     119.85,
+     120.3,
+     120.75,
+     121.2,
+     121.65,
+     122.1,
+     122.55,
+     123.0,
+     123.45,
+     123.9,
+     124.35,
+     124.8,
+     125.25,
+     125.7,
+     126.15,
+     126.6,
+     127.05,
+     127.5,
+     127.95,
+     128.4,
+     128.85,
+     129.3,
+     129.75,
+     130.2,
+     130.65,
+     131.1,
+     131.55,
+     132.0,
+     132.45,
+     132.9,
+     133.35,
+     133.8,
+     134.25,
+     134.7,
+     135.15,
+     135.6,
+     136.05,
+     136.5,
+     136.95,
+     137.4,
+     137.85,
+     138.3,
+     138.75,
+     139.2,
+     139.65,
+     140.1,
+     140.55,
+     141.0,
+     141.45,
+     141.9,
+     142.35,
+     142.8,
+     143.25,
+     143.7,
+     144.15,
+     144.6,
+     145.05,
+     145.5,
+     145.95,
+     146.4,
+     146.85,
+     147.3,
+     147.75,
+     148.2,
+     148.65,
+     149.1,
+     149.55,
+     150.0,
+     150.45,
+     150.9,
+     151.35,
+     151.8,
+     152.25,
+     152.7,
+     153.15,
+     153.6,
+     154.05,
+     154.5,
+     154.95,
+     155.4,
+     155.85,
+     156.3,
+     156.75,
+     157.2,
+     157.65,
+     158.1,
+     158.55,
+     159.0,
+     159.45,
+     159.9,
+     160.35,
+     160.8,
+     161.25,
+     161.7,
+     162.15,
+     162.6,
+     163.05,
+     163.5,
+     163.95,
+     164.4,
+     164.85,
+     165.3,
+     165.75,
+     166.2,
+     166.65,
+     167.1,
+     167.55,
+     168.0,
+     168.45,
+     168.9,
+     169.35,
+     169.8,
+     170.25,
+     170.7,
+     171.15,
+     171.6,
+     172.05,
+     172.5,
+     172.95,
+     173.4,
+     173.85,
+     174.3,
+     174.75
     ],
-    "key": "F#m",
-    "keyConfidence": 0.63,
+    "key": "Bm",
+    "keyConfidence": 0.85,
     "keyAlternatives": [
      "D",
      "A"
@@ -39595,1070 +40172,585 @@
     "chords": [
      {
       "bar": 1,
-      "time": 0.18,
-      "symbol": "Amaj7",
-      "confidence": "média",
-      "alternatives": [
-       "A7",
-       "Am7",
-       "Bbmaj7"
-      ]
+      "time": 0.6,
+      "symbol": "Bm7",
+      "confidence": "stem_root_only"
      },
      {
       "bar": 2,
-      "time": 1.98,
+      "time": 2.4,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "D",
-       "F#m7"
-      ]
+      "confidence": "alta"
      },
      {
       "bar": 3,
-      "time": 3.78,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m",
-       "D"
-      ]
+      "time": 4.2,
+      "symbol": "Bm7",
+      "confidence": "alta"
      },
      {
       "bar": 4,
-      "time": 5.58,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "A7",
-       "Em7"
-      ]
+      "time": 6.0,
+      "symbol": "Em7",
+      "confidence": "alta"
      },
      {
       "bar": 5,
-      "time": 7.38,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "D",
-       "Bm7"
-      ]
+      "time": 7.8,
+      "symbol": "Em7",
+      "confidence": "alta"
      },
      {
       "bar": 6,
-      "time": 9.18,
-      "symbol": "D",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Dmaj7",
-       "Bm7"
-      ]
+      "time": 9.6,
+      "symbol": "Bm7",
+      "confidence": "alta"
      },
      {
       "bar": 7,
-      "time": 10.98,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Bm7",
-       "F#m7",
-       "F#m"
-      ]
+      "time": 11.4,
+      "symbol": "Bm7",
+      "confidence": "alta"
      },
      {
       "bar": 8,
-      "time": 12.78,
-      "symbol": "Am7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Fmaj7",
-       "C",
-       "F#m7"
-      ]
+      "time": 13.2,
+      "symbol": "Fmaj7",
+      "confidence": "média"
      },
      {
       "bar": 9,
-      "time": 14.58,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "F",
-       "Fm"
-      ]
+      "time": 15.0,
+      "symbol": "Em7",
+      "confidence": "alta"
      },
      {
       "bar": 10,
-      "time": 16.38,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Bm7",
-       "Dmaj7",
-       "Gmaj7"
-      ]
+      "time": 16.8,
+      "symbol": "Bm7",
+      "confidence": "alta"
      },
      {
       "bar": 11,
-      "time": 18.18,
+      "time": 18.6,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m7",
-       "D"
-      ]
+      "confidence": "alta"
      },
      {
       "bar": 12,
-      "time": 19.98,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "Em7"
-      ]
+      "time": 20.4,
+      "symbol": "Em7",
+      "confidence": "alta"
      },
      {
       "bar": 13,
-      "time": 21.78,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Bm7",
-       "Bm",
-       "D"
-      ]
+      "time": 22.2,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 14,
-      "time": 23.58,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "D"
-      ]
+      "time": 24.0,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 15,
-      "time": 25.38,
+      "time": 25.8,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m7",
-       "F#m"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 16,
-      "time": 27.18,
+      "time": 27.6,
       "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Cmaj7",
-       "C"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 17,
-      "time": 28.98,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Fm",
-       "C"
-      ]
+      "time": 29.4,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 18,
-      "time": 30.78,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "F#maj7"
-      ]
+      "time": 31.2,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 19,
-      "time": 32.58,
+      "time": 33.0,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m7",
-       "D"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 20,
-      "time": 34.38,
-      "symbol": "Gmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "Em7"
-      ]
+      "time": 34.8,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 21,
-      "time": 36.18,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Em7",
-       "Bm7",
-       "Em"
-      ]
+      "time": 36.6,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 22,
-      "time": 37.98,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m",
-       "Bm7"
-      ]
+      "time": 38.4,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 23,
-      "time": 39.78,
+      "time": 40.2,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m7",
-       "D"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 24,
-      "time": 41.58,
+      "time": 42.0,
       "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Dm7",
-       "Cmaj7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 25,
-      "time": 43.38,
-      "symbol": "Fmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Am7",
-       "Dm7",
-       "F"
-      ]
+      "time": 43.8,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 26,
-      "time": 45.18,
-      "symbol": "Dmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "D"
-      ]
+      "time": 45.6,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 27,
-      "time": 46.98,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "F#m",
-       "D"
-      ]
+      "time": 47.4,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 28,
-      "time": 48.78,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "D"
-      ]
+      "time": 49.2,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 29,
-      "time": 50.58,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "F#m7",
-       "D",
-       "Bm7"
-      ]
+      "time": 51.0,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 30,
-      "time": 52.38,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Bm7",
-       "F#m7",
-       "D"
-      ]
+      "time": 52.8,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 31,
-      "time": 54.18,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "F#m",
-       "Bm7"
-      ]
+      "time": 54.6,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 32,
-      "time": 55.98,
+      "time": 56.4,
       "symbol": "Fmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Am7",
-       "F",
-       "F#m7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 33,
-      "time": 57.78,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "F",
-       "Fm"
-      ]
+      "time": 58.2,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 34,
-      "time": 59.58,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "Bm7",
-       "D"
-      ]
+      "time": 60.0,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 35,
-      "time": 61.38,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m",
-       "F#m7",
-       "Bm7"
-      ]
+      "time": 61.8,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 36,
-      "time": 63.19,
-      "symbol": "Gmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "D"
-      ]
+      "time": 63.6,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 37,
-      "time": 64.99,
-      "symbol": "Gmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "D",
-       "Bm7"
-      ]
+      "time": 65.4,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 38,
-      "time": 66.79,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "Bm7",
-       "F#m"
-      ]
+      "time": 67.2,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 39,
-      "time": 68.59,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m",
-       "Bm7"
-      ]
+      "time": 69.0,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 40,
-      "time": 70.39,
+      "time": 70.8,
       "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "C",
-       "F#m7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 41,
-      "time": 72.19,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Fm",
-       "Dm7"
-      ]
+      "time": 72.6,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 42,
-      "time": 73.99,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Bm7",
-       "Dmaj7",
-       "D"
-      ]
+      "time": 74.4,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 43,
-      "time": 75.79,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m",
-       "D"
-      ]
+      "time": 76.2,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 44,
-      "time": 77.59,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Em7",
-       "A7"
-      ]
+      "time": 78.0,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 45,
-      "time": 79.39,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Bm7",
-       "D",
-       "Bm"
-      ]
+      "time": 79.8,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 46,
-      "time": 81.19,
-      "symbol": "D",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "Bm7",
-       "Gmaj7"
-      ]
+      "time": 81.6,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 47,
-      "time": 82.99,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m",
-       "D"
-      ]
+      "time": 83.4,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 48,
-      "time": 84.79,
+      "time": 85.2,
       "symbol": "Fmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Am7",
-       "C",
-       "F#m7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 49,
-      "time": 86.59,
-      "symbol": "Fmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Am7",
-       "C",
-       "Cmaj7"
-      ]
+      "time": 87.0,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 50,
-      "time": 88.39,
-      "symbol": "Gmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Bm7",
-       "D",
-       "Dmaj7"
-      ]
+      "time": 88.8,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 51,
-      "time": 90.19,
+      "time": 90.6,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Dmaj7",
-       "D"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 52,
-      "time": 91.99,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "Em"
-      ]
+      "time": 92.4,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 53,
-      "time": 93.79,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Bm7",
-       "Em7",
-       "F#m7"
-      ]
+      "time": 94.2,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 54,
-      "time": 95.59,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m",
-       "Bm7"
-      ]
+      "time": 96.0,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 55,
-      "time": 97.39,
+      "time": 97.8,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m7",
-       "Gmaj7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 56,
-      "time": 99.19,
-      "symbol": "Am7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Fmaj7",
-       "Cmaj7",
-       "C"
-      ]
+      "time": 99.6,
+      "symbol": "Fmaj7",
+      "confidence": "média"
      },
      {
       "bar": 57,
-      "time": 100.99,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Fm",
-       "Am7",
-       "F"
-      ]
+      "time": 101.4,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 58,
-      "time": 102.79,
-      "symbol": "Dmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "Gmaj7"
-      ]
+      "time": 103.2,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 59,
-      "time": 104.59,
+      "time": 105.0,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m7",
-       "D"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 60,
-      "time": 106.39,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "Em7"
-      ]
+      "time": 106.8,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 61,
-      "time": 108.19,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Em7",
-       "Em",
-       "Bm7"
-      ]
+      "time": 108.6,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 62,
-      "time": 109.99,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "Bm7",
-       "F#m"
-      ]
+      "time": 110.4,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 63,
-      "time": 111.79,
+      "time": 112.2,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "D",
-       "F#m7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 64,
-      "time": 113.59,
+      "time": 114.0,
       "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Cmaj7",
-       "Dm7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 65,
-      "time": 115.39,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Fm",
-       "Dm7",
-       "F"
-      ]
+      "time": 115.8,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 66,
-      "time": 117.19,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "F#m"
-      ]
+      "time": 117.6,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 67,
-      "time": 118.99,
+      "time": 119.4,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m7",
-       "D"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 68,
-      "time": 120.79,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Em",
-       "Em7"
-      ]
+      "time": 121.2,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 69,
-      "time": 122.59,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Bm7",
-       "Bm",
-       "D"
-      ]
+      "time": 123.0,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 70,
-      "time": 124.39,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m",
-       "Bm7"
-      ]
+      "time": 124.8,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 71,
-      "time": 126.19,
+      "time": 126.6,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "F#m7",
-       "D"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 72,
-      "time": 127.99,
+      "time": 128.4,
       "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Cmaj7",
-       "C"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 73,
-      "time": 129.79,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Fm",
-       "Fm7"
-      ]
+      "time": 130.2,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 74,
-      "time": 131.59,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "D"
-      ]
+      "time": 132.0,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 75,
-      "time": 133.39,
+      "time": 133.8,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Dmaj7",
-       "D"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 76,
-      "time": 135.19,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "Em"
-      ]
+      "time": 135.6,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 77,
-      "time": 136.99,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Bm7",
-       "Em7",
-       "Bm"
-      ]
+      "time": 137.4,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 78,
-      "time": 138.79,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "F#m",
-       "Bm7"
-      ]
+      "time": 139.2,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 79,
-      "time": 140.59,
+      "time": 141.0,
       "symbol": "Bm7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Dmaj7",
-       "Gmaj7"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 80,
-      "time": 142.39,
+      "time": 142.8,
       "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Dm7",
-       "Am7",
-       "F"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 81,
-      "time": 144.19,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Am7",
-       "Dm7",
-       "C"
-      ]
+      "time": 144.6,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 82,
-      "time": 145.99,
-      "symbol": "Dmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Bm7",
-       "F#m7",
-       "F#m"
-      ]
+      "time": 146.4,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 83,
-      "time": 147.79,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "F#m",
-       "D"
-      ]
+      "time": 148.2,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 84,
-      "time": 149.59,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "A7",
-       "Em7"
-      ]
+      "time": 150.0,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 85,
-      "time": 151.39,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "D",
-       "F#m7",
-       "Bm7"
-      ]
+      "time": 151.8,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 86,
-      "time": 153.19,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "Dmaj7",
-       "D",
-       "Bm7"
-      ]
+      "time": 153.6,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 87,
-      "time": 154.99,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m",
-       "D",
-       "F#m7"
-      ]
+      "time": 155.4,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 88,
-      "time": 156.79,
+      "time": 157.2,
       "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Am7",
-       "F"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 89,
-      "time": 158.59,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Fm",
-       "Am7",
-       "F"
-      ]
+      "time": 159.0,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 90,
-      "time": 160.39,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "D"
-      ]
+      "time": 160.8,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 91,
-      "time": 162.19,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "F#m",
-       "D"
-      ]
+      "time": 162.6,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 92,
-      "time": 163.99,
-      "symbol": "Gmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "F#m7",
-       "Bm7",
-       "Em7"
-      ]
+      "time": 164.4,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 93,
-      "time": 165.79,
-      "symbol": "Gmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "D",
-       "Bm7",
-       "F#m7"
-      ]
+      "time": 166.2,
+      "symbol": "Em7",
+      "confidence": "média"
      },
      {
       "bar": 94,
-      "time": 167.59,
-      "symbol": "F#m7",
-      "confidence": "baixa",
-      "alternatives": [
-       "D",
-       "Dmaj7",
-       "Bm7"
-      ]
+      "time": 168.0,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 95,
-      "time": 169.39,
-      "symbol": "Dmaj7",
-      "confidence": "baixa",
-      "alternatives": [
-       "F#m7",
-       "F#m",
-       "Bm7"
-      ]
+      "time": 169.8,
+      "symbol": "Bm7",
+      "confidence": "média"
      },
      {
       "bar": 96,
-      "time": 171.19,
+      "time": 171.6,
       "symbol": "Fmaj7",
-      "confidence": "alta",
-      "alternatives": [
-       "Am7",
-       "F#m7",
-       "F"
-      ]
+      "confidence": "média"
      },
      {
       "bar": 97,
-      "time": 172.99,
-      "symbol": "Fmaj7",
-      "confidence": "média",
-      "alternatives": [
-       "Fm",
-       "Fm7",
-       "Am7"
-      ]
+      "time": 173.4,
+      "symbol": "Em7",
+      "confidence": "média"
      }
     ],
     "rhythm": {
@@ -40690,6 +40782,159 @@
      "fórmula de compasso (assumida 4 tempos)",
      "presença de baixo (energia grave também vem do bumbo)",
      "ghost notes, articulação e notas individuais do baixo"
+    ]
+   },
+   "v2": {
+    "schemaVersion": 2,
+    "audioOffsetSec": 0.6,
+    "leadingSilenceSec": 0.439,
+    "anacrusisSec": 0.161,
+    "downbeatStatus": "stem_aligned_pending_ear",
+    "totalBars": 97,
+    "introBars": 1,
+    "bassEntryBar": {
+     "originalStem": 2,
+     "studyTrack": null,
+     "evidence": "stem_isolated"
+    },
+    "multiMeasureRest": [
+     {
+      "startBar": 1,
+      "bars": 1,
+      "appliesTo": "bass",
+      "cue": "Intro: só bateria (baixo, E-Piano e guitarras entram no comp. 2)",
+      "evidence": "stem_isolated"
+     }
+    ],
+    "sections": [
+     {
+      "id": "intro",
+      "label": "Intro (Só Bateria)",
+      "startBar": 1,
+      "endBar": 1,
+      "role": "intro",
+      "bassRole": "tacet"
+     },
+     {
+      "id": "groove-a",
+      "label": "Groove Principal (Bm–Em)",
+      "startBar": 2,
+      "endBar": 9,
+      "role": "verse",
+      "bassRole": "active"
+     },
+     {
+      "id": "lead-guitar",
+      "label": "Tema / Guitarra Solo",
+      "startBar": 10,
+      "endBar": 33,
+      "role": "head",
+      "bassRole": "active"
+     },
+     {
+      "id": "rhodes-solo",
+      "label": "Solo de Rhodes",
+      "startBar": 34,
+      "endBar": 51,
+      "role": "solo",
+      "bassRole": "active"
+     },
+     {
+      "id": "outro",
+      "label": "Retorno e Final",
+      "startBar": 52,
+      "endBar": 97,
+      "role": "outro",
+      "bassRole": "active"
+     }
+    ],
+    "tempoMap": {
+     "mode": "constant",
+     "bpm": 133.33,
+     "beatUnit": "quarter",
+     "halfTimeCandidateBpm": 66.67,
+     "residualMs": 9,
+     "stableSegments": [
+      {
+       "id": "full",
+       "label": "Faixa completa (133,33 BPM · meio tempo 66,67)",
+       "startBar": 1,
+       "endBar": 97,
+       "bpm": 133.33,
+       "residualMs": 9,
+       "recommendedForPulse": true
+      }
+     ]
+    },
+    "harmonyStatus": "verified_by_stem",
+    "transcriptionOfOriginalBass": false,
+    "meter": {
+     "num": 4,
+     "den": 4,
+     "feel": "shuffle-triplet"
+    },
+    "keyOverride": "Bm",
+    "correctedChords": [
+     {
+      "bar": 1,
+      "symbol": "Bm7",
+      "confidence": "stem_root_only"
+     },
+     {
+      "bar": 2,
+      "symbol": "Bm7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 3,
+      "symbol": "Bm7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 4,
+      "symbol": "Em7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 5,
+      "symbol": "Em7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 6,
+      "symbol": "Bm7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 7,
+      "symbol": "Bm7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 8,
+      "symbol": "Fmaj7",
+      "confidence": "média"
+     },
+     {
+      "bar": 9,
+      "symbol": "Em7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 10,
+      "symbol": "Bm7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 11,
+      "symbol": "Bm7",
+      "confidence": "alta"
+     },
+     {
+      "bar": 12,
+      "symbol": "Em7",
+      "confidence": "alta"
+     }
     ]
    }
   }

@@ -2,6 +2,7 @@
 import { Meter, barTicks, beatTicks, secPerTick, swingTick, PPQ } from '../core/music';
 import { TimeMap, mediaToTick, tickToMedia } from '../core/transport';
 import { Scheduler } from '../core/scheduler';
+import { MediaPlaybackController, PlaybackStatus } from '../core/playbackV2';
 import { playPitched, playEPiano, playDrum, playClick, loadInstrument, loadDrums, SampleInst, midiHz } from './instruments';
 import type { Artic } from '../core/generator';
 
@@ -77,6 +78,7 @@ export class Engine {
   private worker: Worker | null = null;
   private mix = defaultMix();
   private media: HTMLAudioElement | null = null;
+  private mediaCtrl = new MediaPlaybackController();
   private recording: Recording | null = null;
   private sched = new Scheduler<Ev>();
   private songs = new WeakMap<Ev[], Song>();
@@ -88,14 +90,36 @@ export class Engine {
   private countGain: GainNode | null = null;
   private countTimer = 0;
   private uiTimers: number[] = [];
+  private playToken = 0;
+  private loopTransitioning = false;
   playing = false;
+  status: PlaybackStatus = 'idle';
+  lastError: string | null = null;
   loop = { on: true, start: 0, end: 0 };
   /** Diagnóstico: eventos agendados e quantos chegaram atrasados ao relógio de áudio. */
   stats = { events: 0, late: 0, maxLateMs: 0 };
   onPass: ((pass: number) => void) | null = null;
   onStop: (() => void) | null = null;
+  onError: ((message: string) => void) | null = null;
+  onStateChange: ((status: PlaybackStatus, error?: string | null) => void) | null = null;
   /** Material da próxima volta (comparar linhas, +BPM por volta). */
   nextPass: ((pass: number) => Song | null) | null = null;
+
+  private setPlaybackState(next: PlaybackStatus, error: string | null = null) {
+    this.status = next;
+    this.lastError = error;
+    this.playing = next === 'playing';
+    this.onStateChange?.(next, error);
+  }
+
+  private failPlayback(message: string) {
+    this.playToken++;
+    this.loopTransitioning = false;
+    this.halt();
+    this.setPlaybackState('error', message);
+    this.onError?.(message);
+    this.onStop?.();
+  }
 
   async init() {
     if (!this.ctx) {
@@ -141,10 +165,18 @@ export class Engine {
     if (rec?.url !== this.recording?.url) {
       this.stop();
       this.media = null;
+      this.mediaCtrl.onStatusChange = null;
+      this.mediaCtrl.attach(null);
       if (rec) {
         this.media = new Audio(rec.url);
         this.media.preload = 'auto';
         this.media.preservesPitch = true;
+        this.mediaCtrl.attach(this.media);
+        this.mediaCtrl.onStatusChange = (st, err) => {
+          if (st === 'error' && err && (this.playing || this.status === 'loading')) {
+            this.failPlayback(err);
+          }
+        };
         this.connectMedia();
       }
     }
@@ -181,16 +213,35 @@ export class Engine {
     })) as Record<ChannelId, GainNode>;
   }
 
+  private async restartMediaAt(tick: number, token: number): Promise<boolean> {
+    const song = this.song;
+    if (!song || !this.media || !this.recording || token !== this.playToken) return false;
+    this.newBus();
+    this.uiTimers.forEach(clearTimeout);
+    this.uiTimers = [];
+    this.mediaScheduledTo = tick;
+    this.mediaOffset = null;
+    const targetSec = Math.max(0, tickToMedia(tick, this.recording, beatTicks(song.meter)));
+    const ctrlToken = this.mediaCtrl.cancel();
+    const res = await this.mediaCtrl.startAt(targetSec, ctrlToken);
+    if (token !== this.playToken) {
+      this.mediaCtrl.pause();
+      return false;
+    }
+    if (!res.ok) {
+      if (!res.cancelled) this.failPlayback(res.message);
+      return false;
+    }
+    return true;
+  }
+
   private restartAt(tick: number, delay = 0.05) {
     const song = this.song!;
     this.newBus();
     this.uiTimers.forEach(clearTimeout);
     this.uiTimers = [];
     if (this.media && this.recording) {
-      this.mediaScheduledTo = tick;
-      this.mediaOffset = null;
-      this.media.currentTime = Math.max(0, tickToMedia(tick, this.recording, beatTicks(song.meter)));
-      void this.media.play();
+      void this.restartMediaAt(tick, this.playToken);
     } else {
       this.sched.loop = this.loop.on;
       this.sched.loopStart = this.loop.start;
@@ -211,47 +262,133 @@ export class Engine {
     this.loop = { on, start, end };
     if (changed && this.playing) {
       const pos = this.position();
-      this.restartAt(on && (pos < start || pos >= end) ? start : pos);
+      const nextTick = on && (pos < start || pos >= end) ? start : pos;
+      if (this.media && this.recording) {
+        this.loopTransitioning = true;
+        const token = ++this.playToken;
+        void this.restartMediaAt(nextTick, token).finally(() => {
+          if (token === this.playToken) this.loopTransitioning = false;
+        });
+      } else {
+        this.restartAt(nextTick);
+      }
     }
   }
 
-  async play(countInBars = 0) {
-    if (!this.song || this.playing) return;
+  private waitCancellable(ms: number, token: number): Promise<boolean> {
+    if (ms <= 0) return Promise.resolve(token === this.playToken);
+    return new Promise(resolve => {
+      let done = false;
+      const finish = (ok: boolean) => {
+        if (done) return;
+        done = true;
+        clearTimeout(this.countTimer);
+        clearInterval(poll);
+        resolve(ok);
+      };
+      const poll = window.setInterval(() => {
+        if (token !== this.playToken) finish(false);
+      }, 25);
+      this.countTimer = window.setTimeout(() => finish(token === this.playToken), ms);
+    });
+  }
+
+  async play(countInBars = 0): Promise<boolean> {
+    if (!this.song || this.playing || this.status === 'loading') return false;
+    const token = ++this.playToken;
+    this.loopTransitioning = false;
+    this.setPlaybackState('loading', null);
     await this.init();
+    if (token !== this.playToken || !this.song) return false;
+
     const from = this.pausedTick || (this.loop.on ? this.loop.start : 0);
     const spt = secPerTick(this.song.bpm, this.song.meter);
     const bar = barTicks(this.song.meter);
     const lead = countInBars * bar * spt + 0.08;
-    this.playing = true;
     this.stats = { events: 0, late: 0, maxLateMs: 0 };
-    if (this.media) { this.media.pause(); this.newBus(); }
-    if (countInBars) {
+
+    if (this.media && this.recording) {
+      this.media.pause();
+      this.newBus();
+      // 1) Valida e aguarda carregamento (loadedmetadata/canplay) ANTES de disparar contagem ou metrônomo
+      const readyToken = this.mediaCtrl.cancel();
+      const ready = await this.mediaCtrl.ensureReady(readyToken);
+      if (token !== this.playToken) return false;
+      if (!ready.ok) {
+        if (!ready.cancelled) this.failPlayback(ready.message);
+        return false;
+      }
+
+      // 2) Contagem regressiva opcional (cancelável se o usuário pausar/parar/trocar de faixa)
+      if (countInBars > 0) {
+        const start = this.ctx!.currentTime + 0.08;
+        const out = this.ctx!.createGain();
+        out.connect(this.gains.metronomo);
+        this.countGain = out;
+        metronomeEvents(this.song.meter, countInBars * bar, 1).forEach(
+          e => e.kind === 'click' && playClick(this.ctx!, out, e.level, start + e.tick * spt),
+        );
+        const stillValid = await this.waitCancellable(lead * 1000, token);
+        if (!stillValid) return false;
+      }
+
+      // 3) Posiciona (seeked) e aguarda media.play() resolver antes de marcar `playing = true`
+      const ok = await this.restartMediaAt(from, token);
+      if (!ok || token !== this.playToken) return false;
+
+      this.setPlaybackState('playing', null);
+      this.worker!.postMessage(1);
+      return true;
+    }
+
+    // Sem gravação externa: modo sintetizado (AudioContext é o relógio único)
+    if (countInBars > 0) {
       const start = this.ctx!.currentTime + 0.08;
       const out = this.ctx!.createGain();
       out.connect(this.gains.metronomo);
       this.countGain = out;
-      metronomeEvents(this.song.meter, countInBars * bar, 1).forEach(e => e.kind === 'click' && playClick(this.ctx!, out, e.level, start + e.tick * spt));
+      metronomeEvents(this.song.meter, countInBars * bar, 1).forEach(
+        e => e.kind === 'click' && playClick(this.ctx!, out, e.level, start + e.tick * spt),
+      );
     }
-    if (this.media && this.recording) this.countTimer = window.setTimeout(() => { if (this.playing) { this.restartAt(from, 0); this.worker!.postMessage(1); } }, lead * 1000);
-    else { this.restartAt(from, lead); this.worker!.postMessage(1); }
+    this.restartAt(from, lead);
+    this.setPlaybackState('playing', null);
+    this.worker!.postMessage(1);
+    return true;
   }
 
   pause() {
-    if (!this.playing) return;
-    const pos = this.position();
+    if (!this.playing && this.status !== 'loading') return;
+    const pos = this.playing ? this.position() : this.pausedTick;
+    this.playToken++;
+    this.loopTransitioning = false;
     this.halt();
     this.pausedTick = pos;
+    this.setPlaybackState('paused', null);
   }
 
   stop() {
+    this.playToken++;
+    this.loopTransitioning = false;
     this.halt();
     this.pausedTick = 0;
+    this.setPlaybackState('idle', null);
     this.onStop?.();
   }
 
   seek(tick: number) {
     this.pausedTick = tick;
-    if (this.playing) this.restartAt(tick);
+    if (this.playing) {
+      if (this.media && this.recording) {
+        this.loopTransitioning = true;
+        const token = ++this.playToken;
+        void this.restartMediaAt(tick, token).finally(() => {
+          if (token === this.playToken) this.loopTransitioning = false;
+        });
+      } else {
+        this.restartAt(tick);
+      }
+    }
   }
 
   private halt() {
@@ -262,6 +399,7 @@ export class Engine {
     this.uiTimers = [];
     this.countGain?.disconnect();
     this.countGain = null;
+    this.mediaCtrl.cancel();
     this.media?.pause();
     if (this.ctx && this.bus) this.newBus();
   }
@@ -299,11 +437,17 @@ export class Engine {
   // Com gravação, o arquivo é o relógio. A diferença ctx↔arquivo é suavizada para o clique não tremer.
   private scheduleMedia() {
     const song = this.song!, media = this.media!, rec = this.recording!, ctx = this.ctx!;
+    if (media.error) {
+      this.failPlayback('Erro durante a reprodução do áudio do playback.');
+      return;
+    }
+    if (this.loopTransitioning) return;
     const tpb = beatTicks(song.meter), spt = secPerTick(song.bpm, song.meter);
     const now = this.mediaTick();
     const end = this.loop.on ? this.loop.end : song.totalTicks;
     if (now >= end || media.ended) {
       if (!this.loop.on) return this.stop();
+      this.loopTransitioning = true;
       const pass = ++this.lastPass;
       this.onPass?.(pass);
       const next = this.nextPass?.(pass);
@@ -312,7 +456,10 @@ export class Engine {
         media.playbackRate = next.bpm / rec.baseBpm;
         this.mediaOffset = null;
       }
-      this.restartAt(this.loop.start, 0);
+      const token = this.playToken;
+      void this.restartMediaAt(this.loop.start, token).finally(() => {
+        if (token === this.playToken) this.loopTransitioning = false;
+      });
       return;
     }
     if (media.paused || media.seeking) return;

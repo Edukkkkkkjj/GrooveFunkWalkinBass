@@ -1,6 +1,26 @@
 node_modules/
 dist/
-library/playbacks/
+# Ignora arquivos brutos/não referenciados em library/playbacks, mas rastreia as faixas licenciadas do catálogo e loops de bateria
+library/playbacks/*
+!library/playbacks/funk/
+library/playbacks/funk/*
+!library/playbacks/funk/ccmixter-57029-sem-baixo.mp3
+!library/playbacks/funk/out-of-step-e2ed93-sem-baixo.mp3
+!library/playbacks/funk/outta-sight-6bb0c0-sem-baixo.mp3
+!library/playbacks/soul-rnb/
+library/playbacks/soul-rnb/*
+!library/playbacks/soul-rnb/ccmixter-30769-sem-baixo.mp3
+!library/playbacks/jazz/
+library/playbacks/jazz/*
+!library/playbacks/jazz/ballade-jazz-tempo-60-120-fa620e.oga
+!library/playbacks/jazz/blues-en-c-bgbooogie-tempo-60-120-efd54c.ogg
+!library/playbacks/jazz/blues-en-f-tempo-120-240-55d0b9.ogg
+!library/playbacks/jazz/blues-en-f-tempo-60-120-e807e4.ogg
+!library/playbacks/jazz/ii-v-i-progression-5-jazcool-100-200-d858b6.ogg
+!library/playbacks/jazz/jazz-3-temps-bb-tempo-80-160-0694d9.ogg
+!library/playbacks/drums/
+library/playbacks/drums/*
+!library/playbacks/drums/*.flac
 library/instruments/
 library/inbox/
 backups/

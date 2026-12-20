@@ -9,6 +9,7 @@ import { PitchTuner } from './PitchTuner';
 import { CelloHandOutline } from './CelloHandOutline';
 import { BASES, Base, EXERCISES, Exercise, LICKS, MODULE_1, PHASES, SAFETY } from '../data/bases';
 import { Project, buildRecordingAlignment, fromBase, fromBasePreset, recFor, recForGenre } from '../core/project';
+import { PlaybackMetadataV2, resolveLibraryUrl } from '../core/playbackV2';
 import { engine, Ev, metronomeEvents } from '../audio/engine';
 import { Fingerboard } from './Fingerboard';
 import { Progress, backup, deleteAudio, download, emptyProgress, loadProgress, deleteProject, loadProjects, putAudio, resetLearningProgress, saveProject, restore, saveProgress } from './store';
@@ -16,6 +17,7 @@ import { Progress, backup, deleteAudio, download, emptyProgress, loadProgress, d
 export interface CatalogItem {
   id: string; title: string; author: string; genre: string; pageUrl: string; license: string; licenseUrl: string;
   file: string; checkedAt: string; attribution: string; bassPresent: string; notes?: string;
+  v2?: PlaybackMetadataV2;
   analysis?: { bpm: number; bpmConfidence: string; key: string; keyConfidence: number; firstBeatSec: number; durationSec: number; bars: number; meter?: { num: number; den: number }; beats?: number[]; constantTempo?: boolean; chords: { bar: number; time?: number; symbol: string; confidence: number | string }[] } | null;
 }
 
@@ -349,33 +351,44 @@ export function Library({ open }: { open: Open }) {
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[] | null>(null);
   const [loops, setLoops] = useState<DrumLoop[]>([]);
-  useEffect(() => { fetch(`${import.meta.env.BASE_URL}library/metadata/catalog.json`).then(r => r.json()).then(d => { setCatalog(d.items); setLoops(d.drumLoops ?? []); }).catch(() => setCatalog([])); }, []);
+  useEffect(() => { fetch(resolveLibraryUrl(import.meta.env.BASE_URL, 'metadata/catalog.json')).then(r => r.json()).then(d => { setCatalog(d.items); setLoops(d.drumLoops ?? []); }).catch(() => setCatalog([])); }, []);
   const openRecording = (it: CatalogItem) => {
     const a = it.analysis;
+    const v2 = it.v2;
     const saved = loadProjects()['pb-' + it.id];
     if (saved) return open(saved);
-    const aligned = buildRecordingAlignment({ title: it.title, analysis: it.analysis ?? undefined });
+    const aligned = buildRecordingAlignment({ title: it.title, analysis: it.analysis ?? undefined, v2 });
+    const baseBpm = v2?.tempoMap.bpm ?? a?.bpm ?? 90;
+    const isConstant = v2 ? v2.tempoMap.mode === 'constant' : Boolean(a?.constantTempo);
     open({
       ...fromBase(MODULE_1),
       ...(rg => ({ style: rg.style, version: rg.version, swing: rg.style === 'swing' ? 0.62 : 0.5, rec: rg }))(recForGenre(it.genre)),
       id: 'pb-' + it.id,
       baseId: 'pb-' + it.id,
-      title: `${it.title} — ${it.author} (acordes a conferir)`,
+      title: v2?.harmonyStatus === 'verified_by_stem'
+        ? `${it.title} — ${it.author}`
+        : `${it.title} — ${it.author} (acordes a conferir)`,
       key: aligned.key,
       meter: aligned.meter,
       bars: aligned.bars,
       chords: aligned.chords,
-      bpm: Math.round(a?.bpm ?? 90),
+      bpm: Math.round(baseBpm),
       recording: {
         source: 'biblioteca',
         ref: it.file,
         name: it.title,
-        baseBpm: a?.bpm ?? 90,
-        offsetSec: a?.firstBeatSec ?? 0,
-        beats: a?.constantTempo ? undefined : a?.beats,
+        baseBpm,
+        offsetSec: v2?.audioOffsetSec ?? a?.firstBeatSec ?? 0,
+        leadingSilenceSec: v2?.leadingSilenceSec,
+        anacrusisSec: v2?.anacrusisSec,
+        introBars: v2?.introBars,
+        multiMeasureRest: v2?.multiMeasureRest,
+        sections: v2?.sections,
+        tempoMap: v2?.tempoMap,
+        beats: isConstant ? undefined : a?.beats,
         originalKey: aligned.key,
         keyConfidence: a?.keyConfidence,
-        constantTempo: a?.constantTempo,
+        constantTempo: isConstant,
         lowConfidenceBars: aligned.lowConfidenceBars,
       },
     });
@@ -425,8 +438,27 @@ export function Library({ open }: { open: Open }) {
               {it.notes ? <><br />{it.notes}</> : null}
             </p>
           </details>
-          {it.analysis && !it.analysis.constantTempo && <p className="warn">⚠ Andamento variável: não use para treinar pulso constante.</p>}
-          {it.analysis && <p className="hint">Estimativa automática: {it.analysis.constantTempo ? `${it.analysis.bpm} BPM, constante` : 'BPM variável'}, tom {it.analysis.key} (confiança {it.analysis.keyConfidence}). Pode estar errada.</p>}
+          {it.v2?.tempoMap.mode === 'variable' ? (
+            <p className="warn">
+              ⚠ Andamento progressivo ({it.v2.tempoMap.intendedRangeBpm ? `${it.v2.tempoMap.intendedRangeBpm[0]} → ${it.v2.tempoMap.intendedRangeBpm[1]} BPM` : 'curva real'}): ideal para acelerar gradualmente; para pulso fixo use uma faixa constante.
+            </p>
+          ) : it.analysis && !it.v2 && !it.analysis.constantTempo ? (
+            <p className="warn">⚠ Andamento variável: não use para treinar pulso constante.</p>
+          ) : null}
+          {it.v2 ? (
+            <p className="hint">
+              {it.v2.tempoMap.mode === 'constant'
+                ? `Pulso constante: ${it.v2.tempoMap.bpm} BPM`
+                : `Início em ~${Math.round(it.v2.tempoMap.bpm)} BPM`}
+              {it.v2.meter ? ` · ${it.v2.meter.num}/${it.v2.meter.den}` : ''}
+              {' · tom '}
+              {it.v2.keyOverride ?? it.analysis?.key ?? '—'}
+              {it.v2.introBars > 0 ? ` · Intro: ${it.v2.introBars} comp.` : ''}
+              {it.v2.leadingSilenceSec >= 1 ? ` · Silêncio inicial (${it.v2.leadingSilenceSec.toFixed(1)} s) ajustado` : ''}
+            </p>
+          ) : it.analysis ? (
+            <p className="hint">Estimativa automática: {it.analysis.constantTempo ? `${it.analysis.bpm} BPM, constante` : 'BPM variável'}, tom {it.analysis.key} (confiança {it.analysis.keyConfidence}). Pode estar errada.</p>
+          ) : null}
           <p><RecTag rec={recForGenre(it.genre)} /></p>
           <button onClick={() => openRecording(it)}>Estudar os primeiros compassos (corrigir acordes na grade)</button>
         </div>
@@ -446,7 +478,7 @@ export function Library({ open }: { open: Open }) {
                   <br />Atribuição: {l.attribution}
                 </p>
               </details>
-              <audio controls loop preload="none" src={`${import.meta.env.BASE_URL}library/${l.file}`} style={{ width: '100%' }} />
+              <audio controls loop preload="none" src={resolveLibraryUrl(import.meta.env.BASE_URL, l.file)} style={{ width: '100%' }} />
             </div>
           ))}</div>
         </>

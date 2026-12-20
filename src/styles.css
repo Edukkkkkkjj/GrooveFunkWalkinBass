@@ -2931,6 +2931,108 @@ button.spotlight-now {
   }
 }
 
+/* Pausa de Múltiplos Compassos (multiMeasureRest) e Erros de Transporte */
+.transport-error {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--bad);
+  background: rgba(179, 64, 52, 0.16);
+  color: var(--ink);
+  font-weight: 600;
+}
+.mmr-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mmr-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-color: color-mix(in srgb, var(--accent-bright) 65%, var(--line-strong));
+  background: linear-gradient(
+    155deg,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--accent-soft) 55%, var(--surface)) 100%
+  );
+}
+.mmr-banner.mmr-live {
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-bright) 45%, transparent), 0 0 20px rgba(197, 106, 46, 0.22);
+}
+.mmr-glyph {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  min-width: 104px;
+  justify-content: center;
+}
+.mmr-cap {
+  width: 3px;
+  height: 24px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+.mmr-bar-line {
+  width: 24px;
+  height: 6px;
+  background: var(--ink);
+}
+.mmr-num {
+  padding: 0 8px;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--accent-bright);
+  font-variant-numeric: tabular-nums;
+}
+.mmr-info {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.mmr-countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  min-width: 118px;
+}
+.mmr-countdown small {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-dim);
+}
+.mmr-countdown strong {
+  font-size: 1.1rem;
+  color: var(--accent-bright);
+  font-variant-numeric: tabular-nums;
+}
+.mmr-compact-note,
+.mmr-section-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 680px) {
+  .mmr-countdown {
+    align-items: flex-start;
+    width: 100%;
+  }
+}
+
 /* Acessibilidade: Redução de movimento em cursores, medidores e transições */
 @media (prefers-reduced-motion: reduce) {
   html {

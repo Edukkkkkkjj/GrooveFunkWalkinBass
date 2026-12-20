@@ -19,6 +19,7 @@ import { CELLO_MAX, CELLO_MIN, chooseFingering, frameHand } from './cello';
 import { Style, drums, keys } from './backing';
 import { Base, chartOf } from '../data/bases';
 import { Ev, Song, metronomeEvents } from '../audio/engine';
+import type { MultiMeasureRest, PlaybackMetadataV2, PlaybackSection, PlaybackTempoMap } from './playbackV2';
 
 export interface RecordingRef {
   source: 'biblioteca' | 'arquivo';
@@ -26,6 +27,12 @@ export interface RecordingRef {
   name: string;
   baseBpm: number;
   offsetSec: number;
+  leadingSilenceSec?: number;
+  anacrusisSec?: number;
+  introBars?: number;
+  multiMeasureRest?: MultiMeasureRest[];
+  sections?: PlaybackSection[];
+  tempoMap?: PlaybackTempoMap;
   beats?: number[];
   shiftBeats?: number;
   /** Tom original da gravação (usado para avisar o aluno se a grade for transposta). */
@@ -229,10 +236,14 @@ export interface CatalogRecordingAnalysis {
 }
 
 /**
- * Resolve fórmula de compasso, tom, confiança e ticks reais dos acordes (usando `c.time` + `beats` quando disponíveis)
- * ao abrir uma gravação da Biblioteca — corrigindo valsas como "Jazz à 3 temps - Bb" (3/4 em Bb) em vez de forçar 4/4.
+ * Resolve fórmula de compasso, tom, confiança e ticks reais dos acordes (usando `v2` e `c.time` + `beats` quando disponíveis)
+ * ao abrir uma gravação da Biblioteca — corrigindo valsas como "Jazz à 3 temps - Bb" (3/4 em Bb) e dados validados de schema v2.
  */
-export function buildRecordingAlignment(item: { title: string; analysis?: CatalogRecordingAnalysis }): {
+export function buildRecordingAlignment(item: {
+  title: string;
+  analysis?: CatalogRecordingAnalysis;
+  v2?: PlaybackMetadataV2;
+}): {
   meter: Meter;
   key: string;
   bars: number;
@@ -240,39 +251,48 @@ export function buildRecordingAlignment(item: { title: string; analysis?: Catalo
   lowConfidenceBars: number[];
 } {
   const a = item.analysis;
+  const v2 = item.v2;
   const titleLower = item.title.toLowerCase();
 
-  // 1) Fórmula de compasso real (ex.: "Jazz à 3 temps" -> 3/4, "6/8" -> 6/8)
-  const meter: Meter = a?.meter
-    ? { ...a.meter }
-    : /3\s*temps|3\/4|valsa|waltz/i.test(titleLower)
-      ? { num: 3, den: 4 }
-      : /6\/8/i.test(titleLower)
-        ? { num: 6, den: 8 }
-        : { num: 4, den: 4 };
+  // 1) Fórmula de compasso real (prioriza v2.meter -> analysis.meter -> título)
+  const meter: Meter = v2?.meter
+    ? { num: v2.meter.num, den: v2.meter.den }
+    : a?.meter
+      ? { ...a.meter }
+      : /3\s*temps|3\/4|valsa|waltz/i.test(titleLower)
+        ? { num: 3, den: 4 }
+        : /6\/8/i.test(titleLower)
+          ? { num: 6, den: 8 }
+          : { num: 4, den: 4 };
 
-  // 2) Tom explícito no título quando o analisador automático diverge ou tem baixa confiança
+  // 2) Tom validado no schema v2 ou explícito no título quando o analisador automático diverge ou tem baixa confiança
   const titleKeyMatch = /(?:en|em|in|\-)\s*([A-G](?:#|b)?m?)(?:\s|$|-)/i.exec(item.title);
   const titleKey = titleKeyMatch ? titleKeyMatch[1] : null;
-  const key = titleKey && (!a?.key || (a.keyConfidence ?? 0) < 0.85) ? titleKey : (a?.key ?? titleKey ?? 'C');
+  const key = v2?.keyOverride
+    ? v2.keyOverride
+    : titleKey && (!a?.key || (a.keyConfidence ?? 0) < 0.85)
+      ? titleKey
+      : (a?.key ?? titleKey ?? 'C');
 
   const barLen = barTicks(meter);
   const beatLen = beatTicks(meter);
   const beatsPerBarCount = Math.max(1, Math.round(barLen / beatLen));
-  const bars = Math.max(4, Math.min(32, a?.bars ?? 16));
+  const bars = Math.max(4, Math.min(32, v2?.totalBars ?? a?.bars ?? 16));
   const totalTicks = bars * barLen;
   const lowConfidenceBars: number[] = [];
 
   const chords: ChordEvent[] = [];
   if (a?.chords?.length) {
     const beats = a.beats ?? [];
-    const baseBpm = a.bpm ?? 90;
-    const firstSec = a.firstBeatSec ?? beats[0] ?? 0;
+    const baseBpm = v2?.tempoMap.bpm ?? a.bpm ?? 90;
+    const firstSec = v2?.audioOffsetSec ?? a.firstBeatSec ?? beats[0] ?? 0;
 
     for (const c of a.chords) {
       if (!parseChord(c.symbol)) continue;
       let tick: number;
-      if (typeof c.time === 'number' && Number.isFinite(c.time)) {
+      if (v2 && v2.harmonyStatus === 'verified_by_stem') {
+        tick = Math.max(0, (c.bar - 1) * barLen);
+      } else if (typeof c.time === 'number' && Number.isFinite(c.time)) {
         if (beats.length >= 2) {
           // Encontra o pulso detectado mais próximo de `c.time`
           let bestIdx = 0;
