@@ -144,11 +144,12 @@ describe('Refinamento Clube de Jazz — Timbre Orgânico de Trombone e Trompete'
     const tptNormal = hornArticulationPlan({ inst: 'trumpet', artic: 'normal', vel: 0.85 }, 1.0, 'open', beatSec);
     const tbnShort = hornArticulationPlan({ inst: 'trombone', artic: 'normal', vel: 0.85 }, 0.4, 'open', beatSec);
 
-    // Corpo quente em 180–350 Hz e agudos suavizados (< 2,5 kHz)
+    // Corpo quente em 180–350 Hz + brilho metálico quente até 3,2–3,8 kHz (sem excesso de abafamento)
     expect(tbnLong.warmth.hz).toBeGreaterThanOrEqual(180);
     expect(tbnLong.warmth.hz).toBeLessThanOrEqual(350);
-    expect(tbnLong.warmth.db).toBeGreaterThanOrEqual(4);
-    expect(tbnLong.lowpass).toBeLessThan(2500);
+    expect(tbnLong.warmth.db).toBeGreaterThanOrEqual(3.5);
+    expect(tbnLong.lowpass).toBeGreaterThanOrEqual(2800);
+    expect(tbnLong.lowpass).toBeLessThanOrEqual(3800);
     // Ataque do trombone mais arredondado que o do trompete
     expect(tbnLong.gain[1].t).toBeGreaterThan(tptNormal.gain[1].t);
 

@@ -74,27 +74,27 @@ export const HORN_TONES: Record<Exclude<HornInst, 'trumpet'> | TrumpetTimbre, To
     breathDur: 0.022,
     level: 0.76,
   },
-  // Sax Tenor: encorpado nos médios com ar suave
+  // Sax Tenor: presença cantável em 700 Hz–2,2 kHz acima do teclado + corpo quente
   sax: {
     highpass: 100,
-    lowpass: 2150,
-    maxLowpass: 2900,
-    warmth: { hz: 310, q: 0.9, db: 2.8 },
-    peak: { hz: 860, q: 1.4, db: 4.5 },
-    breathFreq: 1600,
+    lowpass: 3150,
+    maxLowpass: 3950,
+    warmth: { hz: 310, q: 0.9, db: 2.6 },
+    peak: { hz: 1420, q: 1.15, db: 6.2 },
+    breathFreq: 1650,
     breathDur: 0.024,
-    level: 1,
+    level: 1.16,
   },
-  // Trombone Tenor: corpo quente em 180–350 Hz, agudos ásperos suavizados (< 2,5 kHz) e ataque arredondado
+  // Trombone Tenor: brilho metálico quente até 3,2–3,8 kHz, presença em 800 Hz–1,8 kHz e corpo em 180–350 Hz
   trombone: {
     highpass: 95,
-    lowpass: 1320,
-    maxLowpass: 2200,
-    warmth: { hz: 240, q: 0.85, db: 5.2 },
-    peak: { hz: 520, q: 1.1, db: 3.2 },
-    breathFreq: 1050,
+    lowpass: 2950,
+    maxLowpass: 3750,
+    warmth: { hz: 240, q: 0.85, db: 4.2 },
+    peak: { hz: 1250, q: 1.15, db: 5.5 },
+    breathFreq: 1200,
     breathDur: 0.026,
-    level: 1,
+    level: 1.18,
   },
 };
 
@@ -116,7 +116,10 @@ export function hornArticulationPlan(
 
   let detune: Point[] = [{ t: 0, v: 0 }];
   if (artic === 'scoop') detune = [{ t: 0, v: -95 }, { t: Math.min(0.09, dur * 0.35), v: 0 }];
-  else if (artic === 'rip') {
+  else if (artic === 'slide') {
+    // Glissando / slide longo de vara de trombone chegando suavemente à nota
+    detune = [{ t: 0, v: -260 }, { t: Math.min(0.19, dur * 0.48), v: 0 }];
+  } else if (artic === 'rip') {
     const s = Math.min(0.12, dur * 0.35) / 3;
     detune = [{ t: 0, v: -900 }, { t: s, v: -500 }, { t: 2 * s, v: -200 }, { t: 3 * s, v: 0 }];
   } else if (artic === 'fall') detune = [{ t: 0, v: 0 }, { t: dur * 0.66, v: 0 }, { t: end, v: -420 }];
@@ -124,7 +127,7 @@ export function hornArticulationPlan(
 
   const velClamped = Math.max(0.1, Math.min(1, ev.vel));
   const velScale = artic === 'ghost' ? 0.34 : artic === 'marcato' ? 1.18 : 1;
-  const peak = Math.min(0.36, Math.max(0.02, velClamped * 0.21 * velScale * tone.level));
+  const peak = Math.min(0.42, Math.max(0.02, velClamped * 0.22 * velScale * tone.level));
 
   // Ataque arredondado no trombone (~52 ms), ágil no trompete (~36 ms)
   const atk =

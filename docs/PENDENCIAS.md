@@ -1,5 +1,19 @@
 # Onde paramos (20/12/2026)
 
+## Correção do Nível 2 (Banda Gradativa — Só o Usuário Sola) e Presença/Solos de Trombone e Sax Tenor (20/12)
+- **Nível 2 redefinido (`src/core/arrangementEngine.ts`, `src/audio/jazzEngine.ts`, `src/ui/JazzClub.tsx`):**
+  - `SpotlightEngine` fica **100% desligado** no Nível 2 — nenhum instrumento virtual entra em `SOLO` (apenas o usuário sola; todos os canais ativos tocam exclusivamente em `COMP` / `BACKGROUND`).
+  - **Sem auto-mute forçado no Nível 2:** escolher presets ou trocar perfil no Nível 2 não muta automaticamente o instrumento do usuário, dando autonomia total na Mesa de Som.
+  - **8 presets gradativos em ordem crescente de densidade:** `Só Cozinha`, `Piano + Bateria`, `Trio Clássico`, `Cozinha + Trombone`, `Cozinha + Sax Tenor`, `Cozinha + Trompete`, `Naipe Cheio (Tutti)` e `Break de Bateria`.
+  - **Acompanhamento vivo `BACKGROUND` (`buildHornBackgroundComping` em `src/data/jazzClub.ts`):** acompanhamento expressivo dedicado (notas-guia, contracantos, respostas em surdina com dinâmica variada) para cada um dos 3 sopros quando ativos em `BACKGROUND`.
+  - **Ambiente do Clube:** mantido 100% intacto.
+- **Presença, Ducking e Frases Melódicas de Trombone e Sax Tenor (`src/core/hornArticulation.ts`, `src/core/symbolicBlocks.ts`, `src/core/instrumentEngine.ts`, `src/audio/jazzEngine.ts`):**
+  - **Trombone:** removido o excesso de abafamento (low-pass dinâmico abrindo até `3,2–3,8 kHz`, presença reforçada em `1250 Hz` dentro de `800 Hz–1,8 kHz`, corpo quente em `240 Hz`, ganho de solo nivelado ao Trompete e nova articulação **`slide`** para glissandos longos de vara).
+  - **Sax Tenor:** presença reforçada em `1420 Hz` (`700 Hz–2,2 kHz`), low-pass aberto até `3,95 kHz` e ganho de solo nivelado ao Trompete.
+  - **Ducking do Teclado/Piano (`computeKeysDuckingScale`):** atenuação automática de **`-5,68 dB`** (faixa `-5 a -6 dB`) quando Trombone ou Sax Tenor estão em `SOLO`.
+  - **Fim dos silêncios nos solos:** corrigido o passo de blocos de 2 compassos no agendador (`b += block.bars`) e enriquecidos os 4 blocos de Trombone e 4 blocos de Sax Tenor para ocuparem **`~68–73%`** do turno com frases cantáveis e **`~27–32%`** de respiração natural.
+- **Testes e validação:** 281 testes passando em 22 arquivos (`tests/nivel2_horns.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Marco 2 — Perfil Multi-Instrumento, Consentimento Local, Gravação Sincronizada e Exportação WAV (20/12)
 - **Perfil "O que você toca?" + Separação do Modo Violoncelo (`src/core/userProfile.ts`, `src/App.tsx`, `src/ui/pages.tsx`, `src/audio/tuner.ts`, `src/ui/JazzClub.tsx`):**
   - Seletor de instrumento no cabeçalho e em Configurações (9 perfis: `Violoncelo`, `Contrabaixo`, `Trompete`, `Trombone`, `Saxofone`, `Bateria`, `Teclado / Piano`, `Guitarra`, `Voz`), salvo localmente em `localStorage` quando permitido.

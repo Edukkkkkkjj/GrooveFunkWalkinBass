@@ -366,8 +366,8 @@ describe('Marco 1 — Swing Dinâmico, Hierarquia de Bateria, Humanização e Re
 });
 
 describe('Marco 1 — Presets Quantizados, Spotlight Exclusivo, LH_BASS_FALLBACK e HUMAN_TAKEOVER', () => {
-  it('todos os 10 presets (5 Jazz + 5 Gospel) respeitam exclusividade SOLO <= 1 e trocam apenas na cabeça do compasso', () => {
-    expect(presetsForStyle('jazz')).toHaveLength(5);
+  it('todos os presets (8 Jazz gradativos + 5 Gospel) respeitam exclusividade SOLO <= 1 e trocam apenas na cabeça do compasso', () => {
+    expect(presetsForStyle('jazz')).toHaveLength(8);
     expect(presetsForStyle('gospel')).toHaveLength(5);
     for (const preset of BAND_PRESETS) {
       expect(countSoloChannels(preset.roles), preset.id).toBeLessThanOrEqual(1);

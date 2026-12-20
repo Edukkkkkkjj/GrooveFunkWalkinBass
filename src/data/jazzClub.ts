@@ -11,7 +11,7 @@ import type { TradingParticipant } from '../core/spotlightEngine';
 import type { BandChannelId } from '../core/instrumentEngine';
 
 export type HornInst = 'trumpet' | 'sax' | 'trombone';
-export type HornArtic = 'normal' | 'scoop' | 'fall' | 'doit' | 'rip' | 'swell' | 'staccato' | 'marcato' | 'ghost';
+export type HornArtic = 'normal' | 'scoop' | 'slide' | 'fall' | 'doit' | 'rip' | 'swell' | 'staccato' | 'marcato' | 'ghost';
 export type HornRole = 'solo' | 'glue' | 'trading';
 
 export interface HornEvent {
@@ -429,6 +429,117 @@ export function buildJazzHorns(
   }
 
   return { soloist, events: out.sort((a, b) => a.tick - b.tick) };
+}
+
+/**
+ * Gera acompanhamento vivo (`BACKGROUND` / `role: 'glue'`) independente para cada um dos 3 sopros:
+ * - Trombone: linhas de notas-guia (3ª e 7ª) em contratempos, slides de vara e swells expressivos
+ * - Sax Tenor: contracantos cantáveis e respostas nos espaços harmônicos com dinâmica variada
+ * - Trompete: respostas leves e pontuações em surdina deixando amplo espaço para o solo do usuário
+ */
+export function buildHornBackgroundComping(
+  segs: Segment[],
+  meter: Meter,
+  seed = 1,
+): HornEvent[] {
+  const rand = prng((seed + 5) * 1217 + 41);
+  const barLen = barTicks(meter);
+  const q = PPQ;
+  const e = PPQ / 2;
+  const totalBars = Math.max(1, Math.round(segs[segs.length - 1].end / barLen));
+  const segIndexAt = (tick: number) => {
+    const i = segs.findIndex(s => tick >= s.start && tick < s.end);
+    return i < 0 ? segs.length - 1 : i;
+  };
+  const guideLine = buildGuideToneLine(segs);
+  const out: HornEvent[] = [];
+
+  for (let b = 0; b < totalBars; b++) {
+    const s = b * barLen;
+
+    // 1. TROMBONE: notas-guia expressivas nos contratempos e camas harmônicas (dinâmica orgânica)
+    const tbnOff = b % 2 === 0 ? e : 2 * q + e;
+    const tbnTick = s + tbnOff;
+    const ti = segIndexAt(tbnTick);
+    const tbnDur = Math.min(b % 2 === 0 ? q * 1.85 : q * 1.25, Math.max(e * 0.8, segs[ti].end - tbnTick - 20));
+    const tbnArtic: HornArtic = b % 4 === 0 ? 'slide' : b % 2 === 0 ? 'swell' : 'scoop';
+    out.push({
+      tick: tbnTick,
+      dur: tbnDur,
+      midi: guideLine[ti],
+      vel: 0.62 + (rand() - 0.5) * 0.14,
+      inst: 'trombone',
+      artic: tbnArtic,
+      role: 'glue',
+      bar: b,
+      chord: segs[ti].symbol,
+    });
+    if (b % 2 === 1 && rand() < 0.72) {
+      const t2 = s + 3 * q + e;
+      const i2 = segIndexAt(t2);
+      out.push({
+        tick: t2,
+        dur: Math.min(q * 0.7, Math.max(e * 0.6, segs[i2].end - t2 - 20)),
+        midi: nearestInRange(guidePcs(segs[i2])[1], guideLine[i2] + 2, 48, 65),
+        vel: 0.54 + (rand() - 0.5) * 0.12,
+        inst: 'trombone',
+        artic: 'normal',
+        role: 'glue',
+        bar: b,
+        chord: segs[i2].symbol,
+      });
+    }
+
+    // 2. SAX TENOR: contracanto melódico com variação rítmica e dinâmica viva
+    const saxSlots = b % 2 === 0
+      ? [
+          { off: q + e, dur: q * 0.9, artic: 'scoop' as HornArtic, v: 0.64 },
+          { off: 2 * q + e, dur: q * 1.15, artic: 'swell' as HornArtic, v: 0.58 },
+        ]
+      : [
+          { off: e, dur: q * 0.7, artic: 'normal' as HornArtic, v: 0.56 },
+          { off: 3 * q, dur: q * 0.85, artic: 'marcato' as HornArtic, v: 0.68 },
+        ];
+    for (const sl of saxSlots) {
+      const tick = s + sl.off;
+      const si = segIndexAt(tick);
+      const safe = safeSoloPcs(segs[si], nextChordAfter(segs, si));
+      const pc = safe[(b + Math.floor(sl.off / q)) % safe.length];
+      out.push({
+        tick,
+        dur: Math.min(sl.dur, Math.max(e * 0.6, segs[si].end - tick - 20)),
+        midi: nearestInRange(pc, 60, 50, 70),
+        vel: Math.max(0.38, Math.min(0.84, sl.v + (rand() - 0.5) * 0.14)),
+        inst: 'sax',
+        artic: sl.artic,
+        role: 'glue',
+        bar: b,
+        chord: segs[si].symbol,
+      });
+    }
+
+    // 3. TROMPETE: respostas leves e pontuações em surdina nos espaços (sem competir com o solo do usuário)
+    if (b % 2 === 1 || rand() < 0.65) {
+      const tptOff = b % 2 === 1 ? 2 * q + e : q + e;
+      const tptTick = s + tptOff;
+      const pi = segIndexAt(tptTick);
+      const [g3, g7] = guidePcs(segs[pi]);
+      const pc = b % 2 === 0 ? g3 : g7;
+      out.push({
+        tick: tptTick,
+        dur: Math.min(b % 2 === 1 ? q * 1.1 : q * 0.55, Math.max(e * 0.6, segs[pi].end - tptTick - 20)),
+        midi: nearestInRange(pc, 70, 62, 77),
+        vel: (b % 2 === 1 ? 0.62 : 0.52) + (rand() - 0.5) * 0.12,
+        inst: 'trumpet',
+        artic: b % 2 === 1 ? 'scoop' : 'staccato',
+        role: 'glue',
+        bar: b,
+        chord: segs[pi].symbol,
+      });
+    }
+  }
+
+  return out.sort((a, b) => a.tick - b.tick);
 }
 
 /** Gera a linha de baixo de referência (walking bass) para quem ligar o botão opcional "Ouvir guia de baixo". */

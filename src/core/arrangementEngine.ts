@@ -34,8 +34,11 @@ export type HumanInstrument =
 
 export type BandPresetId =
   | 'jazz-cozinha'
-  | 'jazz-trio-intimista'
-  | 'jazz-quarteto'
+  | 'jazz-piano-bateria'
+  | 'jazz-trio-classico'
+  | 'jazz-cozinha-trombone'
+  | 'jazz-cozinha-sax'
+  | 'jazz-cozinha-trompete'
   | 'jazz-tutti'
   | 'jazz-drum-break'
   | 'gospel-nucleo'
@@ -59,7 +62,7 @@ export interface BandPreset {
 }
 
 export const BAND_PRESETS: readonly BandPreset[] = [
-  // ---- JAZZ (5) ----
+  // ---- JAZZ — NÍVEL 2: 8 PRESETS GRADATIVOS DE ACOMPANHAMENTO (ZERO SOLO VIRTUAL — SÓ O USUÁRIO SOLA) ----
   {
     id: 'jazz-cozinha',
     style: 'jazz',
@@ -79,12 +82,30 @@ export const BAND_PRESETS: readonly BandPreset[] = [
     drumFlavor: 'jazz-swing',
   },
   {
-    id: 'jazz-trio-intimista',
+    id: 'jazz-piano-bateria',
     style: 'jazz',
-    name: 'Trio Intimista',
-    shortDesc: 'Piano + Baixo + Bateria leve + Trompete Harmon/Cup',
+    name: 'Piano + Bateria',
+    shortDesc: 'Piano + Bateria (sem baixo)',
     roles: {
-      trumpet: 'SOLO',
+      trumpet: 'MUTED',
+      trombone: 'MUTED',
+      sax: 'MUTED',
+      keys: 'COMP',
+      guitar: 'MUTED',
+      bass: 'MUTED',
+      drums: 'COMP',
+    },
+    density: 0.8,
+    keysTimbre: 'piano',
+    drumFlavor: 'jazz-swing',
+  },
+  {
+    id: 'jazz-trio-classico',
+    style: 'jazz',
+    name: 'Trio Clássico',
+    shortDesc: 'Piano + Baixo + Bateria',
+    roles: {
+      trumpet: 'MUTED',
       trombone: 'MUTED',
       sax: 'MUTED',
       keys: 'COMP',
@@ -92,37 +113,72 @@ export const BAND_PRESETS: readonly BandPreset[] = [
       bass: 'COMP',
       drums: 'COMP',
     },
-    density: 0.62,
+    density: 0.84,
+    keysTimbre: 'piano',
+    drumFlavor: 'jazz-swing',
+  },
+  {
+    id: 'jazz-cozinha-trombone',
+    style: 'jazz',
+    name: 'Cozinha + Trombone',
+    shortDesc: 'Trio + Trombone em acompanhamento (notas-guia)',
+    roles: {
+      trumpet: 'MUTED',
+      trombone: 'BACKGROUND',
+      sax: 'MUTED',
+      keys: 'COMP',
+      guitar: 'MUTED',
+      bass: 'COMP',
+      drums: 'COMP',
+    },
+    density: 0.88,
+    keysTimbre: 'piano',
+    drumFlavor: 'jazz-swing',
+  },
+  {
+    id: 'jazz-cozinha-sax',
+    style: 'jazz',
+    name: 'Cozinha + Sax Tenor',
+    shortDesc: 'Trio + Sax Tenor em acompanhamento (contracanto)',
+    roles: {
+      trumpet: 'MUTED',
+      trombone: 'MUTED',
+      sax: 'BACKGROUND',
+      keys: 'COMP',
+      guitar: 'MUTED',
+      bass: 'COMP',
+      drums: 'COMP',
+    },
+    density: 0.88,
+    keysTimbre: 'piano',
+    drumFlavor: 'jazz-swing',
+  },
+  {
+    id: 'jazz-cozinha-trompete',
+    style: 'jazz',
+    name: 'Cozinha + Trompete',
+    shortDesc: 'Trio + Trompete em surdina (respostas leves)',
+    roles: {
+      trumpet: 'BACKGROUND',
+      trombone: 'MUTED',
+      sax: 'MUTED',
+      keys: 'COMP',
+      guitar: 'MUTED',
+      bass: 'COMP',
+      drums: 'COMP',
+    },
+    density: 0.86,
     trumpetTimbre: 'harmon',
     keysTimbre: 'piano',
     drumFlavor: 'jazz-light',
   },
   {
-    id: 'jazz-quarteto',
-    style: 'jazz',
-    name: 'Quarteto Clássico',
-    shortDesc: 'Cozinha + 1 Sopro em destaque',
-    roles: {
-      trumpet: 'SOLO',
-      trombone: 'MUTED',
-      sax: 'MUTED',
-      keys: 'COMP',
-      guitar: 'MUTED',
-      bass: 'COMP',
-      drums: 'COMP',
-    },
-    density: 0.85,
-    trumpetTimbre: 'open',
-    keysTimbre: 'piano',
-    drumFlavor: 'jazz-swing',
-  },
-  {
     id: 'jazz-tutti',
     style: 'jazz',
     name: 'Naipe Cheio (Tutti)',
-    shortDesc: 'Quinteto completo + Guitarra sem colisão',
+    shortDesc: 'Cozinha + Trompete + Trombone + Sax + Guitarra sem colisão',
     roles: {
-      trumpet: 'SOLO',
+      trumpet: 'BACKGROUND',
       trombone: 'BACKGROUND',
       sax: 'BACKGROUND',
       keys: 'COMP',
@@ -139,7 +195,7 @@ export const BAND_PRESETS: readonly BandPreset[] = [
     id: 'jazz-drum-break',
     style: 'jazz',
     name: 'Break de Bateria',
-    shortDesc: 'Só Bateria em solo livre',
+    shortDesc: 'Só Bateria acompanhando seu solo',
     roles: {
       trumpet: 'MUTED',
       trombone: 'MUTED',
@@ -147,7 +203,7 @@ export const BAND_PRESETS: readonly BandPreset[] = [
       keys: 'MUTED',
       guitar: 'MUTED',
       bass: 'MUTED',
-      drums: 'SOLO',
+      drums: 'COMP',
     },
     density: 1.0,
     drumFlavor: 'jazz-break',
@@ -323,7 +379,6 @@ export function applyPresetToMixer(
     let role = preset.roles[id];
     let mute = role === 'MUTED';
     if (id === 'bass' && opts?.keepBassMutedForStudent && preset.roles.bass !== 'MUTED') {
-      // Quando o aluno está tocando baixo/cello no palco, preserva espaço livre no baixo virtual
       mute = true;
       role = 'MUTED';
     }

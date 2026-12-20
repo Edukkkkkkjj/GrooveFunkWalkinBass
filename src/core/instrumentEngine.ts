@@ -278,6 +278,17 @@ export function effectiveChannelGain(ch: BandChannelState, roleScale = 1): numbe
   return clamp01(ch.volume * baseRole * roleScale);
 }
 
+/**
+ * Ducking inteligente do Teclado/Piano durante solos de sopros:
+ * - Trombone ou Sax Tenor em SOLO: atenua o teclado em -5 a -6 dB (fator 0.52 = -5.68 dB) para o solista cantar livre.
+ * - Trompete em SOLO: atenuação suave (~ -3 dB).
+ */
+export function computeKeysDuckingScale(roles: Record<BandChannelId, ChannelRole>): number {
+  if (roles.trombone === 'SOLO' || roles.sax === 'SOLO') return 0.52; // -5.68 dB (dentro de -5 a -6 dB)
+  if (roles.trumpet === 'SOLO') return 0.7; // -3.1 dB
+  return 1;
+}
+
 // =========================================================================
 // TRAVA DE TESSITURA MIDI (ANTI-LAMA) & TRANSPOSIÇÃO APENAS VISUAL
 // =========================================================================

@@ -15,6 +15,7 @@ import {
   JazzTheme,
   buildGospelHornPunches,
   buildGospelKeysComping,
+  buildHornBackgroundComping,
   buildJazzHorns,
   buildJazzPianoComping,
   buildOptionalJazzBassGuide,
@@ -42,6 +43,7 @@ import {
   StageStyle,
   buildStyledGospelDrums,
   buildStyledJazzDrums,
+  computeKeysDuckingScale,
   createDefaultBandMixer,
   defaultInstrumentConfig,
   dynamicSwingRatio,
@@ -119,7 +121,7 @@ type ClubEv =
   | { tick: number; kind: 'drum'; drum: string; vel: number; flavor: 'jazz' | 'gospel' | 'gospel-tribal' | 'gospel-shout'; isBandHit?: boolean }
   | { tick: number; kind: 'keys'; midi: number; dur: number; vel: number; layer: 'comp' | 'lh-fallback' | 'solo' | 'cue'; palmSmear?: boolean }
   | { tick: number; kind: 'guitar'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' }
-  | { tick: number; kind: 'horn'; ev: HornEvent; layer: 'chorus' | 'spotlight' | 'punch' }
+  | { tick: number; kind: 'horn'; ev: HornEvent; layer: 'chorus' | 'spotlight' | 'bg-comp' | 'punch' }
   | { tick: number; kind: 'bass'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' | 'cue'; artic?: 'normal' | 'acento' | 'staccato' };
 
 const breathNoiseCache = new WeakMap<BaseAudioContext, AudioBuffer>();
@@ -166,13 +168,14 @@ export function playHornNote(
   oscSub.type = ev.inst === 'sax' ? 'triangle' : 'sine';
 
   if (ev.inst === 'trombone') {
-    gMain.gain.setValueAtTime(0.32, time);
-    gWarm.gain.setValueAtTime(0.46, time);
-    gSub.gain.setValueAtTime(0.36, time);
-  } else if (ev.inst === 'sax') {
+    // Brilho metálico quente e presente (sem excesso de abafamento)
     gMain.gain.setValueAtTime(0.46, time);
-    gWarm.gain.setValueAtTime(0.24, time);
+    gWarm.gain.setValueAtTime(0.40, time);
     gSub.gain.setValueAtTime(0.26, time);
+  } else if (ev.inst === 'sax') {
+    gMain.gain.setValueAtTime(0.52, time);
+    gWarm.gain.setValueAtTime(0.28, time);
+    gSub.gain.setValueAtTime(0.24, time);
   } else {
     gMain.gain.setValueAtTime(0.48, time);
     gWarm.gain.setValueAtTime(trumpetMode === 'open' ? 0.24 : 0.16, time);
@@ -219,11 +222,11 @@ export function playHornNote(
     i === 0 ? lp.frequency.setValueAtTime(p.v, time) : lp.frequency.linearRampToValueAtTime(p.v, time + p.t),
   );
 
-  // Suavização extra de agudos ásperos acima de 2,5 kHz no trombone
+  // Roll-off suave preservando brilho metálico quente do trombone até ~3,8–4,2 kHz
   const tbnRollOff = ctx.createBiquadFilter();
   tbnRollOff.type = 'lowpass';
-  tbnRollOff.frequency.setValueAtTime(ev.inst === 'trombone' ? 2350 : 6200, time);
-  tbnRollOff.Q.setValueAtTime(0.6, time);
+  tbnRollOff.frequency.setValueAtTime(ev.inst === 'trombone' ? 4200 : 6200, time);
+  tbnRollOff.Q.setValueAtTime(0.65, time);
 
   // Corpo quente em 180–350 Hz (especialmente Trombone)
   const warmth = ctx.createBiquadFilter();
@@ -488,6 +491,17 @@ export class JazzClubEngine {
         };
       }
     }
+    // No Nível 2, nenhum canal virtual fica em SOLO — apenas acompanhamento para o usuário solar!
+    if (level === 2) {
+      for (const id of BAND_CHANNELS) {
+        if (this.bandMixer[id].role === 'SOLO') {
+          this.bandMixer = setChannelState(this.bandMixer, id, {
+            role: id === 'trumpet' || id === 'trombone' || id === 'sax' ? 'BACKGROUND' : 'COMP',
+          });
+        }
+      }
+      this.syncFallbackAndGraph();
+    }
     this.onStateChange?.();
   }
 
@@ -544,6 +558,13 @@ export class JazzClubEngine {
   }
 
   applyHumanInstrument(humanInstrument: HumanInstrument) {
+    // No Nível 2 (Combinações Rápidas), nunca força auto-mute sobre o preset escolhido pelo usuário!
+    if (this.controlLevel === 2) {
+      this.humanPlaysBass = humanInstrument === 'cello' || humanInstrument === 'bass';
+      this.syncFallbackAndGraph();
+      this.onStateChange?.();
+      return;
+    }
     const res = applyHumanTakeover(this.bandMixer, humanInstrument, this.instConfig.bassMode);
     this.humanPlaysBass = res.humanPlaysBass;
     this.bandMixer = res.mixer;
@@ -612,7 +633,8 @@ export class JazzClubEngine {
 
   private applyPresetImmediately(presetId: BandPresetId) {
     const preset = getPreset(presetId);
-    const keepBassMuted = this.humanPlaysBass && this.bandMixer.bass.mute;
+    // No Nível 2 (Combinações Rápidas), respeita 100% a formação do preset escolhido (sem auto-mute forçado!)
+    const keepBassMuted = this.controlLevel !== 2 && this.humanPlaysBass && this.bandMixer.bass.mute;
     this.bandMixer = applyPresetToMixer(this.bandMixer, preset, {
       keepBassMutedForStudent: keepBassMuted,
       bassMode: this.instConfig.bassMode,
@@ -784,7 +806,7 @@ export class JazzClubEngine {
           if (n.tick >= theme.bars * barTicks(theme.meter)) continue;
           if (ch === 'trumpet' || ch === 'trombone' || ch === 'sax') {
             const artic: HornArtic =
-              n.artic === 'scoop' || n.artic === 'fall' || n.artic === 'doit' || n.artic === 'rip' ||
+              n.artic === 'scoop' || n.artic === 'slide' || n.artic === 'fall' || n.artic === 'doit' || n.artic === 'rip' ||
               n.artic === 'swell' || n.artic === 'staccato' || n.artic === 'marcato' || n.artic === 'ghost'
                 ? n.artic
                 : 'normal';
@@ -835,7 +857,8 @@ export class JazzClubEngine {
             });
           }
         }
-        b += Math.max(blockStep, block.bars);
+        // Avança exatamente o tamanho do bloco gerado (elimina compassos em branco quando bloco tem 2 compassos!)
+        b += Math.max(1, block.bars);
       }
     }
 
@@ -913,8 +936,9 @@ export class JazzClubEngine {
       }),
     }));
 
-    // Punches de metais para Gospel Shout
+    // Punches de metais para Gospel Shout + acompanhamento vivo BACKGROUND para cada sopro no Jazz
     const gospelPunches = style === 'gospel' ? buildGospelHornPunches(segs, theme.meter, this.seed + chorusIdx) : [];
+    const hornBgComp = style === 'jazz' ? buildHornBackgroundComping(segs, theme.meter, this.seed + chorusIdx) : [];
 
     // Blocos simbólicos pré-validados com Ring Buffer anti-repetição (N = 3)
     const spotlightBlocks = this.buildSpotlightBlocksForChorus(theme, chorusIdx);
@@ -937,6 +961,7 @@ export class JazzClubEngine {
       ...keysLh.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'lh-fallback' as const })),
       ...guitarComp.map(g => ({ tick: g.tick, kind: 'guitar' as const, midi: g.midi, dur: g.dur, vel: g.vel, layer: 'comp' as const })),
       ...hornEvs.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'chorus' as const })),
+      ...hornBgComp.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'bg-comp' as const })),
       ...gospelPunches.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'punch' as const })),
       ...bassNotes.map(b => ({ tick: b.tick, kind: 'bass' as const, midi: b.midi, dur: b.dur, vel: b.vel, layer: 'comp' as const })),
       ...spotlightBlocks,
@@ -1071,19 +1096,22 @@ export class JazzClubEngine {
     const resolvedPreset = resolvePresetAtBar(this.presetState, unrolledBar);
     const baseRoles = getPreset(resolvedPreset.presetId).roles;
     const mode = resolveControlMode(this.controlLevel);
-    const spotlight = evaluateSpotlightAtBar(
-      unrolledBar,
-      this.spotlightState,
-      baseRoles,
-      mode.allowManualSoloMap
-        ? {
-            barInForm: bar,
-            totalBars: this.theme.bars,
-            soloMap: this.theme.soloMap,
-            soloAccompMap: this.theme.soloAccompMap,
-          }
-        : undefined,
-    );
+    const spotlight =
+      this.controlLevel === 2
+        ? evaluateSpotlightAtBar(unrolledBar, createSpotlightState(this.style), this.getAccompOnlyMixerRoles())
+        : evaluateSpotlightAtBar(
+            unrolledBar,
+            this.spotlightState,
+            baseRoles,
+            mode.allowManualSoloMap
+              ? {
+                  barInForm: bar,
+                  totalBars: this.theme.bars,
+                  soloMap: this.theme.soloMap,
+                  soloAccompMap: this.theme.soloAccompMap,
+                }
+              : undefined,
+          );
 
     return {
       playing: true,
@@ -1136,20 +1164,28 @@ export class JazzClubEngine {
       const activePreset = getPreset(this.presetState.activePresetId);
       const barInForm = mod(unrolledBar, Math.max(1, theme.bars));
       const mode = resolveControlMode(this.controlLevel);
-      const spot = evaluateSpotlightAtBar(
-        unrolledBar,
-        this.spotlightState,
-        activePreset.roles,
-        mode.allowManualSoloMap
-          ? {
-              barInForm,
-              totalBars: theme.bars,
-              soloMap: theme.soloMap,
-              soloAccompMap: theme.soloAccompMap,
-            }
-          : undefined,
-      );
-      const effRoles = spot.active ? spot.roles : this.getEffectiveMixerRoles();
+      // No Nível 2 (Combinações Rápidas), o SpotlightEngine fica 100% desligado — apenas o usuário sola!
+      const spot =
+        this.controlLevel === 2
+          ? evaluateSpotlightAtBar(unrolledBar, createSpotlightState(style), activePreset.roles)
+          : evaluateSpotlightAtBar(
+              unrolledBar,
+              this.spotlightState,
+              activePreset.roles,
+              mode.allowManualSoloMap
+                ? {
+                    barInForm,
+                    totalBars: theme.bars,
+                    soloMap: theme.soloMap,
+                    soloAccompMap: theme.soloAccompMap,
+                  }
+                : undefined,
+            );
+      const effRoles = this.controlLevel === 2
+        ? this.getAccompOnlyMixerRoles()
+        : spot.active
+          ? spot.roles
+          : this.getEffectiveMixerRoles();
       const lhFallbackActive = this.instConfig.lhBassFallback;
       const leslie: LeslieSpeed = spot.active && style === 'gospel' ? spot.leslieSpeed : this.instConfig.leslieSpeed;
 
@@ -1206,7 +1242,10 @@ export class JazzClubEngine {
           if (spot.active && spot.rhythmDensityCap <= 0.5 && !isDownbeat && ev.layer === 'comp' && inBar > PPQ * 2) return;
         }
 
-        const roleScale = effRoles.keys === 'SOLO' ? 1.0 : effRoles.keys === 'BACKGROUND' ? 0.62 : spot.rhythmSectionScale;
+        const keysDuck = computeKeysDuckingScale(effRoles);
+        const roleScale =
+          (effRoles.keys === 'SOLO' ? 1.0 : effRoles.keys === 'BACKGROUND' ? 0.62 : spot.rhythmSectionScale) *
+          (effRoles.keys === 'SOLO' ? 1.0 : keysDuck);
         const midi = ev.layer === 'lh-fallback'
           ? ev.midi
           : enforceTessitura('keys', ev.midi, effRoles.keys, { lhBassFallback: false });
@@ -1256,22 +1295,31 @@ export class JazzClubEngine {
 
         if (style === 'gospel') {
           if (ev.layer !== 'punch') return;
+        } else if (this.controlLevel === 2) {
+          // Nível 2 (Combinações Rápidas): sopros tocam exclusivamente acompanhamento vivo (BACKGROUND), nunca solo!
+          if (ev.layer !== 'bg-comp') return;
         } else if (spot.active) {
           if (role === 'SOLO') {
             if (ev.layer !== 'spotlight') return;
           } else if (role === 'BACKGROUND') {
-            if (ev.layer !== 'chorus' || ev.ev.role !== 'glue') return;
+            if (ev.layer !== 'bg-comp') return;
           } else {
             return;
           }
         } else {
-          if (ev.layer !== 'chorus') return;
-          if (ev.ev.role === 'solo' && role !== 'SOLO') return;
+          if (role === 'BACKGROUND') {
+            if (ev.layer !== 'bg-comp') return;
+          } else if (role === 'SOLO') {
+            if (ev.layer !== 'chorus') return;
+          } else {
+            if (ev.layer !== 'bg-comp') return;
+          }
         }
 
         const midi = enforceTessitura(ch, ev.ev.midi, role);
-        const subtleHalfScale = spot.secondHalfSupport && role === 'BACKGROUND' ? 0.48 : 0.65;
-        const scale = role === 'SOLO' ? 1.05 : role === 'BACKGROUND' ? subtleHalfScale : 0.9;
+        const subtleHalfScale = spot.secondHalfSupport && role === 'BACKGROUND' ? 0.56 : 0.78;
+        const soloBoost = ch === 'trombone' ? 1.24 : ch === 'sax' ? 1.22 : 1.08;
+        const scale = role === 'SOLO' ? soloBoost : role === 'BACKGROUND' ? subtleHalfScale : 0.92;
         const jitter = humanizeMicroTimingSec(ch, at, theme.meter, { isBandHit: isDownbeat });
         const hornEv: HornEvent = { ...ev.ev, midi, vel: Math.min(1, ev.ev.vel * scale) };
         const beatSec = 60 / Math.max(40, this.bpm);
@@ -1330,6 +1378,21 @@ export class JazzClubEngine {
     const out = {} as Record<BandChannelId, ChannelRole>;
     for (const id of BAND_CHANNELS) {
       out[id] = this.bandMixer[id].mute ? 'MUTED' : this.bandMixer[id].role;
+    }
+    return out;
+  }
+
+  /** No Nível 2 (Combinações Rápidas), nenhum canal virtual entra em SOLO — apenas acompanhamento! */
+  private getAccompOnlyMixerRoles(): Record<BandChannelId, ChannelRole> {
+    const out = {} as Record<BandChannelId, ChannelRole>;
+    for (const id of BAND_CHANNELS) {
+      if (this.bandMixer[id].mute || this.bandMixer[id].role === 'MUTED') {
+        out[id] = 'MUTED';
+      } else if (this.bandMixer[id].role === 'SOLO') {
+        out[id] = id === 'trumpet' || id === 'trombone' || id === 'sax' ? 'BACKGROUND' : 'COMP';
+      } else {
+        out[id] = this.bandMixer[id].role;
+      }
     }
     return out;
   }

@@ -759,7 +759,9 @@ export function JazzClub({
             <small>
               {spot.active || spot.armed
                 ? spot.subline
-                : `${levelInfo.title} · Chorus ${pos.chorus + 1} · Soloista: ${pos.soloist === 'trumpet' ? ({ harmon: 'Trompete (Harmon)', cup: 'Trompete (Cup)', open: 'Trompete aberto' })[instConfig.trumpetTimbre] : 'Sax Tenor'}`}
+                : controlLevel === 2
+                  ? `Nível 2 · Combinações Rápidas · Só você sola (banda 100% em acompanhamento) · Chorus ${pos.chorus + 1}`
+                  : `${levelInfo.title} · Chorus ${pos.chorus + 1} · Soloista: ${pos.soloist === 'trumpet' ? ({ harmon: 'Trompete (Harmon)', cup: 'Trompete (Cup)', open: 'Trompete aberto' })[instConfig.trumpetTimbre] : 'Sax Tenor'}`}
             </small>
             <h2>
               {spot.active || spot.armed ? spot.headline : `${activeTheme.title} (${activeTheme.key})`}
@@ -894,14 +896,14 @@ export function JazzClub({
         )}
 
         {/* ============================================================== */}
-        {/* NÍVEL 2 · COMBINAÇÕES RÁPIDAS (PRESETS AO VIVO)                */}
+        {/* NÍVEL 2 · COMBINAÇÕES RÁPIDAS (SÓ O USUÁRIO SOLA)              */}
         {/* ============================================================== */}
         {controlLevel === 2 && (
           <div className="level-panel">
             <div className="card-head">
               <div>
-                <span className="deck-kicker">Nível 2 · ArrangementEngine · Troca quantizada na cabeça do compasso</span>
-                <h3>Combinações Rápidas da Banda</h3>
+                <span className="deck-kicker">Nível 2 · Só você sola · SpotlightEngine desligado · Sem auto-mute forçado</span>
+                <h3>Combinações Rápidas (Acompanhamento Gradativo)</h3>
               </div>
               {presetState.pendingPresetId && (
                 <span className="tag preset-armed-badge">
@@ -909,6 +911,9 @@ export function JazzClub({
                 </span>
               )}
             </div>
+            <p className="hint" style={{ marginBottom: 10 }}>
+              Todos os instrumentos ativos tocam exclusivamente como acompanhamento (<code>COMP</code> / <code>BACKGROUND</code>). Escolha a formação gradativa abaixo e ajuste qualquer canal livremente na Mesa de Som.
+            </p>
             <div className="preset-grid">
               {JAZZ_PRESETS.map(p => {
                 const isActive = presetState.activePresetId === p.id;
