@@ -29,9 +29,11 @@ import {
 } from '../core/instrumentEngine';
 import {
   BandPresetId,
+  HumanInstrument,
   QuantizedPresetState,
   presetsForStyle,
 } from '../core/arrangementEngine';
+import { ConsentStatus, getInstrumentProfile } from '../core/userProfile';
 import {
   ALL_TRADING_PARTICIPANTS,
   PARTICIPANT_LABEL,
@@ -65,6 +67,7 @@ import { MidiDeviceInfo, MidiKeyboardInput, isWebMidiSupported } from '../audio/
 import { MicTuner } from '../audio/tuner';
 import { BandleaderCamera } from '../audio/handGesture';
 import { JazzClubGrid } from './JazzClubGrid';
+import { JazzRecorder } from './JazzRecorder';
 import { scrollScoreIntoView } from './scrollToScore';
 
 const SPEEDS = [
@@ -82,7 +85,19 @@ const ACCOMP_LABELS: { id: TradingAccompMode; label: string; desc: string }[] = 
 const JAZZ_PRESETS = presetsForStyle('jazz');
 const LEVEL_KEYS: readonly ControlLevel[] = [1, 2, 3, 4] as const;
 
-export function JazzClub() {
+export interface JazzClubProps {
+  humanInstrument?: HumanInstrument;
+  consentStatus?: ConsentStatus;
+  onRequestConsent?: () => void;
+}
+
+export function JazzClub({
+  humanInstrument = 'cello',
+  consentStatus = 'undecided',
+  onRequestConsent,
+}: JazzClubProps = {}) {
+  const instrumentProfile = useMemo(() => getInstrumentProfile(humanInstrument), [humanInstrument]);
+  const [pulseCount, setPulseCount] = useState(0);
   // Nível de controle ativo (1..4) + Mesa de Som recolhível
   const [controlLevel, setControlLevelState] = useState<ControlLevel>(() => jazzEngine.getControlLevel());
   const [mixerOpen, setMixerOpen] = useState(false);
@@ -186,6 +201,12 @@ export function JazzClub() {
   useEffect(() => {
     if (playing) jazzEngine.setBpm(effectiveBpm);
   }, [effectiveBpm, playing]);
+
+  // Aplica HUMAN_TAKEOVER automaticamente quando o perfil de instrumento muda
+  useEffect(() => {
+    jazzEngine.applyHumanInstrument(humanInstrument);
+    syncEngineSnapshot();
+  }, [humanInstrument, syncEngineSnapshot]);
 
   // Limpeza completa ao sair da tela
   useEffect(() => {
@@ -497,11 +518,28 @@ export function JazzClub() {
     setMicError('');
     examSamplesRef.current = [];
     setSampleCount(0);
+    setPulseCount(0);
     setVerdict(null);
     const ok = await micRef.current.start({
+      minHz: instrumentProfile.yinMinHz,
+      maxHz: instrumentProfile.yinMaxHz,
+      pulseOnly: instrumentProfile.pulseOnly,
+      onPulse: info => {
+        if (info.onset && jazzEngine.playing) {
+          setPulseCount(c => c + 1);
+          examSamplesRef.current.push({
+            tick: jazzEngine.unrolledTickAt(info.latencySec),
+            midi: 36,
+            cents: 0,
+            onset: true,
+            probability: 1,
+          });
+          setSampleCount(examSamplesRef.current.length);
+        }
+      },
       onPitch: det => {
         setLivePitch(det);
-        if (det && jazzEngine.playing && !guideOnRef.current) {
+        if (det && jazzEngine.playing && (!guideOnRef.current || !instrumentProfile.isCelloMode)) {
           const analyzed = analyzePitch(det.hz);
           examSamplesRef.current.push({
             tick: jazzEngine.unrolledTickAt(det.latencySec),
@@ -589,8 +627,11 @@ export function JazzClub() {
       {/* CABEÇALHO + REPERTÓRIO */}
       <div className="jazz-header">
         <div>
-          <p className="kind">Palco Ao Vivo · 7 Canais Independentes</p>
+          <p className="kind">
+            Palco Ao Vivo · 7 Canais Independentes · Perfil: <b>{instrumentProfile.label}</b>
+          </p>
           <h1>Clube de Jazz</h1>
+          <p className="hint" style={{ margin: '4px 0 0' }}>{instrumentProfile.stageHint}</p>
         </div>
         <div className="row wrap" style={{ margin: 0 }}>
           {JAZZ_THEMES.map(t => (
@@ -1242,6 +1283,17 @@ export function JazzClub() {
         )}
       </section>
 
+      {/* GRAVADOR SINCRONIZADO + EXPORTAÇÃO WAV MIX & STEMS (MARCO 2) */}
+      <JazzRecorder
+        themeTitle={activeTheme.title}
+        themeKey={activeTheme.key}
+        bpm={effectiveBpm}
+        bandPlaying={playing}
+        humanInstrument={humanInstrument}
+        consentStatus={consentStatus}
+        onRequestConsent={onRequestConsent}
+      />
+
       {/* PROVA FINAL COM MICROFONE (YIN) + GESTOS DE BANDLEADER (CÂMERA LOCAL) */}
       <div className="jazz-tools-grid">
         <section className="panel">
@@ -1265,12 +1317,20 @@ export function JazzClub() {
             <div className="tuner-live">
               <div className="tuner-readout">
                 <div>
-                  <small>Nota ouvida pelo YIN</small>
+                  <small>
+                    {instrumentProfile.pulseOnly
+                      ? 'Detector de Pulso (Bateria)'
+                      : `Nota ouvida pelo YIN (${instrumentProfile.label}: ${instrumentProfile.yinMinHz}–${instrumentProfile.yinMaxHz} Hz)`}
+                  </small>
                   <strong className="tuner-note">
-                    {pitchAnalysis ? `${pitchAnalysis.sciName} · ${pitchAnalysis.brName}` : 'Toque o baixo…'}
+                    {instrumentProfile.pulseOnly
+                      ? `${pulseCount} ataques detectados`
+                      : pitchAnalysis
+                        ? `${pitchAnalysis.sciName} · ${pitchAnalysis.brName}`
+                        : `Toque ${instrumentProfile.shortLabel}…`}
                   </strong>
                 </div>
-                {pitchAnalysis && (
+                {!instrumentProfile.pulseOnly && pitchAnalysis && (
                   <span className="mono">
                     {pitchAnalysis.cents > 0 ? `+${pitchAnalysis.cents}` : pitchAnalysis.cents}c · {pitchAnalysis.hz.toFixed(1)} Hz
                   </span>

@@ -548,12 +548,77 @@ export function Import({ open }: { open: Open }) {
   );
 }
 
-export function Settings() {
+import {
+  ConsentStatus,
+  INSTRUMENT_PROFILES,
+} from '../core/userProfile';
+import type { HumanInstrument } from '../core/arrangementEngine';
+
+export interface SettingsProps {
+  humanInstrument?: HumanInstrument;
+  onChangeInstrument?: (inst: HumanInstrument) => void;
+  consentStatus?: ConsentStatus;
+  onChangeConsent?: (status: 'granted' | 'denied') => void;
+}
+
+export function Settings({
+  humanInstrument = 'cello',
+  onChangeInstrument,
+  consentStatus = 'undecided',
+  onChangeConsent,
+}: SettingsProps = {}) {
   const [msg, setMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   return (
     <div className="narrow">
       <h2>Configurações e backup</h2>
+      <div className="card">
+        <h3>Perfil · O que você toca?</h3>
+        <p className="hint">
+          Em <b>Violoncelo</b>, todas as trilhas e braço do cello ficam visíveis. Em outros instrumentos, o Clube de Jazz ativa automaticamente o <b>HUMAN_TAKEOVER</b> (muta o canal equivalente e calibra o detector YIN/pulso).
+        </p>
+        <div className="row wrap">
+          {INSTRUMENT_PROFILES.map(p => (
+            <button
+              key={p.id}
+              className={humanInstrument === p.id ? 'active' : ''}
+              onClick={() => {
+                onChangeInstrument?.(p.id);
+                setMsg(`Perfil alterado para ${p.label}.`);
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="card">
+        <h3>Privacidade e Armazenamento Local</h3>
+        <p className="hint">
+          Preferências (<code>localStorage</code>) e gravações (<code>IndexedDB</code>) ficam <b>100% neste dispositivo</b>, sem upload.
+          Estado atual: <b>{consentStatus === 'granted' ? 'Salvamento automático permitido' : consentStatus === 'denied' ? 'Salvamento automático recusado (somente sessão)' : 'Ainda não definido'}</b>.
+        </p>
+        <div className="row wrap">
+          <button
+            className={consentStatus === 'granted' ? 'active' : 'primary'}
+            onClick={() => {
+              onChangeConsent?.('granted');
+              setMsg('Salvamento local automático ativado (100% neste dispositivo).');
+            }}
+          >
+            Permitir salvamento local
+          </button>
+          <button
+            className={consentStatus === 'denied' ? 'danger' : ''}
+            onClick={() => {
+              onChangeConsent?.('denied');
+              setMsg('Salvamento automático desativado (preferências e takes ficam apenas nesta sessão).');
+            }}
+          >
+            Recusar salvamento automático
+          </button>
+        </div>
+      </div>
       <div className="card">
         <h3>Backup e restauração</h3>
         <div className="row wrap">

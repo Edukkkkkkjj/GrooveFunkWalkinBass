@@ -1,6 +1,7 @@
 import { Ritmos } from './ui/Ritmos';
 import { Canto } from './ui/Canto';
 import { JazzClub } from './ui/JazzClub';
+import { ConsentBanner } from './ui/ConsentBanner';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Project } from './core/project';
 import { MODULE_1 } from './data/bases';
@@ -8,29 +9,68 @@ import { Studio } from './ui/Studio';
 import { Agents, Import, Learn, Library, Settings, Technique, openBase } from './ui/pages';
 import { read, saveProject, write } from './ui/store';
 import { Activity, Home, Practice, Trail } from './learn/pages';
-import { loadFreePracticeMode, saveFreePracticeMode, visibleMainTabs } from './core/jazzCustomThemes';
-
-const MORE = ['Fases e conceitos', 'Técnica', 'Ritmos', 'Biblioteca', 'Importar', 'Agentes', 'Configurações'];
+import { loadFreePracticeMode, saveFreePracticeMode } from './core/jazzCustomThemes';
+import type { HumanInstrument } from './core/arrangementEngine';
+import {
+  ConsentStatus,
+  INSTRUMENT_PROFILES,
+  loadConsentStatus,
+  loadHumanInstrument,
+  saveConsentStatus,
+  saveHumanInstrument,
+  visibleMoreTabsForProfile,
+  visibleTabsForProfile,
+} from './core/userProfile';
 
 export function App() {
+  const [consent, setConsent] = useState<ConsentStatus>(() => loadConsentStatus());
+  const [humanInstrument, setHumanInstrument] = useState<HumanInstrument>(() => loadHumanInstrument());
   const [freePractice, setFreePractice] = useState<boolean>(() => loadFreePracticeMode());
-  const [tab, setTab] = useState<string>(() => (loadFreePracticeMode() ? 'Clube de Jazz' : 'Início'));
+  const [tab, setTab] = useState<string>(() =>
+    loadFreePracticeMode() || loadHumanInstrument() !== 'cello' ? 'Clube de Jazz' : 'Início',
+  );
   const [theme, setTheme] = useState<'dark' | 'light'>(() => read<'dark' | 'light'>('theme', 'dark'));
   const [project, setProject] = useState<Project>(() => openBase(MODULE_1));
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    write('theme', theme);
-  }, [theme]);
+    if (consent !== 'denied') write('theme', theme);
+  }, [theme, consent]);
+
+  const handleConsentDecision = (decision: 'granted' | 'denied') => {
+    setConsent(decision);
+    saveConsentStatus(decision);
+    if (decision === 'granted') {
+      saveHumanInstrument(humanInstrument, decision);
+      saveFreePracticeMode(freePractice);
+    }
+  };
+
+  const handleChangeInstrument = (next: HumanInstrument) => {
+    setHumanInstrument(next);
+    saveHumanInstrument(next, consent);
+    const allowedMain = visibleTabsForProfile(next, freePractice);
+    const allowedMore = visibleMoreTabsForProfile(next);
+    if (!allowedMain.includes(tab) && !allowedMore.includes(tab)) {
+      setActivity(null);
+      setLesson(null);
+      setTab('Clube de Jazz');
+    }
+  };
+
   const toggleFreePractice = (enabled: boolean) => {
     setFreePractice(enabled);
-    saveFreePracticeMode(enabled);
+    if (consent !== 'denied') saveFreePracticeMode(enabled);
     if (enabled) {
       setActivity(null);
       setLesson(null);
       setTab('Clube de Jazz');
     }
   };
-  const visibleTabs = visibleMainTabs(freePractice);
+
+  const visibleTabs = visibleTabsForProfile(humanInstrument, freePractice);
+  const visibleMore = visibleMoreTabsForProfile(humanInstrument);
+
   const [advanced, setAdvanced] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [lesson, setLesson] = useState<string | null>(null);
@@ -68,9 +108,21 @@ export function App() {
     <>
       <nav>
         <b>GROOVE LAB</b>
+        <label className="nav-profile" title="Escolha o instrumento que você toca (ativa HUMAN_TAKEOVER no Clube de Jazz)">
+          <span className="nav-profile-label">Toco:</span>
+          <select
+            aria-label="O que você toca?"
+            value={humanInstrument}
+            onChange={e => handleChangeInstrument(e.target.value as HumanInstrument)}
+          >
+            {INSTRUMENT_PROFILES.map(p => (
+              <option key={p.id} value={p.id}>{p.label}</option>
+            ))}
+          </select>
+        </label>
         <label
           className="nav-check"
-          title="Oculta as abas didáticas (Aprender, Canto, Praticar) e mantém apenas o Clube de Jazz"
+          title="Oculta as abas didáticas e mantém apenas o Clube de Jazz"
         >
           <input
             type="checkbox"
@@ -80,10 +132,10 @@ export function App() {
           Treino Livre
         </label>
         {visibleTabs.map(t => <button key={t} className={t === tab ? 'active' : ''} onClick={() => go(t)}>{t}</button>)}
-        {!freePractice && (
-          <select className="more" aria-label="Mais telas" value={MORE.includes(tab) ? tab : ''} onChange={e => e.target.value && go(e.target.value)}>
+        {!freePractice && visibleMore.length > 0 && (
+          <select className="more" aria-label="Mais telas" value={visibleMore.includes(tab) ? tab : ''} onChange={e => e.target.value && go(e.target.value)}>
             <option value="">Mais…</option>
-            {MORE.map(t => <option key={t}>{t}</option>)}
+            {visibleMore.map(t => <option key={t}>{t}</option>)}
           </select>
         )}
         {!freePractice && tab === 'Laboratório' && <label className="nav-check"><input type="checkbox" checked={advanced} onChange={e => setAdvanced(e.target.checked)} /> visão avançada</label>}
@@ -105,16 +157,30 @@ export function App() {
             <Studio key={project.id} project={project} change={change} undo={undo} redo={redo} advanced={advanced} />
           </>
         )}
-        {tab === 'Clube de Jazz' && <JazzClub />}
+        {tab === 'Clube de Jazz' && (
+          <JazzClub
+            humanInstrument={humanInstrument}
+            consentStatus={consent}
+            onRequestConsent={() => handleConsentDecision('granted')}
+          />
+        )}
         {tab === 'Fases e conceitos' && <Learn project={project} open={open} />}
         {tab === 'Técnica' && <Technique />}
         {tab === 'Ritmos' && <Ritmos />}
         {tab === 'Biblioteca' && <Library open={open} />}
         {tab === 'Importar' && <Import open={open} />}
         {tab === 'Agentes' && <Agents />}
-        {tab === 'Configurações' && <Settings />}
+        {tab === 'Configurações' && (
+          <Settings
+            humanInstrument={humanInstrument}
+            onChangeInstrument={handleChangeInstrument}
+            consentStatus={consent}
+            onChangeConsent={handleConsentDecision}
+          />
+        )}
         </div>
       </main>
+      <ConsentBanner status={consent} onDecide={handleConsentDecision} />
     </>
   );
 }

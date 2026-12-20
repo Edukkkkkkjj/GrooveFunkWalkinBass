@@ -458,6 +458,12 @@ export class JazzClubEngine {
     return this.controlLevel;
   }
 
+  /** Expõe o AudioContext e o nó master do BandAudioGraph para gravação sincronizada de stems. */
+  async getRecordingTap(): Promise<{ ctx: AudioContext; bandMaster: AudioNode }> {
+    const ctx = await this.ensureAudio();
+    return { ctx, bandMaster: this.graph!.master };
+  }
+
   /**
    * Alterna entre os 4 Níveis de Controle exclusivos do Clube de Jazz:
    * - Nível 1: Passa a Bola (automático)

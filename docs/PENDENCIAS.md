@@ -1,5 +1,19 @@
 # Onde paramos (20/12/2026)
 
+## Marco 2 — Perfil Multi-Instrumento, Consentimento Local, Gravação Sincronizada e Exportação WAV (20/12)
+- **Perfil "O que você toca?" + Separação do Modo Violoncelo (`src/core/userProfile.ts`, `src/App.tsx`, `src/ui/pages.tsx`, `src/audio/tuner.ts`, `src/ui/JazzClub.tsx`):**
+  - Seletor de instrumento no cabeçalho e em Configurações (9 perfis: `Violoncelo`, `Contrabaixo`, `Trompete`, `Trombone`, `Saxofone`, `Bateria`, `Teclado / Piano`, `Guitarra`, `Voz`), salvo localmente em `localStorage` quando permitido.
+  - **Modo Violoncelo (`cello`):** mantém visíveis todas as abas/trilhas exclusivas de violoncelo (`C2–G2–D3–A3`, braço, digitação, `Aprender`, `Praticar`, `Laboratório`, `Técnica`).
+  - **Outros instrumentos:** oculta abas exclusivas de violoncelo, calibra a faixa do detector YIN para a tessitura do instrumento (ou ativa foco em pulso/ataques para `Bateria`) e dispara **`HUMAN_TAKEOVER`** automaticamente no Clube de Jazz (ex.: humano no Trompete → muta Trompete virtual, liga Baixo virtual automaticamente, coloca Sax/Trombone em `BACKGROUND`).
+- **Banner Discreto de Consentimento Local (`src/ui/ConsentBanner.tsx`, `src/core/userProfile.ts`):**
+  - Informa claramente que preferências (`localStorage`) e gravações (`IndexedDB`) ficam **100% no dispositivo do usuário**, com botões *Permitir salvamento local* e *Recusar salvamento automático* (reconfigurável em Configurações).
+- **Gravador Sincronizado + Compensação de Latência + Biblioteca IndexedDB + Exportação WAV (`src/core/recordingMath.ts`, `src/audio/recordingsDb.ts`, `src/audio/sessionRecorder.ts`, `src/ui/JazzRecorder.tsx`):**
+  - Botão **● Gravar Sessão** sincronizado ao relógio único (`AudioContext.currentTime`) capturando 2 stems PCM separados (**Seu Instrumento** + **Banda** direto do master do `BandAudioGraph`).
+  - Estimativa automática de latência (`outputLatency` / `baseLatency`) + controle fino manual **`-150 ms` a `+150 ms`** com alinhamento sample-accurate.
+  - Painel pós-gravação: ouvir o take, regular volumes **Seu Instrumento vs. Banda**, ver feedback de afinação/pulso, renomear, salvar/apagar no **`IndexedDB`** local e exportar 100% no navegador em WAV PCM 16-bit: **Mix Completo (WAV)**, **Stem: Só Seu Instrumento (WAV)** e **Stem: Só a Banda (WAV)**.
+- **Testes e validação:** 275 testes passando em 21 arquivos (`tests/marco2_profile_recorder.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+- **Limites honestos:** a captura PCM no gravador usa `ScriptProcessorNode` (amplamente suportado em navegadores desktop/mobile sem exigir arquivos externos de Worklet em subpaths do GitHub Pages) e depende do uso de fones de ouvido para evitar vazamento da banda no microfone; testes com microfone físico real e exportação WAV audível por humano continuam recomendados.
+
 ## Refinamento do Clube de Jazz — 4 Níveis de Controle, 64 Compassos, Pop-up de Solo e Timbre dos Metais (20/12)
 - **Interface organizada em 4 Níveis de Controle exclusivos (`src/core/jazzCustomThemes.ts`, `src/ui/JazzClub.tsx`, `src/audio/jazzEngine.ts`):**
   - **Barra superior fixa (`jazz-sticky-bar`)** com Play/Parar, Tom, BPM, Velocidade, Swing dinâmico e Baixo virtual; abaixo, apenas o Nível selecionado + **Mesa de Som recolhível** (aberta automaticamente no Nível 2).

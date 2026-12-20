@@ -12,6 +12,12 @@ export interface MicDetection extends PitchDetection {
 export interface MicTunerCallbacks {
   onPitch: (detection: MicDetection | null) => void;
   onError: (message: string) => void;
+  /** Faixa de detecção YIN calibrada pelo perfil de instrumento (padrão: G1–E5). */
+  minHz?: number;
+  maxHz?: number;
+  /** Modo Bateria: foca em ataques/pulso em vez de afinação melódica. */
+  pulseOnly?: boolean;
+  onPulse?: (info: { level: number; onset: boolean; latencySec: number }) => void;
 }
 
 export class MicTuner {
@@ -77,9 +83,13 @@ export class MicTuner {
         const level = Math.sqrt(sum / 2048);
         const jumped = level > 0.01 && level > prevLevel * 1.4;
         prevLevel = level;
+        if (cb.pulseOnly) {
+          cb.onPulse?.({ level, onset: jumped, latencySec });
+          return;
+        }
         const det = detectPitchYIN(buf, ctx.sampleRate, {
-          minHz: PITCH_MIN_HZ,
-          maxHz: PITCH_MAX_HZ,
+          minHz: cb.minHz ?? PITCH_MIN_HZ,
+          maxHz: cb.maxHz ?? PITCH_MAX_HZ,
           threshold: 0.15,
           minRms: 0.008,
         });
