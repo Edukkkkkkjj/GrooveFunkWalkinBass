@@ -1,5 +1,6 @@
 // Temas personalizados do Clube de Jazz, transposição completa de temas,
-// conversão bidirecional Grade <-> chart, Mapa de Solos por compasso/bloco e modo Treino Livre.
+// conversão bidirecional Grade <-> chart, expansão até 64 compassos com preenchimento harmônico automático,
+// Mapa de Solos + Acompanhamento Customizado por solo, 4 Níveis de Controle exclusivos e modo Treino Livre.
 // 100% puro e testável (com persistência opcional em localStorage).
 import {
   ChordEvent,
@@ -15,18 +16,97 @@ import {
 } from './music';
 import type { JazzTheme } from '../data/jazzClub';
 import type { TradingParticipant } from './spotlightEngine';
+import type { BandChannelId } from './instrumentEngine';
 
 export const CUSTOM_THEMES_STORAGE_KEY = 'groovelab.jazzCustomThemes';
 export const FREE_PRACTICE_STORAGE_KEY = 'groovelab.freePractice';
+export const MAX_JAZZ_THEME_BARS = 64;
+export const MIN_JAZZ_THEME_BARS = 4;
 
 export const ALL_KEY_ROOTS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const;
 
 export const FULL_MAIN_TABS = ['Início', 'Aprender', 'Canto', 'Praticar', 'Laboratório', 'Clube de Jazz'] as const;
 export const FREE_PRACTICE_TABS = ['Clube de Jazz'] as const;
 
+/** Os 4 Níveis de Controle exclusivos do Clube de Jazz (evitam conflito visual e sonoro). */
+export type ControlLevel = 1 | 2 | 3 | 4;
+
+export interface ControlModeResolution {
+  level: ControlLevel;
+  title: string;
+  shortTitle: string;
+  description: string;
+  /** Qual camada tem autoridade sobre solos/papéis neste nível. */
+  authority: 'trading' | 'preset' | 'solo-map' | 'piano-roll';
+  /** Se verdadeiro, o Passa a Bola automático pode rodar neste nível. */
+  allowAutoTrading: boolean;
+  /** Se verdadeiro, o Mapa de Solos manual da Grade é executado automaticamente. */
+  allowManualSoloMap: boolean;
+  /** Se verdadeiro, o motor deve desarmar o Passa a Bola automático ao entrar neste nível. */
+  disarmAutoTradingOnEnter: boolean;
+}
+
+export const CONTROL_LEVELS: Record<ControlLevel, ControlModeResolution> = {
+  1: {
+    level: 1,
+    title: 'Nível 1 · Passa a Bola (Automático)',
+    shortTitle: '1 · Passa a Bola',
+    description: 'Revezamento automático da banda — só pegue o instrumento e toque.',
+    authority: 'trading',
+    allowAutoTrading: true,
+    allowManualSoloMap: false,
+    disarmAutoTradingOnEnter: false,
+  },
+  2: {
+    level: 2,
+    title: 'Nível 2 · Combinações Rápidas',
+    shortTitle: '2 · Combinações',
+    description: 'Presets ao vivo quantizados na cabeça do compasso + Mesa de Som.',
+    authority: 'preset',
+    allowAutoTrading: false,
+    allowManualSoloMap: false,
+    disarmAutoTradingOnEnter: true,
+  },
+  3: {
+    level: 3,
+    title: 'Nível 3 · Grade & Solos (Manual)',
+    shortTitle: '3 · Grade & Solos',
+    description: 'Edite acordes (até 64 comp.) e marque quem sola em cada bloco ou compasso.',
+    authority: 'solo-map',
+    allowAutoTrading: false,
+    allowManualSoloMap: true,
+    disarmAutoTradingOnEnter: true,
+  },
+  4: {
+    level: 4,
+    title: 'Nível 4 · Piano Roll (Notas)',
+    shortTitle: '4 · Piano Roll',
+    description: 'Editor de notas individuais (em breve na próxima etapa dedicada).',
+    authority: 'piano-roll',
+    allowAutoTrading: false,
+    allowManualSoloMap: false,
+    disarmAutoTradingOnEnter: true,
+  },
+};
+
+export function resolveControlMode(level: ControlLevel): ControlModeResolution {
+  return CONTROL_LEVELS[level];
+}
+
 /** Retorna as abas principais visíveis conforme o modo "Treino Livre". */
 export function visibleMainTabs(freePractice: boolean): readonly string[] {
   return freePractice ? FREE_PRACTICE_TABS : FULL_MAIN_TABS;
+}
+
+function cloneAccompMap(
+  map: Record<number, BandChannelId[]> | undefined,
+): Record<number, BandChannelId[]> | undefined {
+  if (!map) return undefined;
+  const out: Record<number, BandChannelId[]> = {};
+  for (const [k, v] of Object.entries(map)) {
+    out[+k] = [...v];
+  }
+  return out;
 }
 
 /**
@@ -42,7 +122,11 @@ export function transposeJazzTheme(theme: JazzTheme, targetKeyInput: string): Ja
   const toKey = parseKey(normalizedTarget);
 
   if (keyName(fromKey) === keyName(toKey)) {
-    return { ...theme, soloMap: theme.soloMap ? { ...theme.soloMap } : undefined };
+    return {
+      ...theme,
+      soloMap: theme.soloMap ? { ...theme.soloMap } : undefined,
+      soloAccompMap: cloneAccompMap(theme.soloAccompMap),
+    };
   }
 
   const transposedBars = theme.chart
@@ -61,6 +145,7 @@ export function transposeJazzTheme(theme: JazzTheme, targetKeyInput: string): Ja
     key: keyName(toKey),
     chart: transposedBars.join(' | '),
     soloMap: theme.soloMap ? { ...theme.soloMap } : undefined,
+    soloAccompMap: cloneAccompMap(theme.soloAccompMap),
   };
 }
 
@@ -105,7 +190,6 @@ export function chordEventsToChart(
       continue;
     }
 
-    // Se houver 1 evento na cabeça do compasso, grava direto; se houver 2+ ou deslocado, divide nos tempos
     if (inBar.length === 1 && inBar[0].tick === t0) {
       lastSymbol = inBar[0].symbol;
       barStrings.push(lastSymbol);
@@ -113,7 +197,6 @@ export function chordEventsToChart(
       lastSymbol = inBar[1].symbol;
       barStrings.push(`${inBar[0].symbol} ${inBar[1].symbol}`);
     } else {
-      // Mapeia beat a beat (4 tempos em 4/4) para manter a posição exata no compasso
       const slots: string[] = [];
       for (let i = 0; i < beats; i++) {
         const bt0 = t0 + i * beatLen;
@@ -122,7 +205,6 @@ export function chordEventsToChart(
         if (hit) lastSymbol = hit.symbol;
         slots.push(lastSymbol);
       }
-      // Compacta se todos iguais ou se pares 0==1 e 2==3
       if (slots.every(s => s === slots[0])) {
         barStrings.push(slots[0]);
       } else if (beats === 4 && slots[0] === slots[1] && slots[2] === slots[3]) {
@@ -136,11 +218,81 @@ export function chordEventsToChart(
   return barStrings.join(' | ');
 }
 
+/**
+ * Expande a grade em +4 compassos (até o teto de 64 compassos),
+ * preenchendo automaticamente os novos compassos com o padrão harmônico dos últimos 4 compassos
+ * (ou do ciclo da progressão atual), resolvendo `%` para cifras reais para que nenhum compasso venha vazio.
+ */
+export function appendFourBarsWithHarmony(theme: JazzTheme): JazzTheme {
+  if (theme.bars >= MAX_JAZZ_THEME_BARS) return theme;
+  const add = Math.min(4, MAX_JAZZ_THEME_BARS - theme.bars);
+  const rawBars = theme.chart.split('|').map(b => b.trim()).filter(Boolean);
+
+  // Resolve cada compasso existente para sua cifra explícita (sem '%' isolado)
+  const resolvedBars: string[] = [];
+  let lastValid = 'C7';
+  for (let i = 0; i < theme.bars; i++) {
+    const raw = rawBars[i] ?? '%';
+    if (raw === '%') {
+      resolvedBars.push(lastValid);
+    } else {
+      const tokens = raw.split(/\s+/).map(t => (t === '%' ? lastValid : t));
+      lastValid = tokens[tokens.length - 1] || lastValid;
+      resolvedBars.push(tokens.join(' '));
+    }
+  }
+
+  // Copia o padrão dos últimos 4 compassos (ou do ciclo disponível)
+  const sourceLen = Math.min(4, resolvedBars.length);
+  const sourceSlice = resolvedBars.slice(resolvedBars.length - sourceLen);
+  const appended: string[] = [];
+  for (let k = 0; k < add; k++) {
+    appended.push(sourceSlice[k % sourceSlice.length] ?? lastValid);
+  }
+
+  // Mantém a grafia original dos compassos antigos e anexa os novos já preenchidos com cifras explícitas
+  const existingPart = Array.from({ length: theme.bars }, (_, i) => rawBars[i] ?? '%');
+  const nextBars = theme.bars + add;
+
+  return {
+    ...theme,
+    bars: nextBars,
+    chart: [...existingPart, ...appended].join(' | '),
+    soloMap: theme.soloMap ? { ...theme.soloMap } : undefined,
+    soloAccompMap: cloneAccompMap(theme.soloAccompMap),
+  };
+}
+
+/** Remove os últimos 4 compassos (mínimo de 4 compassos) e limpa solos fora do novo tamanho. */
+export function removeFourBars(theme: JazzTheme): JazzTheme {
+  if (theme.bars <= MIN_JAZZ_THEME_BARS) return theme;
+  const nextBars = Math.max(MIN_JAZZ_THEME_BARS, theme.bars - 4);
+  const rawBars = theme.chart.split('|').map(b => b.trim()).filter(Boolean);
+  const sliced = rawBars.slice(0, nextBars);
+
+  const trimmedSolo: Record<number, TradingParticipant> = {};
+  for (const [k, v] of Object.entries(theme.soloMap ?? {})) {
+    if (+k < nextBars) trimmedSolo[+k] = v;
+  }
+  const trimmedAccomp: Record<number, BandChannelId[]> = {};
+  for (const [k, v] of Object.entries(theme.soloAccompMap ?? {})) {
+    if (+k < nextBars) trimmedAccomp[+k] = [...v];
+  }
+
+  return {
+    ...theme,
+    bars: nextBars,
+    chart: sliced.join(' | '),
+    soloMap: trimmedSolo,
+    soloAccompMap: trimmedAccomp,
+  };
+}
+
 /** Cria uma cópia personalizada de qualquer tema (sem jamais mutar o tema original). */
 export function cloneAsCustomTheme(
   source: JazzTheme,
   newTitle: string,
-  overrides?: Partial<Pick<JazzTheme, 'chart' | 'bars' | 'bpm' | 'key' | 'soloMap'>>,
+  overrides?: Partial<Pick<JazzTheme, 'chart' | 'bars' | 'bpm' | 'key' | 'soloMap' | 'soloAccompMap'>>,
 ): JazzTheme {
   const cleanTitle = newTitle.trim() || `${source.title} (Personalizado)`;
   const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -149,6 +301,10 @@ export function cloneAsCustomTheme(
     : source.soloMap
       ? { ...source.soloMap }
       : undefined;
+  const soloAccompMap =
+    overrides?.soloAccompMap !== undefined
+      ? cloneAccompMap(overrides.soloAccompMap)
+      : cloneAccompMap(source.soloAccompMap);
 
   return {
     id,
@@ -163,10 +319,11 @@ export function cloneAsCustomTheme(
     tip: source.tip || 'Tema personalizado do Clube de Jazz.',
     custom: true,
     soloMap,
+    soloAccompMap,
   };
 }
 
-/** Cria um novo tema em branco pronto para edição na Grade do Clube de Jazz. */
+/** Cria um novo tema em branco (até 64 compassos) pronto para edição na Grade do Clube de Jazz. */
 export function createBlankCustomTheme(opts: {
   title: string;
   key: string;
@@ -176,7 +333,7 @@ export function createBlankCustomTheme(opts: {
   const k = parseKey(opts.key);
   const root = spelledName(k.tonic);
   const tonicChord = k.mode === 'menor' ? `${root}m7` : `${root}maj7`;
-  const bars = Math.max(4, Math.min(32, Math.round(opts.bars)));
+  const bars = Math.max(MIN_JAZZ_THEME_BARS, Math.min(MAX_JAZZ_THEME_BARS, Math.round(opts.bars)));
   const chart = Array.from({ length: bars }, (_, i) => (i === 0 ? tonicChord : '%')).join(' | ');
   const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
   return {
@@ -192,6 +349,7 @@ export function createBlankCustomTheme(opts: {
     tip: 'Edite os acordes na grade e marque o solista de cada bloco.',
     custom: true,
     soloMap: {},
+    soloAccompMap: {},
   };
 }
 
@@ -210,6 +368,37 @@ export function assignSoloToBars(
     else next[b] = participant;
   }
   return next;
+}
+
+/**
+ * Atribui solista + configuração de acompanhamento ("Manter o básico" = null, ou lista personalizada de canais)
+ * para um compasso ou bloco inclusivo [startBar..endBar].
+ */
+export function assignSoloWithAccomp(
+  theme: JazzTheme,
+  startBar: number,
+  endBar: number,
+  participant: TradingParticipant | null,
+  customAccomp: BandChannelId[] | null,
+): JazzTheme {
+  const lo = Math.max(0, Math.min(startBar, endBar));
+  const hi = Math.min(theme.bars - 1, Math.max(startBar, endBar));
+  const nextSolo = assignSoloToBars(theme.soloMap, lo, hi, participant);
+  const nextAccomp: Record<number, BandChannelId[]> = { ...(cloneAccompMap(theme.soloAccompMap) ?? {}) };
+
+  for (let b = lo; b <= hi; b++) {
+    if (participant === null || customAccomp === null) {
+      delete nextAccomp[b];
+    } else {
+      nextAccomp[b] = [...new Set(customAccomp)];
+    }
+  }
+
+  return {
+    ...theme,
+    soloMap: nextSolo,
+    soloAccompMap: nextAccomp,
+  };
 }
 
 // =========================================================================
@@ -249,6 +438,7 @@ export function saveCustomJazzTheme(theme: JazzTheme, storage?: StorageLike): Ja
     ...theme,
     custom: true,
     soloMap: theme.soloMap ? { ...theme.soloMap } : undefined,
+    soloAccompMap: cloneAccompMap(theme.soloAccompMap),
   };
   const idx = list.findIndex(t => t.id === tagged.id);
   const next = idx >= 0 ? list.map((t, i) => (i === idx ? tagged : t)) : [...list, tagged];

@@ -1,10 +1,9 @@
-// Clube de Jazz — Palco Ao Vivo Unificado
-// - 7 canais independentes (Trompete, Trombone, Sax, Teclado, Guitarra, Baixo, Bateria) com HPF permanente
-// - Presets ao vivo quantizados na cabeça do próximo compasso (ArrangementEngine)
-// - Passa a Bola integrado com rodízio livre (4 ou 8 compassos) + Mapa de Solos na Grade editável
-// - Transposição em tempo real, Temas Personalizados (+ Novo Tema / Salvar como personalizado)
-// - Entrada opcional de Teclado MIDI USB (Web MIDI API: tocar ao vivo + capturar acordes na Grade)
-// - Avaliação ao vivo com Microfone YIN e Gestos de Bandleader (MediaPipe local)
+// Clube de Jazz — Palco Ao Vivo organizado em 4 Níveis de Controle exclusivos:
+//   Nível 1 · Passa a Bola (Automático) — SpotlightEngine (4 ou 8 comp., Tempo Aberto / Stop-Time / Break Total)
+//   Nível 2 · Combinações Rápidas — ArrangementEngine (5 presets quantizados) + Mesa de Som
+//   Nível 3 · Grade de Compassos & Solos (Manual) — até 64 compassos, autopreenchimento, pop-up de solo e Web MIDI
+//   Nível 4 · Piano Roll (Notas Individuais) — preparado para a próxima etapa dedicada
+// Barra superior fixa (Play/Tom/BPM/Velocidade) + Mesa de Som recolhível.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { JAZZ_THEMES, JazzTheme, themeSegments } from '../data/jazzClub';
 import {
@@ -43,6 +42,8 @@ import {
 } from '../core/spotlightEngine';
 import {
   ALL_KEY_ROOTS,
+  CONTROL_LEVELS,
+  ControlLevel,
   chordEventsToChart,
   cloneAsCustomTheme,
   createBlankCustomTheme,
@@ -79,8 +80,13 @@ const ACCOMP_LABELS: { id: TradingAccompMode; label: string; desc: string }[] = 
 ];
 
 const JAZZ_PRESETS = presetsForStyle('jazz');
+const LEVEL_KEYS: readonly ControlLevel[] = [1, 2, 3, 4] as const;
 
 export function JazzClub() {
+  // Nível de controle ativo (1..4) + Mesa de Som recolhível
+  const [controlLevel, setControlLevelState] = useState<ControlLevel>(() => jazzEngine.getControlLevel());
+  const [mixerOpen, setMixerOpen] = useState(false);
+
   // Temas originais (imutáveis) + Temas personalizados salvos em localStorage
   const [customThemes, setCustomThemes] = useState<JazzTheme[]>(() => loadCustomJazzThemes());
   const [activeTheme, setActiveTheme] = useState<JazzTheme>(() => ({ ...JAZZ_THEMES[0] }));
@@ -174,13 +180,14 @@ export function JazzClub() {
     setPresetState({ ...jazzEngine.getPresetState() });
     setSpotlightState({ ...jazzEngine.getSpotlightState() });
     setTradingState({ ...jazzEngine.getTradingState() });
+    setControlLevelState(jazzEngine.getControlLevel());
   }, []);
 
   useEffect(() => {
     if (playing) jazzEngine.setBpm(effectiveBpm);
   }, [effectiveBpm, playing]);
 
-  // Limpeza completa ao sair da tela (áudio, MIDI, microfone e câmera desligados)
+  // Limpeza completa ao sair da tela
   useEffect(() => {
     micRef.current = new MicTuner();
     camRef.current = new BandleaderCamera();
@@ -218,7 +225,7 @@ export function JazzClub() {
     };
   }, []);
 
-  // Leitura contínua do relógio único via requestAnimationFrame (zero setInterval paralelo!)
+  // Leitura contínua do relógio único via requestAnimationFrame (zero setInterval paralelo)
   useEffect(() => {
     let raf = 0;
     const frame = () => {
@@ -253,6 +260,16 @@ export function JazzClub() {
     toastTimer.current = window.setTimeout(() => setSignalToast(''), 3800);
   }, []);
 
+  const selectControlLevel = useCallback(
+    (level: ControlLevel) => {
+      jazzEngine.setControlLevel(level);
+      setControlLevelState(level);
+      if (level === 2) setMixerOpen(true);
+      syncEngineSnapshot();
+    },
+    [syncEngineSnapshot],
+  );
+
   const updateActiveTheme = useCallback((next: JazzTheme, markDirty = true) => {
     setActiveTheme(next);
     if (markDirty) setDirtyEdit(true);
@@ -265,13 +282,17 @@ export function JazzClub() {
         showToast('Inicie a banda primeiro para disparar o Passa a Bola!');
         return;
       }
+      if (jazzEngine.getControlLevel() !== 1) {
+        jazzEngine.setControlLevel(1);
+        setControlLevelState(1);
+      }
       const next = armOnly ? jazzEngine.armTradingFoursNow() : jazzEngine.toggleTradingFours();
       syncEngineSnapshot();
       const blk = jazzEngine.getSpotlightState().jazz.blockBars;
       showToast(
         next.enabled && next.endBar === undefined
           ? `✊ Sinal recebido: Passa a Bola (${blk} comp.) na cabeça do próximo compasso!`
-          : 'Passa a Bola encerrado — voltando ao chorus / mapa da grade.',
+          : 'Passa a Bola encerrado — voltando ao chorus da banda.',
       );
     },
     [showToast, syncEngineSnapshot],
@@ -324,7 +345,13 @@ export function JazzClub() {
     setCursorTick(null);
     setDirtyEdit(false);
     setShowSaveAs(false);
-    setActiveTheme({ ...source, soloMap: source.soloMap ? { ...source.soloMap } : undefined });
+    setActiveTheme({
+      ...source,
+      soloMap: source.soloMap ? { ...source.soloMap } : undefined,
+      soloAccompMap: source.soloAccompMap
+        ? Object.fromEntries(Object.entries(source.soloAccompMap).map(([k, v]) => [+k, [...v]]))
+        : undefined,
+    });
     syncEngineSnapshot();
   }
 
@@ -376,6 +403,7 @@ export function JazzClub() {
     const nextList = saveCustomJazzTheme(blank);
     setCustomThemes(nextList);
     selectTheme(blank);
+    selectControlLevel(3);
     setCursorTick(0);
     setShowNewTheme(false);
     setNewTitle('');
@@ -422,7 +450,6 @@ export function JazzClub() {
     const res = await midiRef.current.connect({
       onNoteOn: (midi, vel, activeNotes) => {
         void jazzEngine.playLiveMidiNote(midi, vel);
-        // Captura de acorde para a Grade (estilo Piano Roll) com janela curta de agrupamento
         if (midiCaptureRef.current && cursorTickRef.current !== null && activeNotes.length >= 2) {
           clearTimeout(midiChordTimer.current);
           midiChordTimer.current = window.setTimeout(() => {
@@ -540,6 +567,7 @@ export function JazzClub() {
   const bassMuted = bandMixer.bass.mute;
   const spot = pos.spotlight;
   const jazzTradingOn = tradingState.enabled && tradingState.endBar === undefined;
+  const levelInfo = CONTROL_LEVELS[controlLevel];
 
   const pitchAnalysis = useMemo(() => {
     if (!livePitch || !currentSeg) return null;
@@ -558,181 +586,49 @@ export function JazzClub() {
 
   return (
     <div className="jazz-page">
+      {/* CABEÇALHO + REPERTÓRIO */}
       <div className="jazz-header">
         <div>
           <p className="kind">Palco Ao Vivo · 7 Canais Independentes</p>
           <h1>Clube de Jazz</h1>
-          <p className="hint">
-            Banda independente com transposição instantânea, Grade editável com Mapa de Solos, Passa a Bola (4 ou 8 compassos) e suporte a Teclado MIDI.
-          </p>
         </div>
-
         <div className="row wrap" style={{ margin: 0 }}>
-          <button
-            className={showNewTheme ? 'active' : 'primary'}
-            onClick={() => {
-              setShowNewTheme(v => !v);
-              setShowSaveAs(false);
-            }}
-          >
-            + Novo Tema
-          </button>
-          <button
-            className={showSaveAs ? 'active' : ''}
-            onClick={() => {
-              setSaveAsName(`${activeTheme.title} (${activeTheme.key})`);
-              setShowSaveAs(v => !v);
-              setShowNewTheme(false);
-            }}
-          >
-            Salvar como personalizado
-          </button>
-          {activeTheme.custom && dirtyEdit && (
-            <button className="primary" onClick={handleOverwriteCustom}>
-              ✓ Atualizar salvo
-            </button>
-          )}
-          {midiSupported && (
-            <button className={midiOn ? 'active' : ''} onClick={() => void toggleMidi()}>
-              {midiOn ? `🎹 MIDI (${midiDevices.length})` : '🎹 Conectar Teclado MIDI'}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* PAINEL + NOVO TEMA */}
-      {showNewTheme && (
-        <section className="panel">
-          <div className="card-head">
-            <h3>+ Novo Tema Personalizado</h3>
-            <button onClick={() => setShowNewTheme(false)}>Cancelar</button>
-          </div>
-          <div className="row wrap">
-            <label>
-              Nome do tema
-              <input
-                value={newTitle}
-                onChange={e => setNewTitle(e.target.value)}
-                placeholder="Ex.: Blues em Bb com solo de Baixo"
-              />
-            </label>
-            <label>
-              Tom
-              <select value={newKey} onChange={e => setNewKey(e.target.value)}>
-                {ALL_KEY_ROOTS.map(r => <option key={r} value={r}>{r}</option>)}
-                {ALL_KEY_ROOTS.map(r => <option key={`${r}m`} value={`${r}m`}>{r}m</option>)}
-              </select>
-            </label>
-            <label>
-              BPM
-              <input
-                type="number"
-                min={52}
-                max={220}
-                value={newBpm}
-                onChange={e => setNewBpm(+e.target.value || 116)}
-                style={{ width: 82 }}
-              />
-            </label>
-            <label>
-              Compassos
-              <select value={newBars} onChange={e => setNewBars(+e.target.value)}>
-                {[8, 12, 16, 24, 32].map(n => <option key={n} value={n}>{n} compassos</option>)}
-              </select>
-            </label>
-            <button className="primary" onClick={handleCreateNewTheme}>Criar Tema</button>
-          </div>
-        </section>
-      )}
-
-      {/* PAINEL SALVAR COMO PERSONALIZADO */}
-      {showSaveAs && (
-        <section className="panel">
-          <div className="card-head">
-            <h3>Salvar Cópia Personalizada (preserva o tema original)</h3>
-            <button onClick={() => setShowSaveAs(false)}>Cancelar</button>
-          </div>
-          <div className="row wrap">
-            <input
-              value={saveAsName}
-              onChange={e => setSaveAsName(e.target.value)}
-              placeholder="Nome do tema personalizado"
-              style={{ minWidth: 260 }}
-            />
-            <button className="primary" onClick={handleSaveAsCustom}>Salvar no dispositivo</button>
-          </div>
-        </section>
-      )}
-
-      {/* BARRA DE STATUS MIDI QUANDO CONECTADO */}
-      {(midiOn || midiStatus) && (
-        <section className="panel midi-strip">
-          <div className="row wrap between" style={{ margin: 0 }}>
-            <div>
-              <strong>🎹 Teclado MIDI USB</strong>
-              <span className="hint" style={{ marginLeft: 10 }}>{midiStatus}</span>
-            </div>
-            {midiOn && (
-              <div className="row wrap" style={{ margin: 0 }}>
-                <label className="vocal-check">
-                  <input
-                    type="checkbox"
-                    checked={midiCaptureToGrid}
-                    onChange={e => setMidiCaptureToGrid(e.target.checked)}
-                  />
-                  Capturar acordes na célula selecionada
-                </label>
-                <label className="vocal-check">
-                  <input
-                    type="checkbox"
-                    checked={midiAutoAdvance}
-                    onChange={e => setMidiAutoAdvance(e.target.checked)}
-                  />
-                  Avançar compasso
-                </label>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* REPERTÓRIO: 4 TEMAS ORIGINAIS + TEMAS PERSONALIZADOS */}
-      <div className="row wrap">
-        {JAZZ_THEMES.map(t => (
-          <button
-            key={t.id}
-            className={!activeTheme.custom && t.id === activeTheme.id ? 'active' : ''}
-            onClick={() => selectTheme(t)}
-          >
-            {t.title}
-            <small>{t.bars} comp. · {t.key} · {t.bpm} BPM</small>
-          </button>
-        ))}
-        {customThemes.map(t => (
-          <span key={t.id} className="custom-theme-chip">
+          {JAZZ_THEMES.map(t => (
             <button
-              className={activeTheme.id === t.id ? 'active' : ''}
+              key={t.id}
+              className={!activeTheme.custom && t.id === activeTheme.id ? 'active' : ''}
               onClick={() => selectTheme(t)}
             >
-              ★ {t.title}
+              {t.title}
               <small>{t.bars} comp. · {t.key} · {t.bpm} BPM</small>
             </button>
-            <button
-              className="chip-del"
-              title={`Apagar "${t.title}"`}
-              aria-label={`Apagar tema ${t.title}`}
-              onClick={() => handleDeleteCustom(t.id)}
-            >
-              ×
-            </button>
-          </span>
-        ))}
+          ))}
+          {customThemes.map(t => (
+            <span key={t.id} className="custom-theme-chip">
+              <button
+                className={activeTheme.id === t.id ? 'active' : ''}
+                onClick={() => selectTheme(t)}
+              >
+                ★ {t.title}
+                <small>{t.bars} comp. · {t.key} · {t.bpm} BPM</small>
+              </button>
+              <button
+                className="chip-del"
+                title={`Apagar "${t.title}"`}
+                aria-label={`Apagar tema ${t.title}`}
+                onClick={() => handleDeleteCustom(t.id)}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
       </div>
 
-      {/* BARRA DE CONTROLES DO PALCO (PLAY, TOM, BPM, VELOCIDADE, SWING, BAIXO, PASSA A BOLA) */}
-      <div className="transport jazz-transport">
+      {/* BARRA SUPERIOR FIXA E LIMPA (PLAY, TOM, BPM, VELOCIDADE, SWING, BAIXO) */}
+      <div className="transport jazz-transport jazz-sticky-bar">
         <button className={'primary' + (playing ? ' playing' : '')} onClick={() => void togglePlay()}>
-          {playing ? '■ Parar banda' : `▶ Tocar no Palco (${effectiveBpm} BPM)`}
+          {playing ? '■ Parar' : `▶ Tocar (${effectiveBpm} BPM)`}
         </button>
 
         <label>
@@ -756,7 +652,7 @@ export function JazzClub() {
             aria-label="BPM do palco"
             value={customBpm ?? activeTheme.bpm}
             onChange={e => setCustomBpm(+e.target.value)}
-            style={{ width: 110 }}
+            style={{ width: 105 }}
           />
         </label>
 
@@ -768,39 +664,61 @@ export function JazzClub() {
         </label>
 
         <span className="tag" title="Curva dinâmica contínua de swing por andamento">
-          Swing: {swingColon.toFixed(2)}:1
+          Swing {swingColon.toFixed(2)}:1
         </span>
 
         <button
           className={!bassMuted ? 'active' : ''}
           onClick={() => jazzEngine.setBandChannel('bass', { mute: !bassMuted, role: bassMuted ? 'COMP' : 'MUTED' })}
         >
-          {bassMuted ? 'Ouvir baixo virtual (mudo)' : '✓ Baixo virtual ligado'}
+          {bassMuted ? 'Baixo: mudo' : '✓ Baixo ligado'}
         </button>
 
-        <button
-          className={jazzTradingOn ? 'danger' : 'primary'}
-          onClick={() => triggerTradingSignal(false)}
-          title="Atalho de teclado / pedal: tecla C ou Barra de Espaço"
-        >
-          {jazzTradingOn
-            ? `■ Encerrar Passa a Bola (${spotlightState.jazz.blockBars} comp.)`
-            : `✊ Passa a Bola (${spotlightState.jazz.blockBars} comp.)`}
-        </button>
+        {controlLevel === 1 && (
+          <button
+            className={jazzTradingOn ? 'danger' : 'primary'}
+            onClick={() => triggerTradingSignal(false)}
+            title="Atalho de teclado / pedal: tecla C ou Barra de Espaço"
+          >
+            {jazzTradingOn
+              ? `■ Encerrar Passa a Bola (${spotlightState.jazz.blockBars}c)`
+              : `✊ Passa a Bola (${spotlightState.jazz.blockBars}c)`}
+          </button>
+        )}
       </div>
 
       {signalToast && (
         <div className="jazz-toast" role="status">{signalToast}</div>
       )}
 
-      {/* PALCO AO VIVO + GRADE EDITÁVEL + MAPA DE SOLOS (ENQUADRADO AO DAR PLAY) */}
+      {/* SELETOR DE 4 NÍVEIS DE CONTROLE (EXCLUSIVOS, SEM CONFLITO VISUAL) */}
+      <div className="level-tabs" role="tablist" aria-label="Níveis de Controle do Clube de Jazz">
+        {LEVEL_KEYS.map(lvl => {
+          const info = CONTROL_LEVELS[lvl];
+          const isSelected = controlLevel === lvl;
+          return (
+            <button
+              key={lvl}
+              role="tab"
+              aria-selected={isSelected}
+              className={'level-tab' + (isSelected ? ' active' : '')}
+              onClick={() => selectControlLevel(lvl)}
+            >
+              <strong>{info.shortTitle}</strong>
+              <small>{lvl === 4 ? 'Em breve' : info.authority === 'trading' ? 'Automático' : info.authority === 'preset' ? 'Presets' : 'Manual'}</small>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* PALCO AO VIVO (BANNER + ACORDES ATUAIS + PAINEL DO NÍVEL SELECIONADO) */}
       <section ref={stageRef} className="panel jazz-stage score-anchor">
         <div className={`jazz-banner ${bannerClass}`}>
           <div>
             <small>
               {spot.active || spot.armed
                 ? spot.subline
-                : `Chorus ${pos.chorus + 1} · Soloista: ${pos.soloist === 'trumpet' ? ({ harmon: 'Trompete (Harmon)', cup: 'Trompete (Cup)', open: 'Trompete aberto' })[instConfig.trumpetTimbre] : 'Sax Tenor'} · Trombone na cola`}
+                : `${levelInfo.title} · Chorus ${pos.chorus + 1} · Soloista: ${pos.soloist === 'trumpet' ? ({ harmon: 'Trompete (Harmon)', cup: 'Trompete (Cup)', open: 'Trompete aberto' })[instConfig.trumpetTimbre] : 'Sax Tenor'}`}
             </small>
             <h2>
               {spot.active || spot.armed ? spot.headline : `${activeTheme.title} (${activeTheme.key})`}
@@ -831,312 +749,497 @@ export function JazzClub() {
           </div>
         </div>
 
-        <JazzClubGrid
-          theme={activeTheme}
-          onChangeTheme={next => updateActiveTheme(next, true)}
-          verdict={verdict}
-          cursorTick={cursorTick}
-          onCursorChange={setCursorTick}
-          midiCaptureActive={midiOn && midiCaptureToGrid}
-          lastMidiChord={lastMidiChord}
-        />
+        {/* ============================================================== */}
+        {/* NÍVEL 1 · PASSA A BOLA (AUTOMÁTICO)                            */}
+        {/* ============================================================== */}
+        {controlLevel === 1 && (
+          <div className="level-panel">
+            <div className="card-head">
+              <div>
+                <span className="deck-kicker">Nível 1 · SpotlightEngine Automático</span>
+                <h3>Passa a Bola — Revezamento da Banda</h3>
+              </div>
+              <div className="row wrap" style={{ margin: 0 }}>
+                <div className="seg" role="group" aria-label="Duração do turno">
+                  {([4, 8] as const).map(n => (
+                    <button
+                      key={n}
+                      className={spotlightState.jazz.blockBars === n ? 'active' : ''}
+                      onClick={() => jazzEngine.setJazzBlockBars(n)}
+                    >
+                      {n} compassos
+                    </button>
+                  ))}
+                </div>
+                <div className="seg" role="group" aria-label="Modo de acompanhamento no solo">
+                  {ACCOMP_LABELS.map(m => (
+                    <button
+                      key={m.id}
+                      className={spotlightState.jazz.accompMode === m.id ? 'active' : ''}
+                      title={m.desc}
+                      onClick={() => jazzEngine.setJazzAccompMode(m.id)}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
 
-        <p className="hint" style={{ marginTop: 10 }}>
-          <b>Dica do Clube:</b> {activeTheme.tip} · Atalho de pedal/teclado para <b>Passa a Bola</b>: <code>Espaço</code> ou <code>C</code>.
+            <p className="hint accomp-legend">
+              <b>Tempo Aberto:</b> cozinha suave (-3 a -6 dB) · <b>Stop-Time:</b> hits curtos só no tempo 1 · <b>Break Total:</b> banda cala na primeira parte do solo.
+            </p>
+
+            <div className="spotlight-queue">
+              <span className="hint">Fila do rodízio ({spotlightState.jazz.blockBars} comp. cada):</span>
+              <div className="row wrap" style={{ margin: '6px 0 10px' }}>
+                {spotlightState.jazz.order.map((p, idx) => {
+                  const isNow = spot.active && spot.source === 'trading' && spot.jazzParticipant === p;
+                  return (
+                    <span key={`${p}-${idx}`} className={'queue-pill' + (isNow ? ' spotlight-now' : '')}>
+                      <button
+                        className="queue-move"
+                        disabled={idx === 0}
+                        title="Mover para antes"
+                        aria-label={`Mover ${PARTICIPANT_LABEL[p]} para esquerda`}
+                        onClick={() => reorderParticipant(idx, -1)}
+                      >
+                        ←
+                      </button>
+                      <b>{idx + 1}. {PARTICIPANT_LABEL[p]}</b>
+                      <button
+                        className="queue-move"
+                        disabled={idx === spotlightState.jazz.order.length - 1}
+                        title="Mover para depois"
+                        aria-label={`Mover ${PARTICIPANT_LABEL[p]} para direita`}
+                        onClick={() => reorderParticipant(idx, 1)}
+                      >
+                        →
+                      </button>
+                      <button
+                        className="queue-move"
+                        disabled={spotlightState.jazz.order.length <= 2}
+                        title="Remover da fila"
+                        aria-label={`Remover ${PARTICIPANT_LABEL[p]} da fila`}
+                        onClick={() => toggleParticipantInOrder(p)}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+
+              <div className="row wrap" style={{ margin: 0 }}>
+                <span className="hint">Incluir na fila:</span>
+                {ALL_TRADING_PARTICIPANTS.filter(p => !spotlightState.jazz.order.includes(p)).map(p => (
+                  <button key={p} onClick={() => toggleParticipantInOrder(p)}>
+                    + {PARTICIPANT_LABEL[p]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Grade compacta só de leitura no Nível 1 para acompanhar a forma */}
+            <div className="jazz-chart-grid" style={{ marginTop: 12 }}>
+              {barChords.map((sym, b) => (
+                <div key={b} className={'jazz-bar-cell' + (playing && pos.bar === b ? ' now' : '')}>
+                  <span className="jazz-bar-num">{b + 1}</span>
+                  <b>{sym}</b>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* NÍVEL 2 · COMBINAÇÕES RÁPIDAS (PRESETS AO VIVO)                */}
+        {/* ============================================================== */}
+        {controlLevel === 2 && (
+          <div className="level-panel">
+            <div className="card-head">
+              <div>
+                <span className="deck-kicker">Nível 2 · ArrangementEngine · Troca quantizada na cabeça do compasso</span>
+                <h3>Combinações Rápidas da Banda</h3>
+              </div>
+              {presetState.pendingPresetId && (
+                <span className="tag preset-armed-badge">
+                  ⏳ Armado → comp. {presetState.effectiveBar + 1}
+                </span>
+              )}
+            </div>
+            <div className="preset-grid">
+              {JAZZ_PRESETS.map(p => {
+                const isActive = presetState.activePresetId === p.id;
+                const isPending = presetState.pendingPresetId === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    className={['preset-btn', isActive ? 'active' : '', isPending ? 'armed' : ''].join(' ')}
+                    onClick={() => handlePresetClick(p.id)}
+                  >
+                    <strong>{p.name}</strong>
+                    <small>{p.shortDesc}</small>
+                    {isPending && <em className="preset-pending-tag">entra no próx. compasso</em>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* NÍVEL 3 · GRADE DE COMPASSOS & SOLOS (MANUAL, ATÉ 64 COMP.)    */}
+        {/* ============================================================== */}
+        {controlLevel === 3 && (
+          <div className="level-panel">
+            <div className="card-head">
+              <div>
+                <span className="deck-kicker">Nível 3 · Edição Manual (até 64 compassos)</span>
+                <h3>Grade de Compassos &amp; Mapa de Solos</h3>
+              </div>
+              <div className="row wrap" style={{ margin: 0 }}>
+                <button
+                  className={showNewTheme ? 'active' : 'primary'}
+                  onClick={() => {
+                    setShowNewTheme(v => !v);
+                    setShowSaveAs(false);
+                  }}
+                >
+                  + Novo Tema
+                </button>
+                <button
+                  className={showSaveAs ? 'active' : ''}
+                  onClick={() => {
+                    setSaveAsName(`${activeTheme.title} (${activeTheme.key})`);
+                    setShowSaveAs(v => !v);
+                    setShowNewTheme(false);
+                  }}
+                >
+                  Salvar como personalizado
+                </button>
+                {activeTheme.custom && dirtyEdit && (
+                  <button className="primary" onClick={handleOverwriteCustom}>
+                    ✓ Atualizar salvo
+                  </button>
+                )}
+                {midiSupported && (
+                  <button className={midiOn ? 'active' : ''} onClick={() => void toggleMidi()}>
+                    {midiOn ? `🎹 MIDI (${midiDevices.length})` : '🎹 Conectar Teclado MIDI'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {showNewTheme && (
+              <div className="panel" style={{ marginBottom: 10 }}>
+                <div className="card-head">
+                  <h4>+ Novo Tema Personalizado</h4>
+                  <button onClick={() => setShowNewTheme(false)}>Cancelar</button>
+                </div>
+                <div className="row wrap">
+                  <label>
+                    Nome do tema
+                    <input
+                      value={newTitle}
+                      onChange={e => setNewTitle(e.target.value)}
+                      placeholder="Ex.: Blues em Bb com solo de Baixo"
+                    />
+                  </label>
+                  <label>
+                    Tom
+                    <select value={newKey} onChange={e => setNewKey(e.target.value)}>
+                      {ALL_KEY_ROOTS.map(r => <option key={r} value={r}>{r}</option>)}
+                      {ALL_KEY_ROOTS.map(r => <option key={`${r}m`} value={`${r}m`}>{r}m</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    BPM
+                    <input
+                      type="number"
+                      min={52}
+                      max={220}
+                      value={newBpm}
+                      onChange={e => setNewBpm(+e.target.value || 116)}
+                      style={{ width: 82 }}
+                    />
+                  </label>
+                  <label>
+                    Compassos
+                    <select value={newBars} onChange={e => setNewBars(+e.target.value)}>
+                      {[8, 12, 16, 24, 32, 48, 64].map(n => <option key={n} value={n}>{n} compassos</option>)}
+                    </select>
+                  </label>
+                  <button className="primary" onClick={handleCreateNewTheme}>Criar Tema</button>
+                </div>
+              </div>
+            )}
+
+            {showSaveAs && (
+              <div className="panel" style={{ marginBottom: 10 }}>
+                <div className="card-head">
+                  <h4>Salvar Cópia Personalizada (preserva o tema original)</h4>
+                  <button onClick={() => setShowSaveAs(false)}>Cancelar</button>
+                </div>
+                <div className="row wrap">
+                  <input
+                    value={saveAsName}
+                    onChange={e => setSaveAsName(e.target.value)}
+                    placeholder="Nome do tema personalizado"
+                    style={{ minWidth: 260 }}
+                  />
+                  <button className="primary" onClick={handleSaveAsCustom}>Salvar no dispositivo</button>
+                </div>
+              </div>
+            )}
+
+            {(midiOn || midiStatus) && (
+              <div className="panel midi-strip" style={{ marginBottom: 10 }}>
+                <div className="row wrap between" style={{ margin: 0 }}>
+                  <div>
+                    <strong>🎹 Teclado MIDI USB</strong>
+                    <span className="hint" style={{ marginLeft: 10 }}>{midiStatus}</span>
+                  </div>
+                  {midiOn && (
+                    <div className="row wrap" style={{ margin: 0 }}>
+                      <label className="vocal-check">
+                        <input
+                          type="checkbox"
+                          checked={midiCaptureToGrid}
+                          onChange={e => setMidiCaptureToGrid(e.target.checked)}
+                        />
+                        Capturar acordes na célula selecionada
+                      </label>
+                      <label className="vocal-check">
+                        <input
+                          type="checkbox"
+                          checked={midiAutoAdvance}
+                          onChange={e => setMidiAutoAdvance(e.target.checked)}
+                        />
+                        Avançar compasso
+                      </label>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <JazzClubGrid
+              theme={activeTheme}
+              onChangeTheme={next => updateActiveTheme(next, true)}
+              verdict={verdict}
+              cursorTick={cursorTick}
+              onCursorChange={setCursorTick}
+              midiCaptureActive={midiOn && midiCaptureToGrid}
+              lastMidiChord={lastMidiChord}
+            />
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* NÍVEL 4 · PIANO ROLL (NOTAS INDIVIDUAIS — EM BREVE)            */}
+        {/* ============================================================== */}
+        {controlLevel === 4 && (
+          <div className="level-panel piano-roll-placeholder">
+            <div className="card-head">
+              <div>
+                <span className="deck-kicker">Nível 4 · Próxima Etapa Dedicada</span>
+                <h3>Piano Roll — Editor de Notas Individuais</h3>
+              </div>
+              <span className="tag">Em breve</span>
+            </div>
+            <p className="hint">
+              Aqui você poderá desenhar e editar notas individuais, voicings exatos, articulações e linhas personalizadas por canal (Trompete, Trombone, Sax, Piano, Guitarra, Baixo e Bateria) com captura direta via teclado MIDI USB.
+            </p>
+            <div className="row wrap" style={{ marginTop: 10 }}>
+              <button className="primary" onClick={() => selectControlLevel(3)}>
+                Ir para o Nível 3 · Grade &amp; Solos
+              </button>
+              <button onClick={() => selectControlLevel(1)}>
+                Voltar ao Nível 1 · Passa a Bola
+              </button>
+            </div>
+          </div>
+        )}
+
+        <p className="hint" style={{ marginTop: 12 }}>
+          <b>Dica do Clube:</b> {activeTheme.tip} · Atalho de pedal ou teclado para <b>Passa a Bola</b>: <code>Espaço</code> ou <code>C</code>.
         </p>
       </section>
 
-      {/* PAINEL "PASSA A BOLA" — RODÍZIO PERSONALIZÁVEL (4 OU 8 COMPASSOS) */}
-      <section className="panel spotlight-panel">
-        <div className="card-head">
-          <div>
-            <span className="deck-kicker">SpotlightEngine · Rodízio Livre · Exclusividade (máx. 1 solo)</span>
-            <h3>Passa a Bola — Revezamento da Banda</h3>
-          </div>
-          <div className="row wrap" style={{ margin: 0 }}>
-            <div className="seg" role="group" aria-label="Duração do turno">
-              {([4, 8] as const).map(n => (
-                <button
-                  key={n}
-                  className={spotlightState.jazz.blockBars === n ? 'active' : ''}
-                  onClick={() => jazzEngine.setJazzBlockBars(n)}
-                >
-                  {n} compassos
-                </button>
-              ))}
-            </div>
-            <div className="seg" role="group" aria-label="Modo de acompanhamento no solo">
-              {ACCOMP_LABELS.map(m => (
-                <button
-                  key={m.id}
-                  className={spotlightState.jazz.accompMode === m.id ? 'active' : ''}
-                  title={m.desc}
-                  onClick={() => jazzEngine.setJazzAccompMode(m.id)}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Fila atual com botões de reordenar (← / →) */}
-        <div className="spotlight-queue">
-          <span className="hint">Fila do rodízio ({spotlightState.jazz.blockBars} comp. cada):</span>
-          <div className="row wrap" style={{ margin: '6px 0 10px' }}>
-            {spotlightState.jazz.order.map((p, idx) => {
-              const isNow = spot.active && spot.source === 'trading' && spot.jazzParticipant === p;
-              return (
-                <span key={`${p}-${idx}`} className={'queue-pill' + (isNow ? ' spotlight-now' : '')}>
-                  <button
-                    className="queue-move"
-                    disabled={idx === 0}
-                    title="Mover para antes"
-                    aria-label={`Mover ${PARTICIPANT_LABEL[p]} para esquerda`}
-                    onClick={() => reorderParticipant(idx, -1)}
-                  >
-                    ←
-                  </button>
-                  <b>{idx + 1}. {PARTICIPANT_LABEL[p]}</b>
-                  <button
-                    className="queue-move"
-                    disabled={idx === spotlightState.jazz.order.length - 1}
-                    title="Mover para depois"
-                    aria-label={`Mover ${PARTICIPANT_LABEL[p]} para direita`}
-                    onClick={() => reorderParticipant(idx, 1)}
-                  >
-                    →
-                  </button>
-                  <button
-                    className="queue-move"
-                    disabled={spotlightState.jazz.order.length <= 2}
-                    title="Remover da fila"
-                    aria-label={`Remover ${PARTICIPANT_LABEL[p]} da fila`}
-                    onClick={() => toggleParticipantInOrder(p)}
-                  >
-                    ×
-                  </button>
-                </span>
-              );
-            })}
-          </div>
-
-          {/* Adicionar/remover músicos disponíveis */}
-          <div className="row wrap" style={{ margin: 0 }}>
-            <span className="hint">Incluir na fila:</span>
-            {ALL_TRADING_PARTICIPANTS.filter(p => !spotlightState.jazz.order.includes(p)).map(p => (
-              <button key={p} onClick={() => toggleParticipantInOrder(p)}>
-                + {PARTICIPANT_LABEL[p]}
-              </button>
-            ))}
-          </div>
-
-          <p className="hint" style={{ marginTop: 8 }}>
-            {spotlightState.jazz.blockBars === 8
-              ? 'Em turnos de 8 compassos, a cozinha/acompanhantes (baixo e contratempos leves de trombone) entram de forma sutil a partir do compasso 5 para manter a musicalidade orgânica.'
-              : 'Em turnos de 4 compassos, no bloco Só Bateria, piano e baixo calam nos compassos 1–3 e fazem chamada no tempo 4 do compasso 4 para devolver a cabeça.'}
-          </p>
-        </div>
-      </section>
-
-      {/* BOTÕES RÁPIDOS DE COMBINAÇÕES (PRESETS DE JAZZ QUANTIZADOS) */}
-      <section className="panel band-presets-panel">
-        <div className="card-head">
-          <div>
-            <span className="deck-kicker">ArrangementEngine · Troca quantizada na cabeça do próximo compasso</span>
-            <h3>Combinações Rápidas da Banda</h3>
-          </div>
-          {presetState.pendingPresetId && (
-            <span className="tag preset-armed-badge">
-              ⏳ Armado → comp. {presetState.effectiveBar + 1}
-            </span>
-          )}
-        </div>
-        <div className="preset-grid">
-          {JAZZ_PRESETS.map(p => {
-            const isActive = presetState.activePresetId === p.id;
-            const isPending = presetState.pendingPresetId === p.id;
-            return (
-              <button
-                key={p.id}
-                className={['preset-btn', isActive ? 'active' : '', isPending ? 'armed' : ''].join(' ')}
-                onClick={() => handlePresetClick(p.id)}
-              >
-                <strong>{p.name}</strong>
-                <small>{p.shortDesc}</small>
-                {isPending && <em className="preset-pending-tag">entra no próx. compasso</em>}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* MIXER DE 7 CANAIS INDEPENDENTES (+ AMBIENTE DE CLUBE) */}
-      <section className="panel">
+      {/* MESA DE SOM RECOLHÍVEL (7 CANAIS INDEPENDENTES + AMBIENTE) */}
+      <section className="panel mixer-collapsible">
         <div className="card-head">
           <div>
             <span className="deck-kicker">InstrumentEngine · 7 Canais Independentes · HPF Permanente · Rampas sem clique</span>
             <h3>Mesa de Som da Banda (7 Canais)</h3>
           </div>
-          <label className="vocal-check">
-            <input
-              type="checkbox"
-              checked={humanPlaysBass}
-              onChange={e => jazzEngine.setHumanPlaysBass(e.target.checked)}
-            />
-            Estou tocando Baixo / Violoncelo
-          </label>
+          <div className="row wrap" style={{ margin: 0 }}>
+            <label className="vocal-check">
+              <input
+                type="checkbox"
+                checked={humanPlaysBass}
+                onChange={e => jazzEngine.setHumanPlaysBass(e.target.checked)}
+              />
+              Estou tocando Baixo / Violoncelo
+            </label>
+            <button onClick={() => setMixerOpen(v => !v)}>
+              {mixerOpen ? '▲ Recolher Mesa' : '▼ Abrir Mesa de Som'}
+            </button>
+          </div>
         </div>
 
         {pos.lhFallback.active && (
-          <div className="vocal-caution" role="status" style={{ marginBottom: 12 }}>
+          <div className="vocal-caution" role="status" style={{ marginTop: 8 }}>
             <b>LH_BASS_FALLBACK ativo:</b> baixo virtual mudo sem baixista humano — mão esquerda do Teclado assumiu fundamentais (1) e quintas (3) e o HPF baixou para <b>40 Hz</b>.
           </div>
         )}
 
-        <div className="mixer-7">
-          {BAND_CHANNELS.map(id => {
-            const spec = CHANNEL_SPECS[id];
-            const ch = bandMixer[id];
-            const liveRole = spot.active ? spot.roles[id] : ch.mute ? 'MUTED' : ch.role;
-            return (
-              <div className={'strip-7' + (ch.mute || liveRole === 'MUTED' ? ' muted' : '')} key={id}>
-                <div className="strip-7-head">
-                  <div>
-                    <strong>{spec.name}</strong>
-                    <small className="strip-meta">HPF {ch.hpfHz} Hz · {spec.transpositionLabel}</small>
+        {mixerOpen && (
+          <div className="mixer-7" style={{ marginTop: 12 }}>
+            {BAND_CHANNELS.map(id => {
+              const spec = CHANNEL_SPECS[id];
+              const ch = bandMixer[id];
+              const liveRole = spot.active ? spot.roles[id] : ch.mute ? 'MUTED' : ch.role;
+              return (
+                <div className={'strip-7' + (ch.mute || liveRole === 'MUTED' ? ' muted' : '')} key={id}>
+                  <div className="strip-7-head">
+                    <div>
+                      <strong>{spec.name}</strong>
+                      <small className="strip-meta">HPF {ch.hpfHz} Hz · {spec.transpositionLabel}</small>
+                    </div>
+                    <span className={`role-pill role-${liveRole.toLowerCase()}`}>{liveRole}</span>
                   </div>
-                  <span className={`role-pill role-${liveRole.toLowerCase()}`}>{liveRole}</span>
+
+                  <div className="strip-7-controls">
+                    <label>
+                      Vol {Math.round(ch.volume * 100)}%
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.02}
+                        aria-label={`Volume ${spec.name}`}
+                        value={ch.volume}
+                        onChange={e => jazzEngine.setBandChannel(id, { volume: +e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      Pan {ch.pan === 0 ? 'C' : ch.pan < 0 ? `L${Math.round(-ch.pan * 100)}` : `R${Math.round(ch.pan * 100)}`}
+                      <input
+                        type="range"
+                        min={-1}
+                        max={1}
+                        step={0.05}
+                        aria-label={`Pan ${spec.name}`}
+                        value={ch.pan}
+                        onChange={e => jazzEngine.setBandChannel(id, { pan: +e.target.value })}
+                      />
+                    </label>
+                  </div>
+
+                  {id === 'trumpet' && (
+                    <div className="strip-extra">
+                      {(['harmon', 'cup', 'open'] as TrumpetTimbre[]).map(m => (
+                        <button
+                          key={m}
+                          className={instConfig.trumpetTimbre === m ? 'active' : ''}
+                          onClick={() => jazzEngine.setTrumpetTimbre(m)}
+                        >
+                          {m === 'harmon' ? 'Harmon' : m === 'cup' ? 'Cup' : 'Aberto'}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {id === 'keys' && (
+                    <div className="strip-extra">
+                      {(['piano', 'organ', 'epiano'] as KeysTimbre[]).map(k => (
+                        <button
+                          key={k}
+                          className={instConfig.keysTimbre === k ? 'active' : ''}
+                          onClick={() => jazzEngine.setKeysTimbre(k)}
+                        >
+                          {k === 'piano' ? 'Piano' : k === 'organ' ? 'Órgão' : 'E-Piano'}
+                        </button>
+                      ))}
+                      {instConfig.keysTimbre === 'organ' && (
+                        <button
+                          className={instConfig.leslieSpeed === 'fast' ? 'active' : ''}
+                          onClick={() =>
+                            jazzEngine.setLeslieSpeed((instConfig.leslieSpeed === 'fast' ? 'slow' : 'fast') as LeslieSpeed)
+                          }
+                        >
+                          Leslie: {instConfig.leslieSpeed === 'fast' ? 'Rápido' : 'Lento'}
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {id === 'bass' && (
+                    <div className="strip-extra">
+                      {(['double-bass', 'cello'] as BassInstrumentMode[]).map(bm => (
+                        <button
+                          key={bm}
+                          className={instConfig.bassMode === bm ? 'active' : ''}
+                          onClick={() => jazzEngine.setBassMode(bm)}
+                        >
+                          {bm === 'double-bass' ? 'Contrabaixo (35 Hz)' : 'Violoncelo (50 Hz)'}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="strip-7-actions">
+                    <button
+                      className={ch.mute ? 'danger' : ''}
+                      onClick={() =>
+                        jazzEngine.setBandChannel(id, {
+                          mute: !ch.mute,
+                          role: ch.mute ? (ch.role === 'MUTED' ? 'COMP' : ch.role) : 'MUTED',
+                        })
+                      }
+                    >
+                      {ch.mute ? 'Mudo' : 'Ativo'}
+                    </button>
+                  </div>
                 </div>
+              );
+            })}
 
-                <div className="strip-7-controls">
-                  <label>
-                    Vol {Math.round(ch.volume * 100)}%
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.02}
-                      aria-label={`Volume ${spec.name}`}
-                      value={ch.volume}
-                      onChange={e => jazzEngine.setBandChannel(id, { volume: +e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    Pan {ch.pan === 0 ? 'C' : ch.pan < 0 ? `L${Math.round(-ch.pan * 100)}` : `R${Math.round(ch.pan * 100)}`}
-                    <input
-                      type="range"
-                      min={-1}
-                      max={1}
-                      step={0.05}
-                      aria-label={`Pan ${spec.name}`}
-                      value={ch.pan}
-                      onChange={e => jazzEngine.setBandChannel(id, { pan: +e.target.value })}
-                    />
-                  </label>
+            <div className={'strip-7' + (ambience.mute ? ' muted' : '')}>
+              <div className="strip-7-head">
+                <div>
+                  <strong>Ambiente de Clube</strong>
+                  <small className="strip-meta">HPF 280 Hz · Clima de sala</small>
                 </div>
-
-                {id === 'trumpet' && (
-                  <div className="strip-extra">
-                    {(['harmon', 'cup', 'open'] as TrumpetTimbre[]).map(m => (
-                      <button
-                        key={m}
-                        className={instConfig.trumpetTimbre === m ? 'active' : ''}
-                        onClick={() => jazzEngine.setTrumpetTimbre(m)}
-                      >
-                        {m === 'harmon' ? 'Harmon' : m === 'cup' ? 'Cup' : 'Aberto'}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {id === 'keys' && (
-                  <div className="strip-extra">
-                    {(['piano', 'organ', 'epiano'] as KeysTimbre[]).map(k => (
-                      <button
-                        key={k}
-                        className={instConfig.keysTimbre === k ? 'active' : ''}
-                        onClick={() => jazzEngine.setKeysTimbre(k)}
-                      >
-                        {k === 'piano' ? 'Piano' : k === 'organ' ? 'Órgão' : 'E-Piano'}
-                      </button>
-                    ))}
-                    {instConfig.keysTimbre === 'organ' && (
-                      <button
-                        className={instConfig.leslieSpeed === 'fast' ? 'active' : ''}
-                        onClick={() =>
-                          jazzEngine.setLeslieSpeed((instConfig.leslieSpeed === 'fast' ? 'slow' : 'fast') as LeslieSpeed)
-                        }
-                      >
-                        Leslie: {instConfig.leslieSpeed === 'fast' ? 'Rápido' : 'Lento'}
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {id === 'bass' && (
-                  <div className="strip-extra">
-                    {(['double-bass', 'cello'] as BassInstrumentMode[]).map(bm => (
-                      <button
-                        key={bm}
-                        className={instConfig.bassMode === bm ? 'active' : ''}
-                        onClick={() => jazzEngine.setBassMode(bm)}
-                      >
-                        {bm === 'double-bass' ? 'Contrabaixo (35 Hz)' : 'Violoncelo (50 Hz)'}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div className="strip-7-actions">
-                  <button
-                    className={ch.mute ? 'danger' : ''}
-                    onClick={() =>
-                      jazzEngine.setBandChannel(id, {
-                        mute: !ch.mute,
-                        role: ch.mute ? (ch.role === 'MUTED' ? 'COMP' : ch.role) : 'MUTED',
-                      })
-                    }
-                  >
-                    {ch.mute ? 'Mudo' : 'Ativo'}
-                  </button>
-                </div>
+                <span className="role-pill role-background">AUX</span>
               </div>
-            );
-          })}
-
-          <div className={'strip-7' + (ambience.mute ? ' muted' : '')}>
-            <div className="strip-7-head">
-              <div>
-                <strong>Ambiente de Clube</strong>
-                <small className="strip-meta">HPF 280 Hz · Clima de sala</small>
+              <div className="strip-7-controls">
+                <label>
+                  Vol {Math.round(ambience.volume * 100)}%
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.02}
+                    aria-label="Volume Ambiente de Clube"
+                    value={ambience.volume}
+                    onChange={e => jazzEngine.setAmbience({ volume: +e.target.value })}
+                  />
+                </label>
               </div>
-              <span className="role-pill role-background">AUX</span>
-            </div>
-            <div className="strip-7-controls">
-              <label>
-                Vol {Math.round(ambience.volume * 100)}%
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.02}
-                  aria-label="Volume Ambiente de Clube"
-                  value={ambience.volume}
-                  onChange={e => jazzEngine.setAmbience({ volume: +e.target.value })}
-                />
-              </label>
-            </div>
-            <div className="strip-7-actions">
-              <button
-                className={ambience.mute ? 'danger' : ''}
-                onClick={() => jazzEngine.setAmbience({ mute: !ambience.mute })}
-              >
-                {ambience.mute ? 'Mudo' : 'Ativo'}
-              </button>
+              <div className="strip-7-actions">
+                <button
+                  className={ambience.mute ? 'danger' : ''}
+                  onClick={() => jazzEngine.setAmbience({ mute: !ambience.mute })}
+                >
+                  {ambience.mute ? 'Mudo' : 'Ativo'}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* PROVA FINAL COM MICROFONE (YIN) + GESTOS DE BANDLEADER (CÂMERA LOCAL) */}

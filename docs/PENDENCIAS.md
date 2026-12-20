@@ -1,5 +1,21 @@
 # Onde paramos (20/12/2026)
 
+## Refinamento do Clube de Jazz — 4 Níveis de Controle, 64 Compassos, Pop-up de Solo e Timbre dos Metais (20/12)
+- **Interface organizada em 4 Níveis de Controle exclusivos (`src/core/jazzCustomThemes.ts`, `src/ui/JazzClub.tsx`, `src/audio/jazzEngine.ts`):**
+  - **Barra superior fixa (`jazz-sticky-bar`)** com Play/Parar, Tom, BPM, Velocidade, Swing dinâmico e Baixo virtual; abaixo, apenas o Nível selecionado + **Mesa de Som recolhível** (aberta automaticamente no Nível 2).
+  - **Nível 1 · Passa a Bola (Automático):** `SpotlightEngine` com legenda de 1 linha (`Tempo Aberto`, `Stop-Time`, `Break Total`), fila reordenável e turnos de 4 ou 8 compassos.
+  - **Nível 2 · Combinações Rápidas:** 5 presets quantizados do `ArrangementEngine` + Mesa de Som.
+  - **Nível 3 · Grade de Compassos & Solos (Manual):** sem conflito com o Passa a Bola automático.
+  - **Nível 4 · Piano Roll (Notas Individuais):** estruturado com estado *"Em breve"* pronto para a próxima etapa dedicada.
+- **Melhorias na Grade (Nível 3) (`src/ui/JazzClubGrid.tsx`, `src/core/jazzCustomThemes.ts`, `src/core/spotlightEngine.ts`):**
+  - Limite ampliado de 32 para **64 compassos** (`MAX_JAZZ_THEME_BARS = 64`), com **autopreenchimento harmônico** ao clicar em `+ 4 compassos` (copia os últimos 4 compassos resolvendo `%`, nunca deixando compassos vazios).
+  - Limpeza visual (sem dropdown duplicado): seletor claro **`Aplicar ao Bloco (4 comp.)`** vs **`Compasso Único`** + botão único de solo em cada compasso abrindo **pop-up rápido** com escolha **`Manter o básico`** vs **`Personalizar acompanhamento`** (checkboxes dos instrumentos que acompanham), salvo no tema personalizado em `localStorage` (`soloAccompMap`).
+- **Timbre orgânico de Trombone e Trompete (`src/core/hornArticulation.ts`, `src/audio/jazzEngine.ts`):**
+  - Envelope dinâmico de filtro (`lowpassEnv`) abrindo o brilho proporcionalmente à velocity nos primeiros `30–60 ms`;
+  - Corpo quente do Trombone reforçado em `180–350 Hz` (`240 Hz, +5.2 dB`), harmônicos ásperos suavizados abaixo de `2,5 kHz` (`roll-off` + `triangle` dominante) e ataque mais arredondado;
+  - Transiente curto de ar/embocadura (`15–30 ms` de ruído filtrado `bandpass`) e **vibrato tardio leve** apenas em notas longas (`>= 1.5` tempos).
+- **Testes e validação:** 269 testes passando em 20 arquivos (`tests/jazz_refinamento.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Ajuste do Marco 1 — Limpeza do Clube de Jazz, Grade Editável + Mapa de Solos, Tom, Treino Livre e Web MIDI (20/12)
 - **Clube de Jazz unificado:** removido o palco/modo separado de "Gospel Pentecostal" de dentro do Clube de Jazz (mantendo intactos `src/ui/Ritmos.tsx`, `src/core/gospelLab.ts` e `src/core/rhythms.ts`), mantendo o **Passa a Bola** 100% integrado ao Clube de Jazz.
 - **Checkbox `Treino Livre` no cabeçalho (`src/App.tsx`, `src/core/jazzCustomThemes.ts`):** salvo em `localStorage`; quando marcado, oculta as abas didáticas (`Aprender`, `Canto`, `Praticar`) e deixa visível apenas o **Clube de Jazz**, com retorno em 1 clique.

@@ -500,6 +500,7 @@ export function evaluateSoloMapAtBar(
   soloMap: Record<number, TradingParticipant> | undefined,
   baseRoles: Record<BandChannelId, ChannelRole>,
   accompMode: TradingAccompMode = 'open',
+  soloAccompMap?: Record<number, BandChannelId[]>,
 ): SpotlightSnapshot | null {
   if (!soloMap) return null;
   const participant = soloMap[barInForm];
@@ -516,7 +517,7 @@ export function evaluateSoloMapAtBar(
   const nextBar = (end + 1) % Math.max(1, totalBars);
   const nextParticipant = soloMap[nextBar] ?? null;
 
-  return buildJazzSoloSnapshot({
+  const snap = buildJazzSoloSnapshot({
     participant,
     nextParticipant,
     barInBlock,
@@ -525,6 +526,38 @@ export function evaluateSoloMapAtBar(
     baseRoles,
     source: 'solo-map',
   });
+
+  // Se o usuário escolheu "Personalizar acompanhamento" para este compasso/bloco, aplica exatamente os canais marcados
+  const customAccomp = soloAccompMap?.[barInForm];
+  if (customAccomp !== undefined) {
+    const allowed = new Set<BandChannelId>(customAccomp);
+    const customRoles: Record<BandChannelId, ChannelRole> = {
+      trumpet: 'MUTED',
+      trombone: 'MUTED',
+      sax: 'MUTED',
+      keys: 'MUTED',
+      guitar: 'MUTED',
+      bass: 'MUTED',
+      drums: 'MUTED',
+    };
+    for (const ch of BAND_CHANNELS) {
+      if (ch === participant) {
+        customRoles[ch] = 'SOLO';
+      } else if (allowed.has(ch)) {
+        customRoles[ch] = ch === 'trumpet' || ch === 'trombone' || ch === 'sax' ? 'BACKGROUND' : 'COMP';
+      }
+    }
+    const verified = enforceSingleSoloist(customRoles, participant === 'student' ? null : participant);
+    const anyHarmonyOrBass = verified.keys !== 'MUTED' || verified.guitar !== 'MUTED' || verified.bass !== 'MUTED';
+    return {
+      ...snap,
+      roles: verified,
+      muteHarmonyAndBass: !anyHarmonyOrBass,
+      subline: `${snap.subline} · Acompanhamento personalizado`,
+    };
+  }
+
+  return snap;
 }
 
 /**
@@ -535,7 +568,12 @@ export function evaluateSpotlightAtBar(
   unrolledBar: number,
   state: SpotlightState,
   baseRoles: Record<BandChannelId, ChannelRole>,
-  soloMapOpts?: { barInForm: number; totalBars: number; soloMap?: Record<number, TradingParticipant> },
+  soloMapOpts?: {
+    barInForm: number;
+    totalBars: number;
+    soloMap?: Record<number, TradingParticipant>;
+    soloAccompMap?: Record<number, BandChannelId[]>;
+  },
 ): SpotlightSnapshot {
   const cleanBase = enforceSingleSoloist(baseRoles);
 
@@ -688,7 +726,12 @@ export function evaluateSpotlightAtBar(
 function fallbackOrSoloMap(
   cleanBase: Record<BandChannelId, ChannelRole>,
   state: SpotlightState,
-  soloMapOpts?: { barInForm: number; totalBars: number; soloMap?: Record<number, TradingParticipant> },
+  soloMapOpts?: {
+    barInForm: number;
+    totalBars: number;
+    soloMap?: Record<number, TradingParticipant>;
+    soloAccompMap?: Record<number, BandChannelId[]>;
+  },
 ): SpotlightSnapshot {
   if (soloMapOpts?.soloMap) {
     const mapped = evaluateSoloMapAtBar(
@@ -697,6 +740,7 @@ function fallbackOrSoloMap(
       soloMapOpts.soloMap,
       cleanBase,
       state.jazz.accompMode,
+      soloMapOpts.soloAccompMap,
     );
     if (mapped) return mapped;
   }

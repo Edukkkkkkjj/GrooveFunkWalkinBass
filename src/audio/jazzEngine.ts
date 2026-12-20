@@ -91,6 +91,7 @@ import {
   pickNonRepeating,
   realizeSymbolicBlock,
 } from '../core/symbolicBlocks';
+import { ControlLevel, resolveControlMode } from '../core/jazzCustomThemes';
 import { engine } from './engine';
 import { loadDrums, loadInstrument, midiHz, playClick, playDrum, playEPiano, playPitched } from './instruments';
 import { BandAudioGraph, playGuitarNote, playOrganNote, playOrganPalmSmear } from './bandGraph';
@@ -121,7 +122,24 @@ type ClubEv =
   | { tick: number; kind: 'horn'; ev: HornEvent; layer: 'chorus' | 'spotlight' | 'punch' }
   | { tick: number; kind: 'bass'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' | 'cue'; artic?: 'normal' | 'acento' | 'staccato' };
 
-/** Sintetizador de sopros: transcreve o plano puro de `hornArticulationPlan` para o Web Audio. */
+const breathNoiseCache = new WeakMap<BaseAudioContext, AudioBuffer>();
+function getBreathNoise(ctx: BaseAudioContext): AudioBuffer {
+  let buf = breathNoiseCache.get(ctx);
+  if (!buf) {
+    const len = Math.max(1024, Math.floor(ctx.sampleRate * 0.12));
+    buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let seed = 7919;
+    for (let i = 0; i < len; i++) {
+      seed = (seed * 16807) % 2147483647;
+      data[i] = (seed / 2147483647) * 2 - 1;
+    }
+    breathNoiseCache.set(ctx, buf);
+  }
+  return buf;
+}
+
+/** Sintetizador orgânico de sopros: transcreve o plano puro de `hornArticulationPlan` para o Web Audio. */
 export function playHornNote(
   ctx: BaseAudioContext,
   out: AudioNode,
@@ -129,38 +147,60 @@ export function playHornNote(
   time: number,
   durSec: number,
   trumpetMode: TrumpetTimbre,
+  beatSec = 0.5,
 ) {
-  const plan = hornArticulationPlan(ev, durSec, trumpetMode);
+  const plan = hornArticulationPlan(ev, durSec, trumpetMode, beatSec);
   const f0 = midiHz(ev.midi);
-  const stopAt = time + plan.dur + plan.release + 0.04;
+  const stopAt = time + plan.dur + plan.release + 0.05;
 
   const oscMain = ctx.createOscillator();
+  const oscWarm = ctx.createOscillator();
   const oscSub = ctx.createOscillator();
   const gMain = ctx.createGain();
+  const gWarm = ctx.createGain();
   const gSub = ctx.createGain();
-  oscMain.type = 'sawtooth';
-  oscSub.type = ev.inst === 'sax' ? 'square' : 'triangle';
-  gMain.gain.setValueAtTime(ev.inst === 'trombone' ? 0.48 : ev.inst === 'sax' ? 0.52 : 0.62, time);
-  gSub.gain.setValueAtTime(
-    ev.inst === 'trombone' ? 0.48 : ev.inst === 'sax' ? 0.22 : trumpetMode === 'open' ? 0.3 : 0.16,
-    time,
-  );
 
-  for (const o of [oscMain, oscSub]) {
-    o.frequency.setValueAtTime(f0, time);
-    plan.detune.forEach((p, i) =>
-      i === 0 ? o.detune.setValueAtTime(p.v, time) : o.detune.linearRampToValueAtTime(p.v, time + p.t),
-    );
+  // Trombone: corpo predominantemente triangular + serra suavizada (tira a cara de onda sintética crua)
+  oscMain.type = 'sawtooth';
+  oscWarm.type = ev.inst === 'trombone' ? 'triangle' : 'sawtooth';
+  oscSub.type = ev.inst === 'sax' ? 'triangle' : 'sine';
+
+  if (ev.inst === 'trombone') {
+    gMain.gain.setValueAtTime(0.32, time);
+    gWarm.gain.setValueAtTime(0.46, time);
+    gSub.gain.setValueAtTime(0.36, time);
+  } else if (ev.inst === 'sax') {
+    gMain.gain.setValueAtTime(0.46, time);
+    gWarm.gain.setValueAtTime(0.24, time);
+    gSub.gain.setValueAtTime(0.26, time);
+  } else {
+    gMain.gain.setValueAtTime(0.48, time);
+    gWarm.gain.setValueAtTime(trumpetMode === 'open' ? 0.24 : 0.16, time);
+    gSub.gain.setValueAtTime(trumpetMode === 'open' ? 0.24 : 0.14, time);
   }
 
+  // Micro-desafinação acústica entre camadas (±3 cents) para calor orgânico de metal
+  const detuneBias = [-2.8, 2.8, 0];
+  [oscMain, oscWarm, oscSub].forEach((o, idx) => {
+    o.frequency.setValueAtTime(f0, time);
+    const bias = detuneBias[idx];
+    plan.detune.forEach((p, i) =>
+      i === 0 ? o.detune.setValueAtTime(p.v + bias, time) : o.detune.linearRampToValueAtTime(p.v + bias, time + p.t),
+    );
+  });
+
+  // Vibrato tardio leve em notas longas (>= 1.5 tempos)
   if (plan.vibrato) {
     const lfo = ctx.createOscillator();
     const depth = ctx.createGain();
     lfo.frequency.setValueAtTime(plan.vibrato.hz, time);
+    const onset = time + plan.vibrato.delaySec;
     depth.gain.setValueAtTime(0, time);
-    depth.gain.linearRampToValueAtTime(plan.vibrato.cents, time + 0.25);
+    depth.gain.setValueAtTime(0, onset);
+    depth.gain.linearRampToValueAtTime(plan.vibrato.cents, Math.min(stopAt - 0.02, onset + 0.3));
     lfo.connect(depth);
     depth.connect(oscMain.detune);
+    depth.connect(oscWarm.detune);
     depth.connect(oscSub.detune);
     lfo.start(time);
     lfo.stop(stopAt);
@@ -169,10 +209,30 @@ export function playHornNote(
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
   hp.frequency.setValueAtTime(plan.highpass, time);
+  hp.Q.setValueAtTime(0.7, time);
+
+  // Envelope dinâmico de filtro (brass brightness abrindo em 30–60 ms proporcional à velocity)
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.setValueAtTime(plan.lowpass * 0.65, time);
-  lp.frequency.linearRampToValueAtTime(plan.lowpass, time + Math.min(0.08, plan.dur * 0.3));
+  lp.Q.setValueAtTime(ev.inst === 'trombone' ? 0.65 : 0.9, time);
+  plan.lowpassEnv.forEach((p, i) =>
+    i === 0 ? lp.frequency.setValueAtTime(p.v, time) : lp.frequency.linearRampToValueAtTime(p.v, time + p.t),
+  );
+
+  // Suavização extra de agudos ásperos acima de 2,5 kHz no trombone
+  const tbnRollOff = ctx.createBiquadFilter();
+  tbnRollOff.type = 'lowpass';
+  tbnRollOff.frequency.setValueAtTime(ev.inst === 'trombone' ? 2350 : 6200, time);
+  tbnRollOff.Q.setValueAtTime(0.6, time);
+
+  // Corpo quente em 180–350 Hz (especialmente Trombone)
+  const warmth = ctx.createBiquadFilter();
+  warmth.type = 'peaking';
+  warmth.frequency.setValueAtTime(plan.warmth.hz, time);
+  warmth.Q.setValueAtTime(plan.warmth.q, time);
+  warmth.gain.setValueAtTime(plan.warmth.db, time);
+
+  // Formante característico do metal/surdina
   const form = ctx.createBiquadFilter();
   form.type = 'peaking';
   form.frequency.setValueAtTime(plan.peak.hz, time);
@@ -185,10 +245,30 @@ export function playHornNote(
   );
 
   oscMain.connect(gMain).connect(hp);
+  oscWarm.connect(gWarm).connect(hp);
   oscSub.connect(gSub).connect(hp);
-  hp.connect(lp).connect(form).connect(env).connect(out);
+  hp.connect(lp).connect(tbnRollOff).connect(warmth).connect(form).connect(env).connect(out);
 
-  for (const o of [oscMain, oscSub]) {
+  // Toque orgânico de ar/embocadura apenas no transiente de ataque (15–30 ms)
+  if (plan.breath.gain > 0.005) {
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = getBreathNoise(ctx);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(plan.breath.freq, time);
+    bp.Q.setValueAtTime(plan.breath.q, time);
+    const bEnv = ctx.createGain();
+    const bPeakAt = time + Math.min(0.006, plan.breath.dur * 0.3);
+    const bEndAt = time + plan.breath.dur;
+    bEnv.gain.setValueAtTime(0.0001, time);
+    bEnv.gain.linearRampToValueAtTime(plan.breath.gain, bPeakAt);
+    bEnv.gain.linearRampToValueAtTime(0.0001, bEndAt);
+    noiseSrc.connect(bp).connect(bEnv).connect(out);
+    noiseSrc.start(time);
+    noiseSrc.stop(bEndAt + 0.01);
+  }
+
+  for (const o of [oscMain, oscWarm, oscSub]) {
     o.start(time);
     o.stop(stopAt);
   }
@@ -304,6 +384,7 @@ export class JazzClubEngine {
   private presetState: QuantizedPresetState = createPresetState('jazz-tutti');
   private spotlightState: SpotlightState = createSpotlightState('jazz');
   private tradingState: TradingFoursState = TRADING_OFF;
+  private controlLevel: ControlLevel = 1;
 
   private ringBuffers: Record<BandChannelId, RingBuffer<string>> = {
     trumpet: new RingBuffer<string>(3),
@@ -371,6 +452,37 @@ export class JazzClubEngine {
 
   getSpotlightState(): SpotlightState {
     return this.spotlightState;
+  }
+
+  getControlLevel(): ControlLevel {
+    return this.controlLevel;
+  }
+
+  /**
+   * Alterna entre os 4 Níveis de Controle exclusivos do Clube de Jazz:
+   * - Nível 1: Passa a Bola (automático)
+   * - Nível 2: Combinações Rápidas (desarma Passa a Bola automático para não conflitar com o preset)
+   * - Nível 3: Grade & Solos Manual (desarma Passa a Bola automático para executar o Mapa de Solos)
+   * - Nível 4: Piano Roll (em breve)
+   */
+  setControlLevel(level: ControlLevel) {
+    this.controlLevel = level;
+    const mode = resolveControlMode(level);
+    if (mode.disarmAutoTradingOnEnter && this.tradingState.enabled && this.tradingState.endBar === undefined) {
+      if (this.playing && this.theme) {
+        const { unrolledTick } = this.position();
+        const bar = barTicks(this.theme.meter);
+        this.tradingState = disarmTradingFours(this.tradingState, unrolledTick, bar, this.sched.scheduledTo);
+        this.spotlightState = disarmJazzSpotlight(this.spotlightState, unrolledTick, bar, this.sched.scheduledTo);
+      } else {
+        this.tradingState = TRADING_OFF;
+        this.spotlightState = {
+          ...this.spotlightState,
+          jazz: { ...this.spotlightState.jazz, enabled: false, startBar: -1, endBar: undefined },
+        };
+      }
+    }
+    this.onStateChange?.();
   }
 
   getLhFallbackStatus(): LhBassFallbackStatus {
@@ -952,11 +1064,20 @@ export class JazzClubEngine {
     const chorus = Math.floor(unrolledTick / (this.theme.bars * barLen));
     const resolvedPreset = resolvePresetAtBar(this.presetState, unrolledBar);
     const baseRoles = getPreset(resolvedPreset.presetId).roles;
-    const spotlight = evaluateSpotlightAtBar(unrolledBar, this.spotlightState, baseRoles, {
-      barInForm: bar,
-      totalBars: this.theme.bars,
-      soloMap: this.theme.soloMap,
-    });
+    const mode = resolveControlMode(this.controlLevel);
+    const spotlight = evaluateSpotlightAtBar(
+      unrolledBar,
+      this.spotlightState,
+      baseRoles,
+      mode.allowManualSoloMap
+        ? {
+            barInForm: bar,
+            totalBars: this.theme.bars,
+            soloMap: this.theme.soloMap,
+            soloAccompMap: this.theme.soloAccompMap,
+          }
+        : undefined,
+    );
 
     return {
       playing: true,
@@ -1008,11 +1129,20 @@ export class JazzClubEngine {
 
       const activePreset = getPreset(this.presetState.activePresetId);
       const barInForm = mod(unrolledBar, Math.max(1, theme.bars));
-      const spot = evaluateSpotlightAtBar(unrolledBar, this.spotlightState, activePreset.roles, {
-        barInForm,
-        totalBars: theme.bars,
-        soloMap: theme.soloMap,
-      });
+      const mode = resolveControlMode(this.controlLevel);
+      const spot = evaluateSpotlightAtBar(
+        unrolledBar,
+        this.spotlightState,
+        activePreset.roles,
+        mode.allowManualSoloMap
+          ? {
+              barInForm,
+              totalBars: theme.bars,
+              soloMap: theme.soloMap,
+              soloAccompMap: theme.soloAccompMap,
+            }
+          : undefined,
+      );
       const effRoles = spot.active ? spot.roles : this.getEffectiveMixerRoles();
       const lhFallbackActive = this.instConfig.lhBassFallback;
       const leslie: LeslieSpeed = spot.active && style === 'gospel' ? spot.leslieSpeed : this.instConfig.leslieSpeed;
@@ -1138,7 +1268,16 @@ export class JazzClubEngine {
         const scale = role === 'SOLO' ? 1.05 : role === 'BACKGROUND' ? subtleHalfScale : 0.9;
         const jitter = humanizeMicroTimingSec(ch, at, theme.meter, { isBandHit: isDownbeat });
         const hornEv: HornEvent = { ...ev.ev, midi, vel: Math.min(1, ev.ev.vel * scale) };
-        playHornNote(ctx, this.graph!.channels[ch].input, hornEv, Math.max(ctx.currentTime, baseWhen + jitter), hornEv.dur * spt, this.instConfig.trumpetTimbre);
+        const beatSec = 60 / Math.max(40, this.bpm);
+        playHornNote(
+          ctx,
+          this.graph!.channels[ch].input,
+          hornEv,
+          Math.max(ctx.currentTime, baseWhen + jitter),
+          hornEv.dur * spt,
+          this.instConfig.trumpetTimbre,
+          beatSec,
+        );
         return;
       }
 

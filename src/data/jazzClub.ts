@@ -8,6 +8,7 @@ import { Meter, PPQ, Segment, barTicks, chordTone, fifth, mod, parseKey, pcOf, p
 import { Note, generateLine } from '../core/generator';
 import type { DrumHit, KeyNote } from '../core/backing';
 import type { TradingParticipant } from '../core/spotlightEngine';
+import type { BandChannelId } from '../core/instrumentEngine';
 
 export type HornInst = 'trumpet' | 'sax' | 'trombone';
 export type HornArtic = 'normal' | 'scoop' | 'fall' | 'doit' | 'rip' | 'swell' | 'staccato' | 'marcato' | 'ghost';
@@ -40,6 +41,8 @@ export interface JazzTheme {
   custom?: boolean;
   /** Mapa opcional de solista por compasso (0-indexado) editado diretamente na Grade do Clube de Jazz. */
   soloMap?: Record<number, TradingParticipant>;
+  /** Acompanhamento personalizado por compasso (quando ausente = "Manter o básico"). */
+  soloAccompMap?: Record<number, BandChannelId[]>;
 }
 
 const M44: Meter = { num: 4, den: 4 };

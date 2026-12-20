@@ -1943,3 +1943,106 @@ button.spotlight-now {
   padding: 10px 14px;
   border-color: var(--accent);
 }
+
+
+/* Refinamento Clube de Jazz: Barra Fixa, 4 Níveis Exclusivos, Pop-up de Solo e Grade Limpa */
+.jazz-sticky-bar {
+  position: sticky;
+  top: 6px;
+  z-index: 25;
+  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow);
+}
+
+.level-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+@media (max-width: 720px) {
+  .level-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.level-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.level-tab strong { font-size: 13.5px; }
+.level-tab small {
+  font-size: 11px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.level-tab.active {
+  border-color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+.level-panel {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.accomp-legend {
+  margin: 4px 0 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.gsolo-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 11px;
+  padding: 3px 4px;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gsolo-btn:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.gsolo-btn.on {
+  font-weight: 700;
+  color: var(--accent-bright);
+}
+.jazz-gbar.solo-student .gsolo-btn.on {
+  color: var(--good);
+}
+
+.solo-popover {
+  max-width: 520px;
+  width: 100%;
+}
+.solo-accomp-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.piano-roll-placeholder {
+  border-radius: 8px;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+}
