@@ -160,6 +160,9 @@ export function App() {
         {tab === 'Clube de Jazz' && (
           <JazzClub
             humanInstrument={humanInstrument}
+            onChangeInstrument={handleChangeInstrument}
+            freePractice={freePractice}
+            onToggleFreePractice={toggleFreePractice}
             consentStatus={consent}
             onRequestConsent={() => handleConsentDecision('granted')}
           />
@@ -174,6 +177,8 @@ export function App() {
           <Settings
             humanInstrument={humanInstrument}
             onChangeInstrument={handleChangeInstrument}
+            freePractice={freePractice}
+            onToggleFreePractice={toggleFreePractice}
             consentStatus={consent}
             onChangeConsent={handleConsentDecision}
           />

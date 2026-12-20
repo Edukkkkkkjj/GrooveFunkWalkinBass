@@ -19,6 +19,7 @@ import {
 } from '../audio/recordingsDb';
 import { SyncSessionRecorder, TakePlaybackPlayer } from '../audio/sessionRecorder';
 import { jazzEngine } from '../audio/jazzEngine';
+import { loadLatencyOffsetMs, saveLatencyOffsetMs } from '../core/exportImport';
 import { download } from './store';
 
 interface Props {
@@ -59,7 +60,7 @@ export function JazzRecorder({
   // Controles do painel pós-gravação
   const [bandVol, setBandVol] = useState(0.8);
   const [userVol, setUserVol] = useState(0.95);
-  const [manualLatencyMs, setManualLatencyMs] = useState(0);
+  const [manualLatencyMs, setManualLatencyMs] = useState(() => loadLatencyOffsetMs());
   const [renameText, setRenameText] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
 
@@ -322,10 +323,22 @@ export function JazzRecorder({
                   step={2}
                   aria-label="Ajuste fino de latência em milissegundos"
                   value={manualLatencyMs}
-                  onChange={e => setManualLatencyMs(clampLatencyMs(+e.target.value))}
+                  onChange={e => {
+                    const next = clampLatencyMs(+e.target.value);
+                    setManualLatencyMs(next);
+                    if (consentStatus !== 'denied') saveLatencyOffsetMs(next);
+                  }}
                   style={{ flex: 1 }}
                 />
-                <button type="button" onClick={() => setManualLatencyMs(0)}>0 ms</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManualLatencyMs(0);
+                    if (consentStatus !== 'denied') saveLatencyOffsetMs(0);
+                  }}
+                >
+                  0 ms
+                </button>
               </div>
             </label>
           </div>

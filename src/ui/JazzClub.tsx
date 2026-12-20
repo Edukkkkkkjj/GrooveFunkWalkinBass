@@ -69,7 +69,23 @@ import { BandleaderCamera } from '../audio/handGesture';
 import { JazzClubGrid } from './JazzClubGrid';
 import { JazzPianoRoll } from './JazzPianoRoll';
 import { JazzRecorder } from './JazzRecorder';
-import { clonePianoRollTrackMap } from '../core/pianoRoll';
+import { clonePianoRollTrackMap, setThemePianoRollChannel } from '../core/pianoRoll';
+import {
+  applyExportBundleToStorage,
+  applyExportMixerToBandMixer,
+  buildMixerProfileBundle,
+  buildSpotlightExportBundle,
+  buildThemeExportBundle,
+  loadLatencyOffsetMs,
+  loadSavedMixerState,
+  loadSavedSpotlightConfig,
+  mixerStateToExport,
+  parseExportBundle,
+  saveSpotlightConfig,
+  serializeExportBundle,
+  suggestedExportFilename,
+} from '../core/exportImport';
+import { download } from './store';
 import { scrollScoreIntoView } from './scrollToScore';
 
 const SPEEDS = [
@@ -89,12 +105,18 @@ const LEVEL_KEYS: readonly ControlLevel[] = [1, 2, 3, 4] as const;
 
 export interface JazzClubProps {
   humanInstrument?: HumanInstrument;
+  onChangeInstrument?: (inst: HumanInstrument) => void;
+  freePractice?: boolean;
+  onToggleFreePractice?: (enabled: boolean) => void;
   consentStatus?: ConsentStatus;
   onRequestConsent?: () => void;
 }
 
 export function JazzClub({
   humanInstrument = 'cello',
+  onChangeInstrument,
+  freePractice = false,
+  onToggleFreePractice,
   consentStatus = 'undecided',
   onRequestConsent,
 }: JazzClubProps = {}) {
@@ -175,6 +197,7 @@ export function JazzClub({
   const guideOnRef = useRef(false);
   guideOnRef.current = !bandMixer.bass.mute;
   const stageRef = useRef<HTMLDivElement>(null);
+  const importFileRef = useRef<HTMLInputElement>(null);
   const toastTimer = useRef(0);
   const themeRef = useRef(activeTheme);
   themeRef.current = activeTheme;
@@ -209,6 +232,23 @@ export function JazzClub({
     jazzEngine.applyHumanInstrument(humanInstrument);
     syncEngineSnapshot();
   }, [humanInstrument, syncEngineSnapshot]);
+
+  // Carrega fila Passa a Bola e Mixer salvos localmente ao abrir o Clube de Jazz (se houver)
+  useEffect(() => {
+    const savedSpot = loadSavedSpotlightConfig();
+    if (savedSpot) {
+      jazzEngine.setJazzTradingOrder(savedSpot.order);
+      jazzEngine.setJazzBlockBars(savedSpot.barsPerTurn);
+      jazzEngine.setJazzAccompMode(savedSpot.accompMode);
+    }
+    const savedMix = loadSavedMixerState();
+    if (savedMix) {
+      const applied = applyExportMixerToBandMixer(jazzEngine.getBandMixer(), savedMix);
+      jazzEngine.setBandMixer(applied.mixer);
+      if (applied.ambience) jazzEngine.setAmbience(applied.ambience);
+    }
+    syncEngineSnapshot();
+  }, [syncEngineSnapshot]);
 
   // Limpeza completa ao sair da tela
   useEffect(() => {
@@ -453,13 +493,105 @@ export function JazzClub({
       next = [...cur, p];
     }
     jazzEngine.setJazzTradingOrder(next);
+    if (consentStatus !== 'denied') {
+      saveSpotlightConfig({
+        order: next,
+        barsPerTurn: spotlightState.jazz.blockBars,
+        accompMode: spotlightState.jazz.accompMode,
+      });
+    }
     syncEngineSnapshot();
   }
 
   function reorderParticipant(index: number, delta: -1 | 1) {
     const next = moveParticipantInOrder(spotlightState.jazz.order, index, delta);
     jazzEngine.setJazzTradingOrder(next);
+    if (consentStatus !== 'denied') {
+      saveSpotlightConfig({
+        order: next,
+        barsPerTurn: spotlightState.jazz.blockBars,
+        accompMode: spotlightState.jazz.accompMode,
+      });
+    }
     syncEngineSnapshot();
+  }
+
+  function handleExportActiveTheme() {
+    const bundle = buildThemeExportBundle({ ...activeTheme, bpm: effectiveBpm });
+    download(suggestedExportFilename(bundle), serializeExportBundle(bundle), 'application/json');
+    showToast(`⬇ Tema "${activeTheme.title}" exportado em .json!`);
+  }
+
+  function handleExportSpotlight() {
+    const bundle = buildSpotlightExportBundle({
+      order: spotlightState.jazz.order,
+      barsPerTurn: spotlightState.jazz.blockBars,
+      accompMode: spotlightState.jazz.accompMode,
+    });
+    download(suggestedExportFilename(bundle), serializeExportBundle(bundle), 'application/json');
+    showToast('⬇ Fila do Passa a Bola exportada em .json!');
+  }
+
+  function handleExportMixerProfile() {
+    const bundle = buildMixerProfileBundle(
+      mixerStateToExport(bandMixer, ambience),
+      {
+        instrumentProfile: humanInstrument,
+        freePracticeMode: freePractice,
+        latencyOffsetMs: loadLatencyOffsetMs(),
+      },
+    );
+    download(suggestedExportFilename(bundle), serializeExportBundle(bundle), 'application/json');
+    showToast('⬇ Mixer & Perfil exportados em .json!');
+  }
+
+  async function handleImportJsonFile(file: File) {
+    try {
+      const text = await file.text();
+      const parsed = parseExportBundle(text);
+      if (!parsed.ok) {
+        showToast(`⚠ ${parsed.error}`);
+        return;
+      }
+      const summary = applyExportBundleToStorage(parsed.bundle, { consentStatus });
+      setCustomThemes(summary.allCustomThemes);
+
+      if (summary.importedThemes.length > 0) {
+        const first = summary.importedThemes[0];
+        setActiveTheme(first);
+        setDirtyEdit(false);
+        jazzEngine.updateThemeLive(first);
+      }
+
+      if (summary.pianoRollChannel) {
+        const pr = summary.pianoRollChannel;
+        const nextTheme = setThemePianoRollChannel(themeRef.current, pr.channel, pr.notes);
+        updateActiveTheme(nextTheme, true);
+      }
+
+      if (summary.spotlightConfig) {
+        jazzEngine.setJazzTradingOrder(summary.spotlightConfig.order);
+        jazzEngine.setJazzBlockBars(summary.spotlightConfig.barsPerTurn);
+        jazzEngine.setJazzAccompMode(summary.spotlightConfig.accompMode);
+      }
+
+      if (summary.mixerState) {
+        const applied = applyExportMixerToBandMixer(jazzEngine.getBandMixer(), summary.mixerState);
+        jazzEngine.setBandMixer(applied.mixer);
+        if (applied.ambience) jazzEngine.setAmbience(applied.ambience);
+      }
+
+      if (summary.preferences) {
+        if (summary.preferences.instrumentProfile) onChangeInstrument?.(summary.preferences.instrumentProfile);
+        if (summary.preferences.freePracticeMode !== undefined) onToggleFreePractice?.(summary.preferences.freePracticeMode);
+      }
+
+      syncEngineSnapshot();
+      const warnSuffix = parsed.warnings.length ? ` (${parsed.warnings[0]})` : '';
+      showToast(`${summary.message}${warnSuffix}`);
+    } catch {
+      showToast('⚠ Não foi possível ler o arquivo .json selecionado.');
+    }
   }
 
   async function toggleMidi() {
@@ -734,6 +866,17 @@ export function JazzClub({
       {signalToast && (
         <div className="jazz-toast" role="status">{signalToast}</div>
       )}
+      <input
+        ref={importFileRef}
+        type="file"
+        accept=".json,application/json"
+        style={{ display: 'none' }}
+        onChange={e => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) void handleImportJsonFile(f);
+        }}
+      />
 
       {/* SELETOR DE 4 NÍVEIS DE CONTROLE (EXCLUSIVOS, SEM CONFLITO VISUAL) */}
       <div className="level-tabs" role="tablist" aria-label="Níveis de Controle do Clube de Jazz">
@@ -811,7 +954,16 @@ export function JazzClub({
                     <button
                       key={n}
                       className={spotlightState.jazz.blockBars === n ? 'active' : ''}
-                      onClick={() => jazzEngine.setJazzBlockBars(n)}
+                      onClick={() => {
+                        jazzEngine.setJazzBlockBars(n);
+                        if (consentStatus !== 'denied') {
+                          saveSpotlightConfig({
+                            order: spotlightState.jazz.order,
+                            barsPerTurn: n,
+                            accompMode: spotlightState.jazz.accompMode,
+                          });
+                        }
+                      }}
                     >
                       {n} compassos
                     </button>
@@ -823,12 +975,27 @@ export function JazzClub({
                       key={m.id}
                       className={spotlightState.jazz.accompMode === m.id ? 'active' : ''}
                       title={m.desc}
-                      onClick={() => jazzEngine.setJazzAccompMode(m.id)}
+                      onClick={() => {
+                        jazzEngine.setJazzAccompMode(m.id);
+                        if (consentStatus !== 'denied') {
+                          saveSpotlightConfig({
+                            order: spotlightState.jazz.order,
+                            barsPerTurn: spotlightState.jazz.blockBars,
+                            accompMode: m.id,
+                          });
+                        }
+                      }}
                     >
                       {m.label}
                     </button>
                   ))}
                 </div>
+                <button title="Exportar fila e configuração do Passa a Bola em .json" onClick={handleExportSpotlight}>
+                  ⬇ Exportar fila (.json)
+                </button>
+                <button title="Importar arquivo .json do Groove Lab" onClick={() => importFileRef.current?.click()}>
+                  ⬆ Importar (.json)
+                </button>
               </div>
             </div>
 
@@ -972,6 +1139,12 @@ export function JazzClub({
                     ✓ Atualizar salvo
                   </button>
                 )}
+                <button title="Exportar este tema (acordes, mapa de solos e Piano Roll) em .json" onClick={handleExportActiveTheme}>
+                  ⬇ Exportar tema (.json)
+                </button>
+                <button title="Importar tema ou pacote .json do Groove Lab" onClick={() => importFileRef.current?.click()}>
+                  ⬆ Importar (.json)
+                </button>
                 {midiSupported && (
                   <button className={midiOn ? 'active' : ''} onClick={() => void toggleMidi()}>
                     {midiOn ? `🎹 MIDI (${midiDevices.length})` : '🎹 Conectar Teclado MIDI'}
@@ -1121,6 +1294,7 @@ export function JazzClub({
               }}
               dirtyEdit={dirtyEdit}
               onOverwriteCustom={handleOverwriteCustom}
+              onImportJsonFile={file => void handleImportJsonFile(file)}
               onRequestSaveAs={() => {
                 setSaveAsName(`${activeTheme.title} (${activeTheme.key})`);
                 setShowSaveAs(v => !v);
@@ -1151,6 +1325,9 @@ export function JazzClub({
               />
               Estou tocando Baixo / Violoncelo
             </label>
+            <button title="Exportar volumes, mute, pan e perfil atual em .json" onClick={handleExportMixerProfile}>
+              ⬇ Exportar Mixer (.json)
+            </button>
             <button onClick={() => setMixerOpen(v => !v)}>
               {mixerOpen ? '▲ Recolher Mesa' : '▼ Abrir Mesa de Som'}
             </button>

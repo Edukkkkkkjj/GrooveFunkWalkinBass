@@ -553,10 +553,25 @@ import {
   INSTRUMENT_PROFILES,
 } from '../core/userProfile';
 import type { HumanInstrument } from '../core/arrangementEngine';
+import { loadCustomJazzThemes } from '../core/jazzCustomThemes';
+import {
+  applyExportBundleToStorage,
+  applyExportMixerToBandMixer,
+  buildFullExportBundle,
+  buildMixerProfileBundle,
+  loadLatencyOffsetMs,
+  mixerStateToExport,
+  parseExportBundle,
+  serializeExportBundle,
+  suggestedExportFilename,
+} from '../core/exportImport';
+import { jazzEngine } from '../audio/jazzEngine';
 
 export interface SettingsProps {
   humanInstrument?: HumanInstrument;
   onChangeInstrument?: (inst: HumanInstrument) => void;
+  freePractice?: boolean;
+  onToggleFreePractice?: (enabled: boolean) => void;
   consentStatus?: ConsentStatus;
   onChangeConsent?: (status: 'granted' | 'denied') => void;
 }
@@ -564,6 +579,8 @@ export interface SettingsProps {
 export function Settings({
   humanInstrument = 'cello',
   onChangeInstrument,
+  freePractice = false,
+  onToggleFreePractice,
   consentStatus = 'undecided',
   onChangeConsent,
 }: SettingsProps = {}) {
@@ -617,6 +634,93 @@ export function Settings({
           >
             Recusar salvamento automático
           </button>
+        </div>
+      </div>
+      <div className="card">
+        <h3>Exportar e Importar Customizações do Clube de Jazz (.json)</h3>
+        <p className="hint">
+          Exporte um arquivo <code>.json</code> único para backup ou compartilhar pelo WhatsApp (temas personalizados até 64 compassos, mapa de solos, Piano Roll, fila do Passa a Bola, Mesa de Som, perfil e latência). Os 4 temas originais de fábrica nunca são alterados.
+        </p>
+        <div className="row wrap">
+          <button
+            className="primary"
+            onClick={() => {
+              const spot = jazzEngine.getSpotlightState().jazz;
+              const bundle = buildFullExportBundle({
+                customThemes: loadCustomJazzThemes(),
+                spotlightConfig: {
+                  order: spot.order,
+                  barsPerTurn: spot.blockBars,
+                  accompMode: spot.accompMode,
+                },
+                mixerState: mixerStateToExport(jazzEngine.getBandMixer(), jazzEngine.getAmbience()),
+                preferences: {
+                  instrumentProfile: humanInstrument,
+                  freePracticeMode: freePractice,
+                  latencyOffsetMs: loadLatencyOffsetMs(),
+                },
+              });
+              download(suggestedExportFilename(bundle), serializeExportBundle(bundle), 'application/json');
+              setMsg('⬇ Backup completo de customizações (.json) baixado!');
+            }}
+          >
+            ⬇ Exportar Tudo (.json)
+          </button>
+          <button
+            onClick={() => {
+              const bundle = buildMixerProfileBundle(
+                mixerStateToExport(jazzEngine.getBandMixer(), jazzEngine.getAmbience()),
+                {
+                  instrumentProfile: humanInstrument,
+                  freePracticeMode: freePractice,
+                  latencyOffsetMs: loadLatencyOffsetMs(),
+                },
+              );
+              download(suggestedExportFilename(bundle), serializeExportBundle(bundle), 'application/json');
+              setMsg('⬇ Perfil & Mixer exportados em .json!');
+            }}
+          >
+            ⬇ Exportar Perfil &amp; Mixer (.json)
+          </button>
+          <label>
+            ⬆ Importar (.json)
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={async e => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (!f) return;
+                try {
+                  const parsed = parseExportBundle(await f.text());
+                  if (!parsed.ok) {
+                    setMsg(`⚠ ${parsed.error}`);
+                    return;
+                  }
+                  const summary = applyExportBundleToStorage(parsed.bundle, { consentStatus });
+                  if (summary.spotlightConfig) {
+                    jazzEngine.setJazzTradingOrder(summary.spotlightConfig.order);
+                    jazzEngine.setJazzBlockBars(summary.spotlightConfig.barsPerTurn);
+                    jazzEngine.setJazzAccompMode(summary.spotlightConfig.accompMode);
+                  }
+                  if (summary.mixerState) {
+                    const applied = applyExportMixerToBandMixer(jazzEngine.getBandMixer(), summary.mixerState);
+                    jazzEngine.setBandMixer(applied.mixer);
+                    if (applied.ambience) jazzEngine.setAmbience(applied.ambience);
+                  }
+                  if (summary.preferences?.instrumentProfile) {
+                    onChangeInstrument?.(summary.preferences.instrumentProfile);
+                  }
+                  if (summary.preferences?.freePracticeMode !== undefined) {
+                    onToggleFreePractice?.(summary.preferences.freePracticeMode);
+                  }
+                  setMsg(summary.message);
+                } catch {
+                  setMsg('⚠ Não foi possível ler o arquivo .json selecionado.');
+                }
+              }}
+            />
+          </label>
         </div>
       </div>
       <div className="card">

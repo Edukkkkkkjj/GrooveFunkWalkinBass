@@ -1,5 +1,15 @@
 # Onde paramos (20/12/2026)
 
+## Exportação e Importação (.json) de Todas as Customizações (20/12)
+- **Módulo versionado e validado (`src/core/exportImport.ts`):**
+  - Envelope `GrooveLabExportBundle` (`app: 'groove-lab'`, `schemaVersion: 1`, `exportedAt` ISO, `scope: 'full' | 'theme' | 'piano_roll' | 'spotlight' | 'mixer_profile'`, `payload`).
+  - Validação e sanitização estrita na importação (`parseExportBundle`, `applyExportBundleToStorage`): rejeita JSON inválido, `app` ou `schemaVersion` incompatíveis, sanitiza tessitura MIDI, `scoop < E4` no Trompete, `bars (4..64)`, `velocity (1..127)`, `pan`, `volume`, `latencyOffsetMs (-150..+150)` e **protege os 4 temas originais de fábrica** (reatribuindo ID personalizado se um arquivo tentar usar ID de fábrica).
+  - Persistência auxiliar em `localStorage` para fila do Passa a Bola (`groovelab.spotlightConfig`), Mesa de Som (`groovelab.mixerState`) e compensação de latência (`groovelab.latencyOffsetMs`).
+- **Integração na UI (`src/ui/JazzClub.tsx`, `src/ui/JazzPianoRoll.tsx`, `src/ui/JazzRecorder.tsx`, `src/ui/pages.tsx`, `src/App.tsx`):**
+  - **Configurações:** **Exportar Tudo (.json)**, **Exportar Perfil & Mixer (.json)** e **Importar (.json)** (aceita qualquer um dos 5 escopos e aplica ao vivo).
+  - **Clube de Jazz:** **Exportar fila (.json)** no Nível 1 (Passa a Bola), **Exportar tema (.json)** no Nível 3 (Grade & Solos), **Exportar canal (.json)** no Nível 4 (Piano Roll), **Exportar Mixer (.json)** na Mesa de Som e **Importar (.json)** com aplicação imediata no motor e `localStorage`.
+- **Testes e validação:** 305 testes passando em 25 arquivos (`tests/export_import.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Correção Crítica do Nível 4 — Piano Roll como Fonte Única de Verdade no Áudio (20/12)
 - **Sincronia 1:1 entre Piano Roll e `jazzEngine` (`src/core/pianoRoll.ts`, `src/audio/jazzEngine.ts`):**
   - Unificado o seed determinístico (`PIANO_ROLL_BASE_SEED = 1`) e o fluxo de eventos: no **Nível 4**, `buildPlanForChorus` gera os eventos de todos os 7 canais diretamente de `getEffectivePianoRollNotes` (`buildPianoRollPlaybackEvents(..., { includeAllDefaults: true })`), garantindo que o *comping* sincopado real do piano/guitarra, as frases de trompete/trombone/sax, o *walking bass* e a bateria exibidos no Piano Roll sejam 1:1 os mesmos eventos disparados pelo `AudioContext`.

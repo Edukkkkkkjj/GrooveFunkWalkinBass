@@ -39,6 +39,12 @@ import {
 } from '../core/pianoRoll';
 import { JazzTheme, themeSegments } from '../data/jazzClub';
 import { jazzEngine } from '../audio/jazzEngine';
+import {
+  buildPianoRollChannelBundle,
+  serializeExportBundle,
+  suggestedExportFilename,
+} from '../core/exportImport';
+import { download } from './store';
 
 export interface JazzPianoRollProps {
   theme: JazzTheme;
@@ -48,6 +54,7 @@ export interface JazzPianoRollProps {
   onToggleChannelMute?: (channel: BandChannel) => void;
   onRequestSaveAs?: () => void;
   onOverwriteCustom?: () => void;
+  onImportJsonFile?: (file: File) => void;
   dirtyEdit?: boolean;
 }
 
@@ -91,6 +98,7 @@ export function JazzPianoRoll({
   onToggleChannelMute,
   onRequestSaveAs,
   onOverwriteCustom,
+  onImportJsonFile,
   dirtyEdit = false,
 }: JazzPianoRollProps) {
   const [channel, setChannel] = useState<BandChannel>('trumpet');
@@ -103,6 +111,7 @@ export function JazzPianoRoll({
 
   const gridRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
   const dragRef = useRef<DragSession | null>(null);
   const notesRef = useRef<PianoRollNote[]>([]);
   const themeRef = useRef<JazzTheme>(theme);
@@ -383,6 +392,36 @@ export function JazzPianoRoll({
           <button onClick={handleClearChannel} title="Apagar todas as notas deste canal">
             Limpar canal
           </button>
+          <button
+            title="Exportar somente as notas deste canal do Piano Roll em .json"
+            onClick={() => {
+              const bundle = buildPianoRollChannelBundle(theme.id, channel, notes);
+              download(suggestedExportFilename(bundle), serializeExportBundle(bundle), 'application/json');
+            }}
+          >
+            ⬇ Exportar canal (.json)
+          </button>
+          {onImportJsonFile && (
+            <>
+              <button
+                title="Importar arquivo .json de Piano Roll, tema ou backup do Groove Lab"
+                onClick={() => importInputRef.current?.click()}
+              >
+                ⬆ Importar (.json)
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,application/json"
+                style={{ display: 'none' }}
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) onImportJsonFile(file);
+                }}
+              />
+            </>
+          )}
           {onRequestSaveAs && (
             <button onClick={onRequestSaveAs}>Salvar como personalizado</button>
           )}
