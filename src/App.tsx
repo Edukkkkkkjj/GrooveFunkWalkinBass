@@ -1,6 +1,7 @@
 import { Ritmos } from './ui/Ritmos';
 import { Canto } from './ui/Canto';
 import { JazzClub } from './ui/JazzClub';
+import { HomeHub } from './ui/HomeHub';
 import { ConsentBanner } from './ui/ConsentBanner';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Project } from './core/project';
@@ -8,7 +9,7 @@ import { MODULE_1 } from './data/bases';
 import { Studio } from './ui/Studio';
 import { Agents, Import, Learn, Library, Settings, Technique, openBase } from './ui/pages';
 import { read, saveProject, write } from './ui/store';
-import { Activity, Home, Practice, Trail } from './learn/pages';
+import { Activity, Practice, Trail } from './learn/pages';
 import { loadFreePracticeMode, saveFreePracticeMode } from './core/jazzCustomThemes';
 import type { HumanInstrument } from './core/arrangementEngine';
 import {
@@ -17,8 +18,11 @@ import {
   canPersistUiPreference,
   loadConsentStatus,
   loadHumanInstrument,
+  loadLastLessonId,
   saveConsentStatus,
   saveHumanInstrument,
+  saveLastLessonId,
+  syncLastLessonOnConsentGrant,
   visibleMoreTabsForProfile,
   visibleTabsForProfile,
 } from './core/userProfile';
@@ -28,11 +32,15 @@ export function App() {
   const [humanInstrument, setHumanInstrument] = useState<HumanInstrument>(() => loadHumanInstrument());
   const [freePractice, setFreePractice] = useState<boolean>(() => loadFreePracticeMode());
   const [tab, setTab] = useState<string>(() =>
-    loadFreePracticeMode() || loadHumanInstrument() !== 'cello' ? 'Clube de Jazz' : 'Início',
+    loadFreePracticeMode() ? 'Clube de Jazz' : 'Início',
   );
   const [theme, setTheme] = useState<'dark' | 'light'>(() => read<'dark' | 'light'>('theme', 'dark'));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [project, setProject] = useState<Project>(() => openBase(MODULE_1));
+  const [lastLessonId, setLastLessonId] = useState<string | null>(() =>
+    loadLastLessonId(loadConsentStatus()),
+  );
+  const [skipTrailAutoResume, setSkipTrailAutoResume] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -46,8 +54,17 @@ export function App() {
     if (decision === 'granted') {
       saveHumanInstrument(humanInstrument, decision);
       saveFreePracticeMode(freePractice);
+      syncLastLessonOnConsentGrant(decision);
     }
   };
+
+  const handleOpenLesson = useCallback(
+    (lessonId: string) => {
+      setLastLessonId(lessonId);
+      saveLastLessonId(lessonId, consent);
+    },
+    [consent],
+  );
 
   const handleChangeInstrument = (next: HumanInstrument) => {
     setHumanInstrument(next);
@@ -57,13 +74,13 @@ export function App() {
     if (!allowedMain.includes(tab) && !allowedMore.includes(tab)) {
       setActivity(null);
       setLesson(null);
-      setTab('Clube de Jazz');
+      setTab(freePractice ? 'Clube de Jazz' : 'Início');
     }
   };
 
   const toggleFreePractice = (enabled: boolean) => {
     setFreePractice(enabled);
-    if (consent !== 'denied') saveFreePracticeMode(enabled);
+    if (canPersistUiPreference(consent)) saveFreePracticeMode(enabled);
     if (enabled) {
       setActivity(null);
       setLesson(null);
@@ -105,7 +122,29 @@ export function App() {
     setActivity(null);
     setTab('Laboratório');
   };
-  const go = (t: string) => { setActivity(null); setLesson(null); setTab(t); setMobileMenuOpen(false); scrollTo(0, 0); };
+  const go = (t: string) => {
+    setActivity(null);
+    setLesson(null);
+    setSkipTrailAutoResume(false);
+    setTab(t);
+    setMobileMenuOpen(false);
+    scrollTo(0, 0);
+  };
+  const resumeLesson = (lessonId: string) => {
+    handleOpenLesson(lessonId);
+    setSkipTrailAutoResume(false);
+    setLesson(lessonId);
+    setTab('Aprender');
+    setMobileMenuOpen(false);
+    scrollTo(0, 0);
+  };
+  const openTrailOverview = () => {
+    setLesson(null);
+    setSkipTrailAutoResume(true);
+    setTab('Aprender');
+    setMobileMenuOpen(false);
+    scrollTo(0, 0);
+  };
 
   return (
     <>
@@ -162,8 +201,26 @@ export function App() {
       </nav>
       <main>
         <div key={tab} className="page-view">
-        {tab === 'Início' && <Home go={go} start={id => { setLesson(id); setTab('Aprender'); }} />}
-        {tab === 'Aprender' && <Trail initial={lesson} clearInitial={() => setLesson(null)} go={go} />}
+        {tab === 'Início' && (
+          <HomeHub
+            humanInstrument={humanInstrument}
+            onChangeInstrument={handleChangeInstrument}
+            onNavigate={go}
+            onResumeLesson={resumeLesson}
+            onOpenTrailOverview={openTrailOverview}
+            lastLessonId={lastLessonId}
+          />
+        )}
+        {tab === 'Aprender' && (
+          <Trail
+            initial={lesson}
+            lastLessonId={lastLessonId}
+            skipAutoResume={skipTrailAutoResume}
+            onOpenLesson={handleOpenLesson}
+            clearInitial={() => setLesson(null)}
+            go={go}
+          />
+        )}
         {tab === 'Canto' && <Canto />}
         {tab === 'Praticar' && (activity
           ? <Studio key={activity.id} project={project} change={change} undo={undo} redo={redo} advanced={false}

@@ -2766,6 +2766,171 @@ button.spotlight-now {
   }
 }
 
+/* Hub Inteligente "Início" por Instrumento */
+.home-hub {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.hub-hero h1 {
+  margin-top: 0.15em;
+  margin-bottom: 0.2em;
+}
+.hub-subtitle {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 720px;
+}
+.hub-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.hub-section-head h2 {
+  margin: 2px 0 0;
+  font-size: 1.55rem;
+}
+.hub-active-tag {
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.hub-inst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.hub-inst-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13.5px;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+.hub-inst-chip:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.hub-inst-chip.active {
+  border-color: var(--accent-bright);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-bright) 45%, transparent);
+}
+.hub-inst-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: var(--ink-dim);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.hub-inst-chip.active .hub-inst-check {
+  color: #14120F;
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+}
+.hub-inst-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hub-stage-hint {
+  margin: 12px 0 0;
+}
+.hub-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.hub-module-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-color: var(--line-strong);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.hub-module-card:hover {
+  border-color: var(--accent);
+}
+.hub-module-card.featured {
+  border-color: color-mix(in srgb, var(--accent-bright) 70%, var(--line-strong));
+  background: linear-gradient(
+    160deg,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--accent-soft) 55%, var(--surface)) 100%
+  );
+}
+.hub-featured-tag {
+  border-color: var(--accent-bright);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-weight: 700;
+}
+.hub-module-top h3 {
+  margin: 8px 0 6px;
+  font-size: 1.42rem;
+}
+.hub-module-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.hub-resume-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--accent-bright);
+  background: var(--surface-2);
+}
+.hub-resume-box small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-bright);
+  font-weight: 700;
+}
+.hub-resume-box strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.hub-module-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+@media (max-width: 680px) {
+  .hub-inst-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hub-modules-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Acessibilidade: Redução de movimento em cursores, medidores e transições */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2783,6 +2948,8 @@ button.spotlight-now {
   .jazz-toast,
   .jazz-tour-spotlight,
   .jazz-tour-card,
+  .hub-inst-chip,
+  .hub-module-card,
   .air-path,
   .posture-torso,
   .posture-shoulders,

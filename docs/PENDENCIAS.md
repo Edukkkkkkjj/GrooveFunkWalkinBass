@@ -1,5 +1,20 @@
 # Onde paramos (20/12/2026)
 
+## Tela "Início" como Hub Inteligente por Instrumento (20/12)
+- **Hub "Início" (`src/ui/HomeHub.tsx`, `src/App.tsx`, `src/styles.css`):**
+  - Clicar em **`Início`** ou abrir o aplicativo abre o Hub (nunca mais redireciona direto para a Aula 1.1), mantendo o foco exclusivo no Clube de Jazz quando **`Treino Livre`** estiver marcado.
+  - Seletor visual **"O que você toca?"** no topo com os 9 instrumentos (`Violoncelo`, `Contrabaixo`, `Trompete`, `Trombone`, `Saxofone`, `Bateria`, `Teclado / Piano`, `Guitarra`, `Voz`), check visual (`✓`) no perfil ativo e sincronização instantânea dos cartões de módulos e dos botões da barra superior.
+- **Matriz de módulos por instrumento (`src/core/userProfile.ts`):**
+  - **Violoncelo:** `Aprender` (com atalho **"Continuar lição" / "Continuar de onde parei"**), `Praticar`, `Laboratório`, `Canto`, `Ritmos` e `Clube de Jazz`.
+  - **Contrabaixo:** `Clube de Jazz`, `Laboratório` (Walking Bass), `Praticar` e `Ritmos`.
+  - **Voz:** `Canto` (em destaque), `Clube de Jazz` e `Ritmos`.
+  - **Bateria:** `Clube de Jazz` e `Ritmos`.
+  - **Trompete, Trombone, Saxofone, Teclado/Piano e Guitarra:** `Clube de Jazz` (em destaque), `Laboratório` e `Ritmos`.
+- **Continuar de onde parei (`src/core/userProfile.ts`, `src/learn/pages.tsx`, `src/App.tsx`):**
+  - Salva o ID da última lição aberta em `Aprender` (`groovelab.lastLessonId`), gravando em `localStorage` **somente se o consentimento local estiver `granted`** (em `denied`/pendente mantém apenas em memória na sessão).
+  - Clicar em **"Continuar lição"** no Hub ou reabrir `Aprender` retoma a última lição em andamento em vez de voltar à Aula 1.1.
+- **Testes e validação:** **331 testes passando em 29 arquivos** (`tests/home_hub.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Tour Interativo com Spotlight no Clube de Jazz (20/12)
 - **Módulo de lógica e componente Spotlight (`src/core/jazzTour.ts`, `src/ui/JazzClubTour.tsx`, `src/styles.css`):**
   - Camada guiada passo a passo que escurece o fundo sem apagá-lo (`box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.68)` + contorno luminoso suave) destacando exclusivamente o controle atual via `getBoundingClientRect()`, com `scrollIntoView({ block: 'center', behavior: 'smooth' })` quando fora da tela e reposicionamento automático em `resize`, `scroll` e `ResizeObserver` (desktop e mobile `390×844`, respeitando `prefers-reduced-motion`).

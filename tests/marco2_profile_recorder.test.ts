@@ -48,9 +48,11 @@ describe('Marco 2 — Perfil Multi-Instrumento, Modo Violoncelo e HUMAN_TAKEOVER
     expect(visibleTabsForProfile('cello', false)).toContain('Laboratório');
     expect(visibleMoreTabsForProfile('cello')).toContain('Técnica');
 
-    // Outros instrumentos ocultam abas/trilhas exclusivas de violoncelo
+    // Outros instrumentos ocultam abas/trilhas exclusivas de violoncelo e exibem o Hub Início + módulos compatíveis
     expect(isCelloMode('trumpet')).toBe(false);
-    expect(visibleTabsForProfile('trumpet', false)).toEqual(['Clube de Jazz']);
+    expect(visibleTabsForProfile('trumpet', false)).toEqual(['Início', 'Clube de Jazz', 'Laboratório', 'Ritmos']);
+    expect(visibleTabsForProfile('trumpet', false)).not.toContain('Aprender');
+    expect(visibleTabsForProfile('trumpet', true)).toEqual(['Clube de Jazz']);
     expect(visibleMoreTabsForProfile('trumpet')).not.toContain('Técnica');
     expect(visibleTabsForProfile('voice', false)).toContain('Canto');
 

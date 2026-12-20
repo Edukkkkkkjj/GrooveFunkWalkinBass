@@ -1,5 +1,5 @@
 // Início, Aprender e Praticar: o ambiente do aluno. O Laboratório continua sendo o Estúdio completo.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Project } from '../core/project';
 import { VersionId } from '../core/generator';
 import { MODULE_1 } from '../data/bases';
@@ -56,12 +56,38 @@ export function Home({ go, start }: { go: (tab: string) => void; start: (lessonI
   );
 }
 
-export function Trail({ initial, clearInitial, go }: { initial: string | null; clearInitial: () => void; go: (tab: string) => void }) {
+export function Trail({
+  initial,
+  lastLessonId,
+  skipAutoResume = false,
+  onOpenLesson,
+  clearInitial,
+  go,
+}: {
+  initial: string | null;
+  lastLessonId?: string | null;
+  skipAutoResume?: boolean;
+  onOpenLesson?: (lessonId: string) => void;
+  clearInitial: () => void;
+  go: (tab: string) => void;
+}) {
   const [state, setState] = useState(loadLearn);
-  const [open, setOpen] = useState<string | null>(initial);
+  const [open, setOpen] = useState<string | null>(() => initial ?? (skipAutoResume ? null : lastLessonId ?? null));
   const [test, setTest] = useState<{ seed: number; result?: number } | null>(null);
   const update = (s: LearnState) => { setState(s); saveLearn(s); };
+  const openLesson = (id: string) => {
+    setOpen(id);
+    onOpenLesson?.(id);
+  };
   const leave = () => { setOpen(null); clearInitial(); };
+
+  useEffect(() => {
+    if (initial) {
+      setOpen(initial);
+      onOpenLesson?.(initial);
+    }
+  }, [initial, onOpenLesson]);
+
   const index = ALL.findIndex(l => l.id === open);
 
   if (index >= 0) {
@@ -69,7 +95,12 @@ export function Trail({ initial, clearInitial, go }: { initial: string | null; c
     const r = rng(index * 101 + state.done.length + 1);
     // revisão: uma pergunta de cada uma das duas aulas anteriores
     const review = ALL.slice(Math.max(0, index - 2), index).map(l => l.quiz(r));
-    const pass = () => update({ ...state, done: [...new Set([...state.done, lesson.id])], last: { id: lesson.id, date: today() } });
+    const pass = () => {
+      const nextDone = [...new Set([...state.done, lesson.id])];
+      update({ ...state, done: nextDone, last: { id: lesson.id, date: today() } });
+      const upcoming = nextLesson(nextDone);
+      onOpenLesson?.(upcoming?.id ?? lesson.id);
+    };
     // leitura no braço → técnica (drone e metrônomo); o resto → Praticar
     return <LessonPlayer key={lesson.id} lesson={lesson} review={review} onExit={leave}
       onPass={() => { pass(); leave(); }}
@@ -107,7 +138,7 @@ export function Trail({ initial, clearInitial, go }: { initial: string | null; c
               const done = state.done.includes(l.id), open_ = unlocked(ALL.indexOf(l), state.done);
               return (
                 <li key={l.id} className={done ? 'done' : open_ ? 'current' : 'locked'}>
-                  <button disabled={!open_} onClick={() => setOpen(l.id)}>
+                  <button disabled={!open_} onClick={() => openLesson(l.id)}>
                     <span className="num">{done ? '✓' : l.id}</span>
                     <span><b>{l.title}</b><small>{open_ ? l.goal : 'Conclua a aula anterior'}</small></span>
                   </button>
