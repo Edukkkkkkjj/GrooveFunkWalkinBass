@@ -8,8 +8,10 @@ import {
   barTicks,
   beatTicks,
   keyName,
+  mod,
   parseChord,
   parseKey,
+  pcOf,
   progression,
   spelledName,
   transposeChord,
@@ -17,6 +19,11 @@ import {
 import type { JazzTheme } from '../data/jazzClub';
 import type { TradingParticipant } from './spotlightEngine';
 import type { BandChannelId } from './instrumentEngine';
+import {
+  clonePianoRollTrackMap,
+  transposePianoRollTrackMap,
+  trimPianoRollTrackMap,
+} from './pianoRoll';
 
 export const CUSTOM_THEMES_STORAGE_KEY = 'groovelab.jazzCustomThemes';
 export const FREE_PRACTICE_STORAGE_KEY = 'groovelab.freePractice';
@@ -81,7 +88,7 @@ export const CONTROL_LEVELS: Record<ControlLevel, ControlModeResolution> = {
     level: 4,
     title: 'Nível 4 · Piano Roll (Notas)',
     shortTitle: '4 · Piano Roll',
-    description: 'Editor de notas individuais (em breve na próxima etapa dedicada).',
+    description: 'Edite notas individuais, velocity, articulações e Slide estilo FL Studio nos 7 canais.',
     authority: 'piano-roll',
     allowAutoTrading: false,
     allowManualSoloMap: false,
@@ -126,8 +133,12 @@ export function transposeJazzTheme(theme: JazzTheme, targetKeyInput: string): Ja
       ...theme,
       soloMap: theme.soloMap ? { ...theme.soloMap } : undefined,
       soloAccompMap: cloneAccompMap(theme.soloAccompMap),
+      pianoRollNotes: clonePianoRollTrackMap(theme.pianoRollNotes),
     };
   }
+
+  const rawShift = mod(pcOf(toKey.tonic) - pcOf(fromKey.tonic), 12);
+  const signedShift = rawShift > 6 ? rawShift - 12 : rawShift;
 
   const transposedBars = theme.chart
     .split('|')
@@ -146,6 +157,7 @@ export function transposeJazzTheme(theme: JazzTheme, targetKeyInput: string): Ja
     chart: transposedBars.join(' | '),
     soloMap: theme.soloMap ? { ...theme.soloMap } : undefined,
     soloAccompMap: cloneAccompMap(theme.soloAccompMap),
+    pianoRollNotes: transposePianoRollTrackMap(theme.pianoRollNotes, signedShift),
   };
 }
 
@@ -260,6 +272,7 @@ export function appendFourBarsWithHarmony(theme: JazzTheme): JazzTheme {
     chart: [...existingPart, ...appended].join(' | '),
     soloMap: theme.soloMap ? { ...theme.soloMap } : undefined,
     soloAccompMap: cloneAccompMap(theme.soloAccompMap),
+    pianoRollNotes: clonePianoRollTrackMap(theme.pianoRollNotes),
   };
 }
 
@@ -278,6 +291,7 @@ export function removeFourBars(theme: JazzTheme): JazzTheme {
   for (const [k, v] of Object.entries(theme.soloAccompMap ?? {})) {
     if (+k < nextBars) trimmedAccomp[+k] = [...v];
   }
+  const beatsPerBar = Math.max(1, Math.round(barTicks(theme.meter) / beatTicks(theme.meter)));
 
   return {
     ...theme,
@@ -285,6 +299,7 @@ export function removeFourBars(theme: JazzTheme): JazzTheme {
     chart: sliced.join(' | '),
     soloMap: trimmedSolo,
     soloAccompMap: trimmedAccomp,
+    pianoRollNotes: trimPianoRollTrackMap(theme.pianoRollNotes, nextBars * beatsPerBar),
   };
 }
 
@@ -292,7 +307,7 @@ export function removeFourBars(theme: JazzTheme): JazzTheme {
 export function cloneAsCustomTheme(
   source: JazzTheme,
   newTitle: string,
-  overrides?: Partial<Pick<JazzTheme, 'chart' | 'bars' | 'bpm' | 'key' | 'soloMap' | 'soloAccompMap'>>,
+  overrides?: Partial<Pick<JazzTheme, 'chart' | 'bars' | 'bpm' | 'key' | 'soloMap' | 'soloAccompMap' | 'pianoRollNotes'>>,
 ): JazzTheme {
   const cleanTitle = newTitle.trim() || `${source.title} (Personalizado)`;
   const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -305,6 +320,10 @@ export function cloneAsCustomTheme(
     overrides?.soloAccompMap !== undefined
       ? cloneAccompMap(overrides.soloAccompMap)
       : cloneAccompMap(source.soloAccompMap);
+  const pianoRollNotes =
+    overrides?.pianoRollNotes !== undefined
+      ? clonePianoRollTrackMap(overrides.pianoRollNotes)
+      : clonePianoRollTrackMap(source.pianoRollNotes);
 
   return {
     id,
@@ -320,6 +339,7 @@ export function cloneAsCustomTheme(
     custom: true,
     soloMap,
     soloAccompMap,
+    ...(pianoRollNotes ? { pianoRollNotes } : {}),
   };
 }
 
@@ -434,12 +454,15 @@ export function loadCustomJazzThemes(storage?: StorageLike): JazzTheme[] {
 
 export function saveCustomJazzTheme(theme: JazzTheme, storage?: StorageLike): JazzTheme[] {
   const list = loadCustomJazzThemes(storage);
+  const pianoRollNotes = clonePianoRollTrackMap(theme.pianoRollNotes);
   const tagged: JazzTheme = {
     ...theme,
     custom: true,
     soloMap: theme.soloMap ? { ...theme.soloMap } : undefined,
     soloAccompMap: cloneAccompMap(theme.soloAccompMap),
+    ...(pianoRollNotes ? { pianoRollNotes } : { pianoRollNotes: undefined }),
   };
+  if (!tagged.pianoRollNotes) delete tagged.pianoRollNotes;
   const idx = list.findIndex(t => t.id === tagged.id);
   const next = idx >= 0 ? list.map((t, i) => (i === idx ? tagged : t)) : [...list, tagged];
   getStorage(storage)?.setItem(CUSTOM_THEMES_STORAGE_KEY, JSON.stringify(next));

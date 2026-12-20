@@ -1,5 +1,18 @@
 # Onde paramos (20/12/2026)
 
+## Nível 4 · Piano Roll Interativo (Estilo FL Studio) no Clube de Jazz (20/12)
+- **Modelo puro de dados (`src/core/pianoRoll.ts`):**
+  - Estrutura `PianoRollNote` (`id`, `channel`, `midi` em concert pitch `C4 = 60`, `startBeat`, `durationBeats`, `velocity 1–127`, `articulation` e `slideToMidi`) com operações puras de criação, movimentação com *snap* (`2`, `1`, `0.5`, `0.25`), redimensionamento, atualização e remoção.
+  - Trava de tessitura MIDI nos 7 canais (incluindo Piano `>= 52`, Trompete bloqueando `scoop < E4`, 9 peças de bateria GM) e validação física de `slideToMidi` no Trombone via `isValidTromboneSlide` com aviso visual quando cruza parcial.
+  - **Pré-preenchimento automático musical (`generateDefaultPianoRollChannel`):** nunca abre vazio — materializa imediatamente frases idiomáticas de Trompete/Trombone/Sax, *comping* de Teclado/Guitarra, *walking bass* ou bateria jazz a partir do tema atual, com restauração em 1 clique (**"Restaurar padrão do canal"**).
+- **Interface interativa estilo FL Studio (`src/ui/JazzPianoRoll.tsx`, `src/ui/JazzClub.tsx`, `src/styles.css`):**
+  - Seletor dos 7 canais no topo, barra lateral de teclas com destaque da tessitura recomendada, *snap* (`2` Mínima, `1` Semínima, `0.5` Colcheia, `0.25` Semicolcheia), zoom e scroll horizontal fluido até **64 compassos** com cifras no cabeçalho.
+  - Interações diretas (mouse + toque): clicar cria nota com preview curto no timbre real do instrumento; arrastar move (horizontal com *snap*, vertical com trava de tessitura e destaque na barra lateral); borda direita redimensiona duração; botão **◢ Slide** desenha rampa diagonal SVG até `slideToMidi`; inspetor de `velocity`, `articulation`, `slideToMidi` e `Excluir` (ou clique direito / duplo clique); cursor laranja ao vivo sincronizado ao `AudioContext.currentTime`.
+- **Motor de áudio e persistência (`src/audio/jazzEngine.ts`, `src/core/jazzCustomThemes.ts`, `src/data/jazzClub.ts`):**
+  - Prioridade automática por canal editado no Piano Roll no relógio único (com swing dinâmico por BPM nas subdivisões `0.5`, articulações e rampa suave de pitch/portamento em `slideToMidi`), mantendo os demais canais tocando normalmente pela banda.
+  - Persistência de `pianoRollNotes` em temas personalizados no `localStorage` (com suporte a transposição e corte de compassos), preservando intactos os 4 temas originais, o Ambiente do Clube, os Níveis 1–3, o motor melódico e o gravador do Marco 2.
+- **Testes e validação:** 298 testes passando em 24 arquivos (`tests/piano_roll.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Motor Melódico de Jazz Definitivo — Gramática Melódica, Identidade Física dos Sopros e 3 Modelos de Background (20/12)
 - **Gramática Melódica Real (`src/core/melodicGrammar.ts`, `src/core/symbolicBlocks.ts`):**
   - **Esqueleto de Notas-Guia (`resolveGuideToneStep`):** resoluções por semitom entre 3ª e 7ª nas trocas de acorde (`C → B`, `F → E`, `Eb → D`, `A → Ab`) em tempos fortes ou antecipações de `0.5` tempo.

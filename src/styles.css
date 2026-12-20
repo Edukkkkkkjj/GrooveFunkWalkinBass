@@ -2151,3 +2151,294 @@ button.spotlight-now {
   border-color: var(--accent-bright);
   background: var(--accent-soft);
 }
+
+/* Nível 4 — Piano Roll Interativo (estilo FL Studio) */
+.pr-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pr-channel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pr-ch-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.pr-ch-tab.active {
+  border-color: var(--ch-color, var(--accent));
+  background: color-mix(in srgb, var(--ch-color, var(--accent)) 22%, var(--surface-2));
+  color: var(--ink);
+}
+.pr-ch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ch-color, var(--accent));
+}
+.pr-edited-badge {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(197, 106, 46, 0.25);
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+.pr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.pr-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  min-height: 44px;
+}
+.pr-insp-info {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pr-insp-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.pr-insp-ctrl input[type="range"] {
+  width: 96px;
+}
+.pr-viewport {
+  position: relative;
+  overflow: auto;
+  max-height: 440px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-deep);
+  user-select: none;
+  touch-action: pan-x pan-y;
+}
+.pr-canvas-wrap {
+  position: relative;
+}
+.pr-header-row {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+.pr-corner {
+  position: sticky;
+  left: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--surface);
+  border-right: 1px solid var(--line-strong);
+  flex-shrink: 0;
+}
+.pr-timeline-head {
+  position: relative;
+  height: 100%;
+  flex-shrink: 0;
+}
+.pr-bar-header {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-right: 1px solid var(--line-strong);
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.pr-bar-num {
+  font-size: 10.5px;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+.pr-bar-chord {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--ink);
+}
+.pr-body-row {
+  position: relative;
+  display: flex;
+}
+.pr-keys-col {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--line-strong);
+}
+.pr-key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  padding: 0 8px;
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.pr-key.white {
+  background: color-mix(in srgb, var(--surface) 88%, #ffffff 12%);
+  color: var(--ink);
+}
+.pr-key.black {
+  background: color-mix(in srgb, var(--bg-deep) 82%, #000000 18%);
+  color: var(--ink-muted);
+}
+.pr-key.in-range {
+  border-left: 3px solid var(--accent);
+}
+.pr-key.out-range {
+  opacity: 0.42;
+}
+.pr-key.active-key {
+  background: var(--accent) !important;
+  color: #141210 !important;
+}
+.pr-grid {
+  position: relative;
+  flex-shrink: 0;
+  cursor: crosshair;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent var(--snap-px, 26px)
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.11) 0px,
+      rgba(255, 255, 255, 0.11) 1px,
+      transparent 1px,
+      transparent var(--beat-px, 52px)
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.24) 0px,
+      rgba(255, 255, 255, 0.24) 1.5px,
+      transparent 1.5px,
+      transparent var(--bar-px, 208px)
+    );
+}
+.pr-grid.slide-mode {
+  cursor: cell;
+}
+.pr-row-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.pr-row-bg.black {
+  background: rgba(0, 0, 0, 0.18);
+}
+.pr-row-bg.out-range {
+  background: rgba(0, 0, 0, 0.34);
+}
+.pr-row-bg.hover-row {
+  background: rgba(245, 166, 74, 0.11);
+}
+.pr-slides-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.pr-note {
+  position: absolute;
+  z-index: 3;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 5px;
+  box-sizing: border-box;
+  cursor: grab;
+  overflow: hidden;
+  touch-action: none;
+}
+.pr-note:active {
+  cursor: grabbing;
+}
+.pr-note.selected {
+  outline: 2px solid #ffffff;
+  z-index: 4;
+  box-shadow: 0 0 10px rgba(245, 166, 74, 0.45);
+}
+.pr-note.ghost {
+  border-style: dashed;
+}
+.pr-note-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #141210;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pr-note-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  background: rgba(0, 0, 0, 0.22);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+.pr-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent-bright);
+  box-shadow: 0 0 10px var(--accent-bright);
+  z-index: 5;
+  pointer-events: none;
+}

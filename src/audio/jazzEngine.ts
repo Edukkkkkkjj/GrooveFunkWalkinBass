@@ -52,8 +52,16 @@ import {
   effectiveChannelHpfHz,
   enforceTessitura,
   humanizeMicroTimingSec,
+  midiVelToNorm,
   setChannelState,
 } from '../core/instrumentEngine';
+import {
+  PianoRollArticulation,
+  PianoRollNote,
+  clampPianoRollMidi,
+  drumNameForMidi,
+  pianoRollArticToHornArtic,
+} from '../core/pianoRoll';
 import {
   BandPresetId,
   HumanInstrument,
@@ -120,11 +128,116 @@ export const defaultJazzMix = (): JazzMix => ({
 });
 
 type ClubEv =
-  | { tick: number; kind: 'drum'; drum: string; vel: number; flavor: 'jazz' | 'gospel' | 'gospel-tribal' | 'gospel-shout'; isBandHit?: boolean }
-  | { tick: number; kind: 'keys'; midi: number; dur: number; vel: number; layer: 'comp' | 'lh-fallback' | 'solo' | 'cue'; palmSmear?: boolean }
-  | { tick: number; kind: 'guitar'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' }
-  | { tick: number; kind: 'horn'; ev: HornEvent; layer: 'chorus' | 'spotlight' | 'bg-comp' | 'punch' }
-  | { tick: number; kind: 'bass'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' | 'cue'; artic?: 'normal' | 'acento' | 'staccato' };
+  | { tick: number; kind: 'drum'; drum: string; vel: number; flavor: 'jazz' | 'gospel' | 'gospel-tribal' | 'gospel-shout'; isBandHit?: boolean; fromPianoRoll?: boolean }
+  | { tick: number; kind: 'keys'; midi: number; dur: number; vel: number; layer: 'comp' | 'lh-fallback' | 'solo' | 'cue' | 'piano-roll'; palmSmear?: boolean; prArtic?: PianoRollArticulation; slideToMidi?: number; fromPianoRoll?: boolean }
+  | { tick: number; kind: 'guitar'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' | 'piano-roll'; prArtic?: PianoRollArticulation; slideToMidi?: number; fromPianoRoll?: boolean }
+  | { tick: number; kind: 'horn'; ev: HornEvent; layer: 'chorus' | 'spotlight' | 'bg-comp' | 'punch' | 'piano-roll'; prArtic?: PianoRollArticulation; fromPianoRoll?: boolean }
+  | { tick: number; kind: 'bass'; midi: number; dur: number; vel: number; layer: 'comp' | 'solo' | 'cue' | 'piano-roll'; artic?: 'normal' | 'acento' | 'staccato'; prArtic?: PianoRollArticulation; slideToMidi?: number; fromPianoRoll?: boolean };
+
+export interface PianoRollPlaybackEvent {
+  tick: number;
+  dur: number;
+  channel: BandChannelId;
+  midi: number;
+  vel: number;
+  articulation: PianoRollArticulation;
+  slideToMidi?: number;
+  drum?: string;
+}
+
+/** Verifica se o canal deve tocar prioritariamente as notas editadas no Piano Roll (Nível 4). */
+export function shouldUsePianoRollForChannel(theme: JazzTheme | null | undefined, channel: BandChannelId): boolean {
+  return theme?.pianoRollNotes?.[channel] !== undefined;
+}
+
+/**
+ * Converte as notas editadas no Piano Roll de um tema em eventos agendáveis em ticks (`PPQ`),
+ * prontos para receber swing dinâmico por BPM e articulações no relógio único.
+ */
+export function buildPianoRollPlaybackEvents(theme: JazzTheme): PianoRollPlaybackEvent[] {
+  const map = theme.pianoRollNotes;
+  if (!map) return [];
+  const totalTicks = theme.bars * barTicks(theme.meter);
+  const out: PianoRollPlaybackEvent[] = [];
+
+  for (const ch of BAND_CHANNELS) {
+    const notes = map[ch];
+    if (!notes) continue;
+    for (const n of notes) {
+      const tick = Math.round(n.startBeat * PPQ);
+      if (tick < 0 || tick >= totalTicks) continue;
+      const dur = Math.max(Math.round(PPQ * 0.2), Math.min(totalTicks - tick, Math.round(n.durationBeats * PPQ)));
+      const midi = clampPianoRollMidi(ch, n.midi);
+      const slideToMidi =
+        ch !== 'drums' && n.slideToMidi !== undefined
+          ? clampPianoRollMidi(ch, n.slideToMidi)
+          : undefined;
+      out.push({
+        tick,
+        dur,
+        channel: ch,
+        midi,
+        vel: midiVelToNorm(n.velocity),
+        articulation: n.articulation ?? 'normal',
+        ...(slideToMidi !== undefined && slideToMidi !== midi ? { slideToMidi } : {}),
+        ...(ch === 'drums' ? { drum: drumNameForMidi(midi) } : {}),
+      });
+    }
+  }
+  return out.sort((a, b) => a.tick - b.tick);
+}
+
+/** Voz com rampa suave de pitch (portamento / Slide estilo FL Studio) para Teclado, Guitarra e Baixo. */
+function playPortamentoVoice(
+  ctx: BaseAudioContext,
+  out: AudioNode,
+  channel: 'keys' | 'guitar' | 'bass',
+  midi: number,
+  slideToMidi: number,
+  time: number,
+  durSec: number,
+  vel: number,
+) {
+  const dur = Math.max(0.12, durSec);
+  const f0 = midiHz(midi);
+  const f1 = midiHz(slideToMidi);
+  const osc = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const env = ctx.createGain();
+
+  osc.type = channel === 'bass' ? 'triangle' : channel === 'guitar' ? 'sawtooth' : 'triangle';
+  osc2.type = 'sine';
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(channel === 'bass' ? 950 : channel === 'guitar' ? 2400 : 3000, time);
+  filter.Q.setValueAtTime(0.8, time);
+
+  const glideDur = Math.min(0.24, Math.max(0.075, dur * 0.45));
+  const glideStart = Math.max(time + 0.02, time + dur - glideDur);
+  for (const o of [osc, osc2]) {
+    o.frequency.setValueAtTime(f0, time);
+    o.frequency.setValueAtTime(f0, glideStart);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), time + dur);
+  }
+
+  const peak = Math.min(0.32, Math.max(0.03, vel * (channel === 'bass' ? 0.34 : 0.24)));
+  const stopAt = time + dur + 0.09;
+  env.gain.setValueAtTime(0.0001, time);
+  env.gain.linearRampToValueAtTime(peak, time + 0.015);
+  env.gain.linearRampToValueAtTime(peak * 0.72, time + dur);
+  env.gain.linearRampToValueAtTime(0.0001, stopAt);
+
+  const mix2 = ctx.createGain();
+  mix2.gain.setValueAtTime(0.35, time);
+  osc.connect(filter);
+  osc2.connect(mix2).connect(filter);
+  filter.connect(env).connect(out);
+
+  osc.start(time);
+  osc2.start(time);
+  osc.stop(stopAt + 0.02);
+  osc2.stop(stopAt + 0.02);
+}
 
 const breathNoiseCache = new WeakMap<BaseAudioContext, AudioBuffer>();
 function getBreathNoise(ctx: BaseAudioContext): AudioBuffer {
@@ -695,6 +808,60 @@ export class JazzClubEngine {
     }
   }
 
+  /** Preview curto de uma nota clicada ou arrastada no Piano Roll (Nível 4) no timbre real do canal. */
+  async previewPianoRollNote(note: PianoRollNote) {
+    const ctx = await this.ensureAudio();
+    const ch = note.channel;
+    const out = this.bandMixer[ch].mute ? this.graph!.master : this.graph!.channels[ch].input;
+    const now = ctx.currentTime + 0.01;
+    const beatSec = 60 / Math.max(52, this.bpm);
+    const durSec = Math.max(0.16, Math.min(0.65, note.durationBeats * beatSec));
+    const vel = midiVelToNorm(note.velocity);
+    const midi = clampPianoRollMidi(ch, note.midi);
+
+    if (ch === 'drums') {
+      playDrum(ctx, out, drumNameForMidi(midi), now, Math.min(1.1, vel * 0.95));
+      return;
+    }
+    if (ch === 'trumpet' || ch === 'trombone' || ch === 'sax') {
+      const hornEv: HornEvent = {
+        tick: 0,
+        dur: Math.round(note.durationBeats * PPQ),
+        midi,
+        vel,
+        inst: ch,
+        artic: pianoRollArticToHornArtic(note.articulation, note.slideToMidi !== undefined),
+        slideToMidi: note.slideToMidi,
+        role: 'solo',
+        bar: 0,
+        chord: '',
+      };
+      playHornNote(ctx, out, hornEv, now, durSec, this.instConfig.trumpetTimbre, beatSec);
+      return;
+    }
+    if (note.slideToMidi !== undefined && note.slideToMidi !== midi) {
+      playPortamentoVoice(ctx, out, ch, midi, note.slideToMidi, now, durSec, vel);
+      return;
+    }
+    if (ch === 'keys') {
+      if (this.instConfig.keysTimbre === 'organ') {
+        playOrganNote(ctx, out, midi, now, durSec, vel, this.instConfig.leslieSpeed);
+      } else if (this.instConfig.keysTimbre === 'epiano') {
+        playEPiano(ctx, out, midi, now, durSec, vel);
+      } else {
+        playPitched(ctx, out, 'piano', midi, now, durSec, vel * 0.72);
+      }
+      return;
+    }
+    if (ch === 'guitar') {
+      playGuitarNote(ctx, out, midi, now, durSec, vel, this.style);
+      return;
+    }
+    const sampleInst = this.instConfig.bassMode === 'cello' ? 'cello' : 'double-bass';
+    const bassArtic = note.articulation === 'accent' ? 'acento' : note.articulation === 'staccato' ? 'staccato' : 'normal';
+    playPitched(ctx, out, sampleInst, midi, now, durSec, vel, bassArtic);
+  }
+
   setGospelVampBars(vampBars: 2 | 4) {
     this.spotlightState = setGospelVampBars(this.spotlightState, vampBars);
     this.onStateChange?.();
@@ -969,6 +1136,82 @@ export class JazzClubEngine {
           ]
         : jazzDrums.map(d => ({ tick: d.tick, kind: 'drum' as const, drum: d.drum, vel: d.vel, flavor: 'jazz' as const, isBandHit: d.isBandHit }));
 
+    // Eventos do Piano Roll (Nível 4) — quando presentes em um canal, têm prioridade absoluta no playback daquele canal
+    const barLen = barTicks(theme.meter);
+    const prRaw = buildPianoRollPlaybackEvents(theme);
+    const pianoRollEvents: ClubEv[] = prRaw.map(ev => {
+      if (ev.channel === 'drums') {
+        return {
+          tick: ev.tick,
+          kind: 'drum' as const,
+          drum: ev.drum ?? drumNameForMidi(ev.midi),
+          vel: ev.vel,
+          flavor: style === 'gospel' ? ('gospel' as const) : ('jazz' as const),
+          isBandHit: mod(ev.tick, barLen) === 0,
+          fromPianoRoll: true,
+        };
+      }
+      if (ev.channel === 'trumpet' || ev.channel === 'trombone' || ev.channel === 'sax') {
+        return {
+          tick: ev.tick,
+          kind: 'horn' as const,
+          layer: 'piano-roll' as const,
+          prArtic: ev.articulation,
+          fromPianoRoll: true,
+          ev: {
+            tick: ev.tick,
+            dur: ev.dur,
+            midi: ev.midi,
+            vel: ev.vel,
+            inst: ev.channel,
+            artic: pianoRollArticToHornArtic(ev.articulation, ev.slideToMidi !== undefined),
+            slideToMidi: ev.slideToMidi,
+            role: 'solo',
+            bar: Math.floor(ev.tick / barLen),
+            chord: '',
+          },
+        };
+      }
+      if (ev.channel === 'keys') {
+        return {
+          tick: ev.tick,
+          kind: 'keys' as const,
+          midi: ev.midi,
+          dur: ev.dur,
+          vel: ev.vel,
+          layer: 'piano-roll' as const,
+          prArtic: ev.articulation,
+          slideToMidi: ev.slideToMidi,
+          fromPianoRoll: true,
+        };
+      }
+      if (ev.channel === 'guitar') {
+        return {
+          tick: ev.tick,
+          kind: 'guitar' as const,
+          midi: ev.midi,
+          dur: ev.dur,
+          vel: ev.vel,
+          layer: 'piano-roll' as const,
+          prArtic: ev.articulation,
+          slideToMidi: ev.slideToMidi,
+          fromPianoRoll: true,
+        };
+      }
+      return {
+        tick: ev.tick,
+        kind: 'bass' as const,
+        midi: ev.midi,
+        dur: ev.dur,
+        vel: ev.vel,
+        layer: 'piano-roll' as const,
+        artic: ev.articulation === 'accent' ? ('acento' as const) : ev.articulation === 'staccato' ? ('staccato' as const) : ('normal' as const),
+        prArtic: ev.articulation,
+        slideToMidi: ev.slideToMidi,
+        fromPianoRoll: true,
+      };
+    });
+
     const events: ClubEv[] = [
       ...drumEvents,
       ...keysComp.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'comp' as const })),
@@ -980,6 +1223,7 @@ export class JazzClubEngine {
       ...bassNotes.map(b => ({ tick: b.tick, kind: 'bass' as const, midi: b.midi, dur: b.dur, vel: b.vel, layer: 'comp' as const })),
       ...spotlightBlocks,
       ...returnCues,
+      ...pianoRollEvents,
     ].sort((a, b) => a.tick - b.tick);
 
     return { events, spt: secPerTick(this.bpm, theme.meter) };
@@ -1208,7 +1452,18 @@ export class JazzClubEngine {
 
       // ---- 1. BATERIA ----
       if (ev.kind === 'drum') {
-        if (effRoles.drums === 'MUTED' || this.bandMixer.drums.mute) return;
+        if (this.bandMixer.drums.mute) return;
+        const drumsPr = shouldUsePianoRollForChannel(theme, 'drums');
+        if (drumsPr) {
+          if (!ev.fromPianoRoll) return;
+          const jitter = humanizeMicroTimingSec('drums', at, theme.meter, {
+            isBandHit: ev.isBandHit || isDownbeat,
+            drumPiece: ev.drum,
+          });
+          playDrum(ctx, this.graph!.channels.drums.input, ev.drum, Math.max(ctx.currentTime, baseWhen + jitter), Math.min(1.15, ev.vel));
+          return;
+        }
+        if (ev.fromPianoRoll || effRoles.drums === 'MUTED') return;
         const desiredFlavor: 'jazz' | 'gospel' | 'gospel-tribal' | 'gospel-shout' =
           style === 'jazz'
             ? 'jazz'
@@ -1241,6 +1496,28 @@ export class JazzClubEngine {
       // ---- 2. TECLADO / PIANO / ÓRGÃO ----
       if (ev.kind === 'keys') {
         if (this.bandMixer.keys.mute) return;
+        const keysPr = shouldUsePianoRollForChannel(theme, 'keys');
+        if (keysPr) {
+          if (!ev.fromPianoRoll) return;
+          const gate = ev.prArtic === 'staccato' ? 0.45 : ev.prArtic === 'legato' ? 1.04 : 0.94;
+          const velBoost = ev.prArtic === 'accent' ? 1.12 : ev.prArtic === 'ghost' ? 0.45 : 1;
+          const durSec = Math.max(0.06, ev.dur * spt * gate);
+          const vel = Math.min(1, ev.vel * velBoost);
+          const midi = clampPianoRollMidi('keys', ev.midi);
+          const when = Math.max(ctx.currentTime, baseWhen);
+          if (ev.slideToMidi !== undefined && ev.slideToMidi !== midi) {
+            playPortamentoVoice(ctx, this.graph!.channels.keys.input, 'keys', midi, ev.slideToMidi, when, durSec, vel);
+          } else if (this.instConfig.keysTimbre === 'organ') {
+            playOrganNote(ctx, this.graph!.channels.keys.input, midi, when, durSec, vel, leslie);
+          } else if (this.instConfig.keysTimbre === 'epiano') {
+            playEPiano(ctx, this.graph!.channels.keys.input, midi, when, durSec, vel);
+          } else {
+            playPitched(ctx, this.graph!.channels.keys.input, 'piano', midi, when, durSec, vel * 0.72);
+          }
+          return;
+        }
+        if (ev.fromPianoRoll) return;
+
         const keysSoloing =
           spot.active &&
           ((style === 'gospel' && spot.gospelTarget === 'keys') ||
@@ -1283,7 +1560,23 @@ export class JazzClubEngine {
 
       // ---- 3. GUITARRA ----
       if (ev.kind === 'guitar') {
-        if (this.bandMixer.guitar.mute || effRoles.guitar === 'MUTED' || spot.muteHarmonyAndBass) return;
+        if (this.bandMixer.guitar.mute) return;
+        const guitarPr = shouldUsePianoRollForChannel(theme, 'guitar');
+        if (guitarPr) {
+          if (!ev.fromPianoRoll) return;
+          const gate = ev.prArtic === 'staccato' ? 0.45 : ev.prArtic === 'legato' ? 1.04 : 0.94;
+          const velBoost = ev.prArtic === 'accent' ? 1.12 : ev.prArtic === 'ghost' ? 0.45 : 1;
+          const durSec = Math.max(0.06, ev.dur * spt * gate);
+          const midi = clampPianoRollMidi('guitar', ev.midi);
+          const when = Math.max(ctx.currentTime, baseWhen);
+          if (ev.slideToMidi !== undefined && ev.slideToMidi !== midi) {
+            playPortamentoVoice(ctx, this.graph!.channels.guitar.input, 'guitar', midi, ev.slideToMidi, when, durSec, Math.min(1, ev.vel * velBoost));
+          } else {
+            playGuitarNote(ctx, this.graph!.channels.guitar.input, midi, when, durSec, Math.min(1, ev.vel * velBoost), style);
+          }
+          return;
+        }
+        if (ev.fromPianoRoll || effRoles.guitar === 'MUTED' || spot.muteHarmonyAndBass) return;
         const guitarSoloing =
           spot.active &&
           ((style === 'gospel' && spot.gospelTarget === 'guitar') ||
@@ -1305,7 +1598,27 @@ export class JazzClubEngine {
       if (ev.kind === 'horn') {
         const ch = ev.ev.inst; // 'trumpet' | 'trombone' | 'sax'
         const role = effRoles[ch];
-        if (this.bandMixer[ch].mute || role === 'MUTED') return;
+        if (this.bandMixer[ch].mute) return;
+        const hornPr = shouldUsePianoRollForChannel(theme, ch);
+        if (hornPr) {
+          if (!ev.fromPianoRoll) return;
+          const midi = clampPianoRollMidi(ch, ev.ev.midi);
+          const gate = ev.prArtic === 'legato' ? 1.04 : 1;
+          const boost = ch === 'trombone' ? 1.18 : ch === 'sax' ? 1.16 : 1.05;
+          const hornEv: HornEvent = { ...ev.ev, midi, vel: Math.min(1, ev.ev.vel * boost) };
+          const beatSec = 60 / Math.max(40, this.bpm);
+          playHornNote(
+            ctx,
+            this.graph!.channels[ch].input,
+            hornEv,
+            Math.max(ctx.currentTime, baseWhen),
+            Math.max(0.06, hornEv.dur * spt * gate),
+            this.instConfig.trumpetTimbre,
+            beatSec,
+          );
+          return;
+        }
+        if (ev.fromPianoRoll || role === 'MUTED') return;
 
         if (style === 'gospel') {
           if (ev.layer !== 'punch') return;
@@ -1362,6 +1675,24 @@ export class JazzClubEngine {
       // ---- 5. CONTRABAIXO / VIOLONCELO ----
       if (ev.kind === 'bass') {
         if (this.bandMixer.bass.mute) return;
+        const bassPr = shouldUsePianoRollForChannel(theme, 'bass');
+        if (bassPr) {
+          if (!ev.fromPianoRoll) return;
+          const gate = ev.prArtic === 'staccato' ? 0.45 : ev.prArtic === 'legato' ? 1.04 : 0.94;
+          const velBoost = ev.prArtic === 'accent' ? 1.12 : ev.prArtic === 'ghost' ? 0.45 : 1;
+          const durSec = Math.max(0.06, ev.dur * spt * gate);
+          const midi = clampPianoRollMidi('bass', ev.midi);
+          const when = Math.max(ctx.currentTime, baseWhen);
+          if (ev.slideToMidi !== undefined && ev.slideToMidi !== midi) {
+            playPortamentoVoice(ctx, this.graph!.channels.bass.input, 'bass', midi, ev.slideToMidi, when, durSec, Math.min(1, ev.vel * velBoost));
+          } else {
+            const sampleInst = this.instConfig.bassMode === 'cello' ? 'cello' : 'double-bass';
+            playPitched(ctx, this.graph!.channels.bass.input, sampleInst, midi, when, durSec, Math.min(1, ev.vel * velBoost), ev.artic ?? 'normal');
+          }
+          return;
+        }
+        if (ev.fromPianoRoll) return;
+
         const bassSoloing =
           spot.active &&
           ((style === 'gospel' && spot.gospelTarget === 'bass') ||

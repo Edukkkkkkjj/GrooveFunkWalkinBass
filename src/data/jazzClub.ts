@@ -9,6 +9,7 @@ import { Note, generateLine } from '../core/generator';
 import type { DrumHit, KeyNote } from '../core/backing';
 import type { TradingParticipant } from '../core/spotlightEngine';
 import type { BandChannelId } from '../core/instrumentEngine';
+import type { PianoRollTrackMap } from '../core/pianoRoll';
 import { midiVelToNorm } from '../core/instrumentEngine';
 import { isTrumpetScoopAllowed } from '../core/hornArticulation';
 import { resolveGuideToneStep } from '../core/melodicGrammar';
@@ -64,6 +65,8 @@ export interface JazzTheme {
   soloMap?: Record<number, TradingParticipant>;
   /** Acompanhamento personalizado por compasso (quando ausente = "Manter o básico"). */
   soloAccompMap?: Record<number, BandChannelId[]>;
+  /** Notas editadas no Piano Roll (Nível 4) por canal — têm prioridade no playback quando presentes. */
+  pianoRollNotes?: PianoRollTrackMap;
 }
 
 const M44: Meter = { num: 4, den: 4 };

@@ -67,7 +67,9 @@ import { MidiDeviceInfo, MidiKeyboardInput, isWebMidiSupported } from '../audio/
 import { MicTuner } from '../audio/tuner';
 import { BandleaderCamera } from '../audio/handGesture';
 import { JazzClubGrid } from './JazzClubGrid';
+import { JazzPianoRoll } from './JazzPianoRoll';
 import { JazzRecorder } from './JazzRecorder';
+import { clonePianoRollTrackMap } from '../core/pianoRoll';
 import { scrollScoreIntoView } from './scrollToScore';
 
 const SPEEDS = [
@@ -372,6 +374,7 @@ export function JazzClub({
       soloAccompMap: source.soloAccompMap
         ? Object.fromEntries(Object.entries(source.soloAccompMap).map(([k, v]) => [+k, [...v]]))
         : undefined,
+      pianoRollNotes: clonePianoRollTrackMap(source.pianoRollNotes),
     });
     syncEngineSnapshot();
   }
@@ -746,7 +749,7 @@ export function JazzClub({
               onClick={() => selectControlLevel(lvl)}
             >
               <strong>{info.shortTitle}</strong>
-              <small>{lvl === 4 ? 'Em breve' : info.authority === 'trading' ? 'Automático' : info.authority === 'preset' ? 'Presets' : 'Manual'}</small>
+              <small>{lvl === 4 ? 'Notas' : info.authority === 'trading' ? 'Automático' : info.authority === 'preset' ? 'Presets' : 'Manual'}</small>
             </button>
           );
         })}
@@ -1083,29 +1086,40 @@ export function JazzClub({
         )}
 
         {/* ============================================================== */}
-        {/* NÍVEL 4 · PIANO ROLL (NOTAS INDIVIDUAIS — EM BREVE)            */}
+        {/* NÍVEL 4 · PIANO ROLL INTERATIVO (ESTILO FL STUDIO)             */}
         {/* ============================================================== */}
         {controlLevel === 4 && (
-          <div className="level-panel piano-roll-placeholder">
-            <div className="card-head">
-              <div>
-                <span className="deck-kicker">Nível 4 · Próxima Etapa Dedicada</span>
-                <h3>Piano Roll — Editor de Notas Individuais</h3>
+          <>
+            {showSaveAs && (
+              <div className="panel" style={{ marginBottom: 10 }}>
+                <div className="card-head">
+                  <h4>Salvar Cópia Personalizada (preserva o tema original e salva suas notas do Piano Roll)</h4>
+                  <button onClick={() => setShowSaveAs(false)}>Cancelar</button>
+                </div>
+                <div className="row wrap">
+                  <input
+                    value={saveAsName}
+                    onChange={e => setSaveAsName(e.target.value)}
+                    placeholder="Nome do tema personalizado"
+                    style={{ minWidth: 260 }}
+                  />
+                  <button className="primary" onClick={handleSaveAsCustom}>Salvar no dispositivo</button>
+                </div>
               </div>
-              <span className="tag">Em breve</span>
-            </div>
-            <p className="hint">
-              Aqui você poderá desenhar e editar notas individuais, voicings exatos, articulações e linhas personalizadas por canal (Trompete, Trombone, Sax, Piano, Guitarra, Baixo e Bateria) com captura direta via teclado MIDI USB.
-            </p>
-            <div className="row wrap" style={{ marginTop: 10 }}>
-              <button className="primary" onClick={() => selectControlLevel(3)}>
-                Ir para o Nível 3 · Grade &amp; Solos
-              </button>
-              <button onClick={() => selectControlLevel(1)}>
-                Voltar ao Nível 1 · Passa a Bola
-              </button>
-            </div>
-          </div>
+            )}
+            <JazzPianoRoll
+              theme={activeTheme}
+              onChangeTheme={next => updateActiveTheme(next, true)}
+              playing={playing}
+              dirtyEdit={dirtyEdit}
+              onOverwriteCustom={handleOverwriteCustom}
+              onRequestSaveAs={() => {
+                setSaveAsName(`${activeTheme.title} (${activeTheme.key})`);
+                setShowSaveAs(v => !v);
+                setShowNewTheme(false);
+              }}
+            />
+          </>
         )}
 
         <p className="hint" style={{ marginTop: 12 }}>
