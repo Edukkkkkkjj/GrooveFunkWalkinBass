@@ -1,6 +1,6 @@
 // Nível 10 · Criação e improvisação. Regras verificáveis: o app confere as escolhas do aluno com os mesmos dados que toca.
 import { Lesson, Question, pick, shuffle } from './lessons';
-import { midi, scale, word } from './harmony';
+import { chordNotes, midi, scale, word } from './harmony';
 import { line, tones } from './level4';
 import { walkBar } from './level6';
 import { play, view as rview, which } from './level2';
@@ -78,11 +78,13 @@ const presetQ = (r: () => number): Question => {
   return { prompt: `Ao abrir uma música em estilo ${st}, qual linha o app sugere (e você pode trocar quando quiser)?`, options: shuffle(r, [...new Set(['raiz', 'walking', 'groove', 'inversoes', 'two'].map(id => VERSIONS.find(x => x.id === id)!.name))]), answer, retry: `Para ${st} o app sugere “${answer}”: é o ponto de partida, não uma regra.` };
 };
 
+const VOLTA3_CF = ['C3', 'G2', 'E2', 'G2']; // fundamental, 5ª, 3ª e chegada diatônica (1 tom acima de F2) — 100% dentro da receita
+
 const L1: Lesson = {
   id: '10.1', title: 'Suas próprias linhas', goal: 'escrever uma volta com as regras que você já conhece.',
   steps: [
     { kind: 'ideia', text: 'Criar é combinar o que você sabe. Receita de uma volta: FUNDAMENTAL no tempo 1, NOTAS DO ACORDE nos tempos 2 e 3, e uma nota que CHEGA ao próximo acorde (meio tom ou um tom de distância).', staff: view(line([['C', walkBar('C', 'F', 'abaixo')], ['F', [tones('F')[0]]]])), sounds: [sound('Uma volta de C para F', line([['C', walkBar('C', 'F', 'abaixo')], ['F', [tones('F')[0]]]]), 76)] },
-    { kind: 'veja', text: 'Uma mesma harmonia aceita muitas linhas. Estas três seguem a receita sobre C → F e soam diferentes.', staff: view(line([['C', walkBar('C', 'F', 'abaixo')]])), sounds: [sound('Volta 1', line([['C', walkBar('C', 'F', 'abaixo')], ['F', [tones('F')[0]]]]), 76), sound('Volta 2', line([['C', walkBar('C', 'F', 'acima')], ['F', [tones('F')[0]]]]), 76), sound('Volta 3', line([['C', walkBar('C', 'F', 'cerco')], ['F', [tones('F')[0]]]]), 76)] },
+    { kind: 'veja', text: 'Uma mesma harmonia aceita muitas linhas. Estas três seguem rigorosamente a receita sobre C → F (só notas do acorde nos tempos 2 e 3) e soam diferentes. (O cerco cromático da aula 6.5 é uma variação avançada que troca o tempo 3 por outra nota de aproximação.)', staff: view(line([['C', walkBar('C', 'F', 'abaixo')]])), sounds: [sound('Volta 1 (chegada por baixo)', line([['C', walkBar('C', 'F', 'abaixo')], ['F', [tones('F')[0]]]]), 76), sound('Volta 2 (chegada por cima)', line([['C', walkBar('C', 'F', 'acima')], ['F', [tones('F')[0]]]]), 76), sound('Volta 3 (chegada diatônica por 1 tom)', line([['C', VOLTA3_CF], ['F', [tones('F')[0]]]]), 76)] },
     { kind: 'ouça', text: 'Ouça uma linha que QUEBRA a receita (começa pela terça, tem uma nota fora do acorde e chega longe do F). Ela não é “errada” sempre, mas perde a clareza.', staff: view(line([['C', candidates('C', 'F').badAll]])), sounds: [sound('Quebra a receita', line([['C', candidates('C', 'F').badAll], ['F', [tones('F')[0]]]]), 76)] },
     { kind: 'experimente', text: 'Na volta de C para F, a chegada pode ser o Mi (meio tom abaixo do Fá). Clique nele (qualquer oitava).', find: { where: 'braço', note: shift(tones('F')[0], -1), anyOctave: true } },
   ],
@@ -104,11 +106,18 @@ const L2: Lesson = {
   quiz: r => (r() < 0.6 ? syncQ(r) : which(r, RHYTHMS)),
 };
 
+const ANTICIPATED_CF = [
+  { t: chordNotes('C'), b: ['C3'], label: 'C · Dó', tf: 'w' as const, bf: 'q' as const, at: 0, dur: 1 },
+  { b: ['E2'], label: 'Mi', bf: 'q' as const, at: 1, dur: 1 },
+  { b: ['G2'], label: 'Sol', bf: 'q' as const, at: 2, dur: 1 },
+  { t: chordNotes('F'), b: ['F2'], label: 'F (no “e” do 4 → ligado ao 1)', bar: true, tf: 'h' as const, bf: 'h' as const, at: 3.5, dur: 1.5 },
+];
+
 const L3: Lesson = {
   id: '10.3', title: 'Antecipações na prática', goal: 'usar a antecipação para empurrar uma linha criada por você.',
   steps: [
     { kind: 'ideia', text: 'Você já conhece a antecipação (aula 5.2). Na criação, ela é uma ferramenta: antecipe SÓ os acordes que quiser destacar, geralmente os de chegada.', staff: rview('q q q er e~ | h q q', 4), sounds: [play('q q q er e~ | h q q', 4, 76, 'Com antecipação'), play('q q q qr | h q q', 4, 76, 'Sem')] },
-    { kind: 'veja', text: 'Na escolha das notas, a antecipação usa a fundamental do acorde novo (Fá) chegando antes do compasso seguinte. Abaixo, o Fá já aparece no fim do compasso de C (no ritmo real, entra no “e” do 4 ligado ao tempo 1).', staff: view(line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0]]]])), sounds: [sound('Chegada antecipada de Fá', line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0]]]]), 76)] },
+    { kind: 'veja', text: 'Na escolha das notas, a antecipação usa a fundamental do acorde novo (Fá) entrando meio tempo antes — no “e” do tempo 4 — e ficando ligada pelo tempo 1 do compasso seguinte, sem atacar de novo.', staff: view(ANTICIPATED_CF), sounds: [sound('Chegada antecipada de Fá (no “e” do 4)', ANTICIPATED_CF, 76)] },
     { kind: 'ouça', text: 'Use com moderação: se toda volta antecipa, ninguém sente o empurrão. Ouça uma volta com e outra sem.', staff: rview('q q q er e~ | h q q', 4), sounds: [play('q q q er e~ | h q q', 4, 84, 'Antecipa'), play('q q q q | h q q', 4, 84, 'Não antecipa')] },
     { kind: 'experimente', text: 'Toque a volta com antecipação.', staff: rview('q q q er e~ | h q q', 4), tap: { bpm: 60, beats: 6, rhythm: 'q q q er e~ | h q q' } },
   ],
@@ -125,7 +134,7 @@ const L3: Lesson = {
 const L4: Lesson = {
   id: '10.4', title: 'Frases: pergunta e resposta', goal: 'montar frases de dois compassos que fazem uma pergunta e a respondem.',
   steps: [
-    { kind: 'ideia', text: 'Uma FRASE tem começo, meio e fim. Terminar numa nota que NÃO é a fundamental deixa a frase ABERTA, como uma pergunta; terminar na fundamental a FECHA, como uma resposta.', staff: view(line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0], tones('F')[1], tones('F')[2], tones('F')[1]]]])), sounds: [sound('Aberta (termina na terça)', line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0], tones('F')[1], tones('F')[2], tones('F')[1]]]]), 80)] },
+    { kind: 'ideia', text: 'Uma FRASE tem começo, meio e fim. Como ponto de partida didático (exercício simplificado), terminar numa nota que NÃO é a fundamental deixa a frase ABERTA, como uma pergunta; terminar na fundamental a FECHA, como uma resposta. Na música real, a harmonia e a cadência também moldam essa sensação.', staff: view(line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0], tones('F')[1], tones('F')[2], tones('F')[1]]]])), sounds: [sound('Aberta (termina na terça)', line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0], tones('F')[1], tones('F')[2], tones('F')[1]]]]), 80)] },
     { kind: 'veja', text: 'A mesma frase com a última nota trocada pela fundamental: agora é uma resposta.', staff: view(line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0], tones('F')[1], tones('F')[2], tones('F')[0]]]])), sounds: [sound('Fechada (termina na fundamental)', line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]], ['F', [tones('F')[0], tones('F')[1], tones('F')[2], tones('F')[0]]]]), 80)] },
     { kind: 'ouça', text: 'Num trecho de oito compassos, o primeiro grupo de quatro costuma ABRIR e o segundo FECHAR: pergunta e resposta.', staff: view(line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('F')[0]]]])), sounds: [sound('Pergunta', line([['C', [tones('C')[0], tones('C')[1], tones('C')[2], tones('G')[0]]], ['G', [tones('G')[0], tones('G')[1], tones('G')[2], tones('G')[1]]]]), 80), sound('Resposta', line([['G', [tones('G')[0], tones('G')[1], tones('G')[2], tones('C')[0]]], ['C', [tones('C')[0]]]]), 80)] },
     { kind: 'experimente', text: 'Para FECHAR uma frase em C, a última nota é a fundamental. Clique nela (Dó, qualquer oitava).', find: { where: 'braço', note: 'C3', anyOctave: true } },

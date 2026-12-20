@@ -106,6 +106,7 @@ export function JazzPianoRoll({
   const [pxPerBeat, setPxPerBeat] = useState<number>(52);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [slideMode, setSlideMode] = useState<boolean>(false);
+  const [followPlayhead, setFollowPlayhead] = useState<boolean>(true);
   const [hoverMidi, setHoverMidi] = useState<number | null>(null);
   const [playheadBeat, setPlayheadBeat] = useState<number | null>(null);
 
@@ -113,6 +114,14 @@ export function JazzPianoRoll({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const dragRef = useRef<DragSession | null>(null);
+  const pendingTapRef = useRef<{
+    pointerId: number;
+    clientX: number;
+    clientY: number;
+    cell: { snappedBeat: number; midi: number };
+    cancelled: boolean;
+  } | null>(null);
+  const programmaticScrollRef = useRef<boolean>(false);
   const notesRef = useRef<PianoRollNote[]>([]);
   const themeRef = useRef<JazzTheme>(theme);
   themeRef.current = theme;
@@ -174,6 +183,25 @@ export function JazzPianoRoll({
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [playing]);
+
+  // Acompanhamento automático do cursor (`Follow Playhead`) durante o playback
+  useEffect(() => {
+    if (!followPlayhead || playheadBeat === null) return;
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const cursorX = playheadBeat * pxPerBeat;
+    const visibleWidth = Math.max(120, scroller.clientWidth - KEY_WIDTH);
+    const leftEdge = scroller.scrollLeft;
+    const rightEdge = leftEdge + visibleWidth;
+    if (cursorX < leftEdge + 24 || cursorX > rightEdge - Math.min(120, visibleWidth * 0.25)) {
+      const target = Math.max(0, cursorX - visibleWidth * 0.2);
+      programmaticScrollRef.current = true;
+      scroller.scrollLeft = target;
+      requestAnimationFrame(() => {
+        programmaticScrollRef.current = false;
+      });
+    }
+  }, [followPlayhead, playheadBeat, pxPerBeat]);
 
   const commitChannelNotes = useCallback(
     (nextNotes: PianoRollNote[]) => {
@@ -279,6 +307,31 @@ export function JazzPianoRoll({
     const cell = pointerToCell(e.clientX, e.clientY);
     if (!cell) return;
 
+    // Aguarda pointerup com deslocamento < 8 px para distinguir toque curto de rolagem touch na grade!
+    pendingTapRef.current = {
+      pointerId: e.pointerId,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      cell: { snappedBeat: cell.snappedBeat, midi: cell.midi },
+      cancelled: false,
+    };
+  }
+
+  function handleGridPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const tap = pendingTapRef.current;
+    if (!tap || tap.pointerId !== e.pointerId || tap.cancelled) return;
+    if (Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) >= 8) {
+      tap.cancelled = true;
+    }
+  }
+
+  function handleGridPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    const tap = pendingTapRef.current;
+    pendingTapRef.current = null;
+    if (!tap || tap.pointerId !== e.pointerId || tap.cancelled) return;
+    if (Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) >= 8) return;
+
+    const { cell } = tap;
     // Se o Modo Slide estiver ativo com uma nota selecionada, define o alvo `slideToMidi`!
     if (slideMode && selectedNote && channel !== 'drums') {
       const nextNotes = updatePianoRollNote(notes, selectedNote.id, { slideToMidi: cell.midi }, totalBeats);
@@ -289,7 +342,7 @@ export function JazzPianoRoll({
       return;
     }
 
-    // Cria nova nota na célula vazia clicada com preview sonoro imediato
+    // Cria nova nota na célula vazia clicada/tocada com preview sonoro imediato
     const defaultVel = channel === 'drums' ? 92 : 96;
     const { notes: nextNotes, created } = addPianoRollNote(
       notes,
@@ -507,6 +560,14 @@ export function JazzPianoRoll({
               ◢ {slideMode ? 'Clique no destino do Slide…' : 'Slide'}
             </button>
           )}
+
+          <button
+            className={followPlayhead ? 'active' : ''}
+            title="Rolar automaticamente acompanhando o cursor laranja durante o playback"
+            onClick={() => setFollowPlayhead(v => !v)}
+          >
+            {followPlayhead ? '✓ Seguir cursor' : 'Seguir cursor'}
+          </button>
         </div>
 
         <span className="tag">
@@ -619,7 +680,15 @@ export function JazzPianoRoll({
       )}
 
       {/* ÁREA ROLÁVEL DO PIANO ROLL (TECLAS LATERAIS + GRADE + NOTAS + SLIDES SVG + CURSOR) */}
-      <div className="pr-viewport" ref={scrollRef}>
+      <div
+        className="pr-viewport"
+        ref={scrollRef}
+        onScroll={() => {
+          if (!programmaticScrollRef.current && playing && followPlayhead) {
+            setFollowPlayhead(false);
+          }
+        }}
+      >
         <div className="pr-canvas-wrap" style={{ width: KEY_WIDTH + totalWidth }}>
           {/* CABEÇALHO DE COMPASSOS E ACORDES */}
           <div className="pr-header-row" style={{ height: HEADER_HEIGHT }}>
@@ -689,6 +758,9 @@ export function JazzPianoRoll({
                 '--snap-px': `${Math.max(8, snap * pxPerBeat)}px`,
               } as React.CSSProperties}
               onPointerDown={handleGridPointerDown}
+              onPointerMove={handleGridPointerMove}
+              onPointerUp={handleGridPointerUp}
+              onPointerCancel={() => { pendingTapRef.current = null; }}
             >
               {/* FAIXAS HORIZONTAIS (TECLAS PRETAS / FORA DE TESSITURA) */}
               {rows.map((r, idx) => (

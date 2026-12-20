@@ -109,9 +109,16 @@ function rootNote(ctx: Ctx, seg: Segment, tick: number, dur: number, artic: Arti
 function toneNote(ctx: Ctx, seg: Segment, degree: Degree, tick: number, dur: number, why: string, artic: Artic = 'normal', vel = 0.75, up = true) {
   const s = chordTone(seg.chord, degree);
   const root = rootOf(ctx, seg);
-  // acima da fundamental, mas sem saltar mais que o necessário a partir da nota anterior
-  const target = up ? (ctx.prevMidi < 0 ? root + 4 : Math.max(root + 1, Math.min(ctx.prevMidi + 2, root + 9))) : ctx.prevMidi;
-  const midi = nearest(pcOf(s), target, up ? root : CELLO_MIN, up ? Math.min(root + 11, 60) : 55);
+  // Mantém condução próxima (evita saltos > 8ª ao transitar para raízes graves do compasso seguinte)
+  const anchor = ctx.prevMidi < 0 ? root + 4 : ctx.prevMidi;
+  const lo = up ? Math.max(CELLO_MIN, root - 5) : CELLO_MIN;
+  const hi = up ? Math.min(root + 9, 53) : 53;
+  const target = up ? Math.max(root, Math.min(anchor + 2, root + 7)) : anchor;
+  let midi = nearest(pcOf(s), target, lo, hi);
+  if (ctx.prevMidi >= 0 && Math.abs(midi - ctx.prevMidi) > 12) {
+    const closer = nearest(pcOf(s), ctx.prevMidi, CELLO_MIN, 55);
+    if (Math.abs(closer - ctx.prevMidi) < Math.abs(midi - ctx.prevMidi)) midi = closer;
+  }
   push(ctx, seg, tick, dur, midi, s, DEGREE_NAME[degree], `${spelledName(s)} é a ${DEGREE_NAME[degree]} de ${seg.symbol}. ${why}`, artic, vel);
 }
 
@@ -171,6 +178,9 @@ function walking(ctx: Ctx, seg: Segment, next: Segment, o: GenOptions, rand: () 
     if (ctx.prevMidi <= 39) direction = 1;
     const strong = i % 2 === 0;
     const reach = i === n - 2 ? rootOf(ctx, next) : null; // o penúltimo tempo não se afasta demais do alvo
+    if (reach !== null && Math.abs(ctx.prevMidi - reach) > 6) {
+      direction = reach > ctx.prevMidi ? 1 : -1;
+    }
     const all = pool
       .filter(p => !strong || p.degree)
       .map(p => ({ ...p, midi: nearest(pcOf(p.s), ctx.prevMidi + 3 * direction) }))
@@ -205,12 +215,13 @@ const COMPOUND_CELLS: Cell[][] = [
   [[0, 2, 'R'], [4, 2, '5'], [6, 4, 'R']],
 ];
 
-function groove(ctx: Ctx, seg: Segment, o: GenOptions, rand: () => number, cells: Cell[][]) {
+function groove(ctx: Ctx, seg: Segment, next: Segment, o: GenOptions, rand: () => number, cells: Cell[][]) {
   const s16 = PPQ / 4;
   const compound = beatTicks(o.meter) === PPQ * 1.5;
   const windowTicks = compound ? PPQ * 3 : 8 * s16; // em 6/8 a célula cobre dois pulsos pontuados
   const pool = compound ? COMPOUND_CELLS : cells;
   const cell = pool[Math.floor(rand() * pool.length)];
+  const nextRoot = rootOf(ctx, next);
   for (let w = seg.start; w < seg.end; w += windowTicks) {
     for (const [pos, len, kind] of cell) {
       const tick = w + pos * s16;
@@ -221,8 +232,14 @@ function groove(ctx: Ctx, seg: Segment, o: GenOptions, rand: () => number, cells
       else if (kind === 'x') push(ctx, seg, tick, s16, ctx.prevMidi < 0 ? rootOf(ctx, seg) : ctx.prevMidi, ctx.prevSpelled ?? bassSpelled(seg.chord), 'ghost note', `Ghost note (${where}): encoste a mão esquerda na corda sem apertar e faça pizzicato leve. É percussão, não altura; ela mantém a semicolcheia viva.`, 'ghost', 0.35);
       else if (kind === '8') {
         const base = rootOf(ctx, seg);
-        const midi = playable(base + 12) ? base + 12 : base;
-        push(ctx, seg, tick, dur, midi, bassSpelled(seg.chord), 'oitava', `Oitava da fundamental (${where}): muda a cor e o registro sem mudar a harmonia.`, 'staccato', 0.78);
+        const isLastWindow = w + windowTicks >= seg.end;
+        const safeIntoNext = !isLastWindow || Math.abs((base + 12) - nextRoot) <= 12;
+        // Só usa oitava acima quando fica confortável (<= E3 = 52) e não cria salto > 8ª para o próximo acorde
+        if (playable(base + 12) && base + 12 <= 52 && safeIntoNext) {
+          push(ctx, seg, tick, dur, base + 12, bassSpelled(seg.chord), 'oitava', `Oitava da fundamental (${where}): muda a cor e o registro sem mudar a harmonia.`, 'staccato', 0.78);
+        } else {
+          toneNote(ctx, seg, fifth(seg.chord), tick, dur, `Quinta no registro confortável (${where}): mantém a linha próxima sem salto excessivo.`, 'staccato', 0.76, false);
+        }
       } else {
         const d = kind === '5' ? fifth(seg.chord) : seventhOrSixth(seg.chord) ?? fifth(seg.chord);
         toneNote(ctx, seg, d, tick, dur, `Cai fora do tempo (${where}): é a síncopa que dá balanço. Deixe o silêncio antes dela bem limpo.`, 'staccato', 0.72);
@@ -374,8 +391,8 @@ export function generateLine(segs: Segment[], o: GenOptions): Note[] {
         push(ctx, seg, seg.start, len, p.midi, p.s, inv, `${spelledName(p.s)} é a ${DEGREE_NAME[p.d]} de ${seg.symbol} (${inv}). Foi escolhida por estar a ${Math.abs(p.midi - ctx.prevMidi)} semitom(ns) da nota anterior: o baixo anda pouco e soa como melodia.`);
         break;
       }
-      case 'groove': groove(ctx, seg, o, rand, GROOVE_CELLS); break;
-      case 'ghost': groove(ctx, seg, o, rand, GHOST_CELLS); break;
+      case 'groove': groove(ctx, seg, next, o, rand, GROOVE_CELLS); break;
+      case 'ghost': groove(ctx, seg, next, o, rand, GHOST_CELLS); break;
       case 'licks': {
         rootNote(ctx, seg, seg.start, Math.min(beat, len), 'acento');
         if (beats >= 4 && next.symbol !== seg.symbol) {

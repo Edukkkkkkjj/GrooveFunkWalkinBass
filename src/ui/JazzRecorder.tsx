@@ -162,9 +162,8 @@ export function JazzRecorder({
       manualLatencyMs: clampLatencyMs(manualLatencyMs),
       savedLocally: true,
     };
-    if (!canAutoSaveLocally(consentStatus)) {
-      onRequestConsent?.();
-    }
+    // Salvar manualmente UM take específico NÃO altera o consentimento global (se estiver `denied`, continua `denied`!)
+    void onRequestConsent;
     try {
       if (activeTake.savedLocally) {
         await renameRecordedTake(activeTake.id, updatedTake.name);
@@ -172,7 +171,11 @@ export function JazzRecorder({
       await saveRecordedTake(updatedTake);
       setActiveTake(updatedTake);
       setSavedTakes(await listRecordedTakes());
-      setStatusMsg(`✓ "${updatedTake.name}" salvo localmente no IndexedDB.`);
+      setStatusMsg(
+        canAutoSaveLocally(consentStatus)
+          ? `✓ "${updatedTake.name}" salvo localmente no IndexedDB.`
+          : `✓ Somente "${updatedTake.name}" foi salvo localmente no IndexedDB (salvamento automático continua desativado).`,
+      );
     } catch {
       setRecError('Não foi possível salvar no IndexedDB deste navegador.');
     }

@@ -8,7 +8,7 @@ import { BebopLab } from './BebopLab';
 import { PitchTuner } from './PitchTuner';
 import { CelloHandOutline } from './CelloHandOutline';
 import { BASES, Base, EXERCISES, Exercise, LICKS, MODULE_1, PHASES, SAFETY } from '../data/bases';
-import { Project, fromBase, fromBasePreset, recFor, recForGenre } from '../core/project';
+import { Project, buildRecordingAlignment, fromBase, fromBasePreset, recFor, recForGenre } from '../core/project';
 import { engine, Ev, metronomeEvents } from '../audio/engine';
 import { Fingerboard } from './Fingerboard';
 import { Progress, backup, deleteAudio, download, emptyProgress, loadProgress, deleteProject, loadProjects, putAudio, resetLearningProgress, saveProject, restore, saveProgress } from './store';
@@ -16,7 +16,7 @@ import { Progress, backup, deleteAudio, download, emptyProgress, loadProgress, d
 export interface CatalogItem {
   id: string; title: string; author: string; genre: string; pageUrl: string; license: string; licenseUrl: string;
   file: string; checkedAt: string; attribution: string; bassPresent: string; notes?: string;
-  analysis?: { bpm: number; bpmConfidence: string; key: string; keyConfidence: number; firstBeatSec: number; durationSec: number; bars: number; beats?: number[]; constantTempo?: boolean; chords: { bar: number; symbol: string; confidence: number }[] } | null;
+  analysis?: { bpm: number; bpmConfidence: string; key: string; keyConfidence: number; firstBeatSec: number; durationSec: number; bars: number; meter?: { num: number; den: number }; beats?: number[]; constantTempo?: boolean; chords: { bar: number; time?: number; symbol: string; confidence: number | string }[] } | null;
 }
 
 export interface DrumLoop { id: string; title: string; author: string; style: string; bpm: number; bars: number; file: string; license: string; licenseUrl: string; attribution: string; pageUrl: string; checkedAt: string; matchesBases: string[]; notes: string }
@@ -274,7 +274,9 @@ export function Technique() {
     setPlaying(true);
   }
   const log = (clean: boolean) => {
-    const next: Progress = { ...prog, reps: prog.reps + 1, lastBpm: bpm, maxBpm: clean ? Math.max(prog.maxBpm, bpm) : prog.maxBpm, log: [...prog.log, { date: new Date().toISOString().slice(0, 10), phase: 0, bpm, clean }] };
+    const safeBpm = Math.max(30, Math.min(240, Math.round(bpm || sel.bpm)));
+    if (safeBpm !== bpm) setBpm(safeBpm);
+    const next: Progress = { ...prog, reps: prog.reps + 1, lastBpm: safeBpm, maxBpm: clean ? Math.max(prog.maxBpm, safeBpm) : prog.maxBpm, log: [...prog.log, { date: new Date().toISOString().slice(0, 10), phase: 0, bpm: safeBpm, clean }] };
     setProg(next); saveProgress(key, next);
   };
   const hand = frameHand(sel.pattern.map(m => chooseFingering(m)!));
@@ -350,14 +352,33 @@ export function Library({ open }: { open: Open }) {
   useEffect(() => { fetch(`${import.meta.env.BASE_URL}library/metadata/catalog.json`).then(r => r.json()).then(d => { setCatalog(d.items); setLoops(d.drumLoops ?? []); }).catch(() => setCatalog([])); }, []);
   const openRecording = (it: CatalogItem) => {
     const a = it.analysis;
-    const meter = { num: 4, den: 4 };
     const saved = loadProjects()['pb-' + it.id];
     if (saved) return open(saved);
-    // trecho inicial: faixas longas teriam centenas de compassos
-    const bars = Math.max(4, Math.min(32, a?.bars ?? 16));
-    // acordes estimados entram como rascunho; o usuário corrige na grade
-    const chords = a?.chords.length ? a.chords.filter(c => c.bar <= bars).map(c => ({ tick: (c.bar - 1) * PPQ * 4, symbol: c.symbol })).filter((c, i, l) => i === 0 || c.symbol !== l[i - 1].symbol) : [{ tick: 0, symbol: 'C' }];
-    open({ ...fromBase(MODULE_1), ...(rg => ({ style: rg.style, version: rg.version, swing: 0.5, rec: rg }))(recForGenre(it.genre)), id: 'pb-' + it.id, baseId: 'pb-' + it.id, title: `${it.title} — ${it.author} (acordes a conferir)`, key: a?.key ?? 'C', meter, bars, chords, bpm: Math.round(a?.bpm ?? 90), recording: { source: 'biblioteca', ref: it.file, name: it.title, baseBpm: a?.bpm ?? 90, offsetSec: a?.firstBeatSec ?? 0, beats: a?.constantTempo ? undefined : a?.beats } });
+    const aligned = buildRecordingAlignment({ title: it.title, analysis: it.analysis ?? undefined });
+    open({
+      ...fromBase(MODULE_1),
+      ...(rg => ({ style: rg.style, version: rg.version, swing: rg.style === 'swing' ? 0.62 : 0.5, rec: rg }))(recForGenre(it.genre)),
+      id: 'pb-' + it.id,
+      baseId: 'pb-' + it.id,
+      title: `${it.title} — ${it.author} (acordes a conferir)`,
+      key: aligned.key,
+      meter: aligned.meter,
+      bars: aligned.bars,
+      chords: aligned.chords,
+      bpm: Math.round(a?.bpm ?? 90),
+      recording: {
+        source: 'biblioteca',
+        ref: it.file,
+        name: it.title,
+        baseBpm: a?.bpm ?? 90,
+        offsetSec: a?.firstBeatSec ?? 0,
+        beats: a?.constantTempo ? undefined : a?.beats,
+        originalKey: aligned.key,
+        keyConfidence: a?.keyConfidence,
+        constantTempo: a?.constantTempo,
+        lowConfidenceBars: aligned.lowConfidenceBars,
+      },
+    });
   };
   const shownMine = mine.filter(p => matchesQuery(q, p.title, p.key, p.style));
   const shownLoops = loops.filter(l => matchesQuery(q, l.title, l.author, l.style, 'bateria loop'));
@@ -395,7 +416,15 @@ export function Library({ open }: { open: Open }) {
       {catalog === null ? <p>Carregando…</p> : !catalog.length ? <p>Nenhuma gravação no catálogo ainda. Rode <code>npm run playbacks:baixar</code>.</p> : catalog.filter(it => matchesQuery(q, it.title, it.author, it.genre, it.analysis?.key)).map(it => (
         <div className="card" key={it.id}>
           <b>{it.title}</b> — {it.author} <span className="tag">{it.genre}</span> <span className="tag">{it.license}</span>
-          <p className="hint">Baixo presente: {it.bassPresent} · verificado em {it.checkedAt} · <a href={it.pageUrl} target="_blank" rel="noreferrer">página original</a> · <a href={it.licenseUrl} target="_blank" rel="noreferrer">licença</a><br />Atribuição: {it.attribution}{it.notes ? <><br />{it.notes}</> : null}</p>
+          <p className="hint">Baixo presente: {it.bassPresent} · verificado em {it.checkedAt}</p>
+          <details className="attr-details">
+            <summary>Ver créditos e licença ({it.license})</summary>
+            <p className="hint">
+              <a href={it.pageUrl} target="_blank" rel="noreferrer">página original</a> · <a href={it.licenseUrl} target="_blank" rel="noreferrer">licença</a>
+              <br />Atribuição: {it.attribution}
+              {it.notes ? <><br />{it.notes}</> : null}
+            </p>
+          </details>
           {it.analysis && !it.analysis.constantTempo && <p className="warn">⚠ Andamento variável: não use para treinar pulso constante.</p>}
           {it.analysis && <p className="hint">Estimativa automática: {it.analysis.constantTempo ? `${it.analysis.bpm} BPM, constante` : 'BPM variável'}, tom {it.analysis.key} (confiança {it.analysis.keyConfidence}). Pode estar errada.</p>}
           <p><RecTag rec={recForGenre(it.genre)} /></p>
@@ -409,7 +438,14 @@ export function Library({ open }: { open: Open }) {
           <div className="cards">{shownLoops.map(l => (
             <div className="card" key={l.id}>
               <b>{l.title}</b> — {l.author} <span className="tag">{l.style}</span> <span className="tag">{l.license}</span>
-              <p className="hint">{l.bpm} BPM · {l.bars} compassos · verificado em {l.checkedAt} · <a href={l.pageUrl} target="_blank" rel="noreferrer">página original</a> · <a href={l.licenseUrl} target="_blank" rel="noreferrer">licença</a><br />Atribuição: {l.attribution}{l.matchesBases.length ? <><br />Combina com as bases: {l.matchesBases.join(', ')}</> : null}</p>
+              <p className="hint">{l.bpm} BPM · {l.bars} compassos · verificado em {l.checkedAt}{l.matchesBases.length ? ` · combina com: ${l.matchesBases.join(', ')}` : ''}</p>
+              <details className="attr-details">
+                <summary>Ver créditos e licença ({l.license})</summary>
+                <p className="hint">
+                  <a href={l.pageUrl} target="_blank" rel="noreferrer">página original</a> · <a href={l.licenseUrl} target="_blank" rel="noreferrer">licença</a>
+                  <br />Atribuição: {l.attribution}
+                </p>
+              </details>
               <audio controls loop preload="none" src={`${import.meta.env.BASE_URL}library/${l.file}`} style={{ width: '100%' }} />
             </div>
           ))}</div>
@@ -698,6 +734,20 @@ export function Settings({
                     return;
                   }
                   const summary = applyExportBundleToStorage(parsed.bundle, { consentStatus });
+                  if (parsed.bundle.scope === 'piano_roll' && !summary.appliedPianoRollTheme) {
+                    setMsg('⚠ Não foi possível aplicar o canal do Piano Roll no tema correspondente.');
+                    return;
+                  }
+                  if (summary.appliedPianoRollTheme?.pianoRollNotes) {
+                    const activeTheme = jazzEngine.getTheme();
+                    if (
+                      activeTheme &&
+                      (activeTheme.id === summary.appliedPianoRollTheme.id ||
+                        activeTheme.id === summary.pianoRollChannel?.themeId)
+                    ) {
+                      jazzEngine.updateThemeLive(summary.appliedPianoRollTheme);
+                    }
+                  }
                   if (summary.spotlightConfig) {
                     jazzEngine.setJazzTradingOrder(summary.spotlightConfig.order);
                     jazzEngine.setJazzBlockBars(summary.spotlightConfig.barsPerTurn);

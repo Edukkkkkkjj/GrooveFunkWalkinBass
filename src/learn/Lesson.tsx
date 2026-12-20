@@ -35,20 +35,26 @@ function useSound(inst: Inst = 'cello') {
     setPlaying(sounds[0].label);
     const first = sounds[0];
     if (first.columns) {
-      // harmonia: cada coluna soa junta (piano no acorde, violoncelo no baixo); se houver vários trechos, toca em sequência
-      const colItems: { sound: Sound; col: NonNullable<Sound['columns']>[number]; i: number; at: number; beat: number }[] = [];
+      // harmonia: cada coluna soa junta (piano no acorde, violoncelo no baixo); aceita `at` e `dur` em tempos para antecipações ligadas
+      const colItems: { sound: Sound; col: NonNullable<Sound['columns']>[number]; i: number; at: number; beat: number; durSec: number }[] = [];
       let cursor = 0;
       sounds.forEach((s, si) => {
         const beat = 60 / (s.bpm ?? 96);
+        const baseCursor = cursor;
+        let soundEnd = baseCursor;
         (s.columns ?? []).forEach((col, i) => {
-          colItems.push({ sound: s, col, i, at: cursor, beat });
-          cursor += beat;
+          const startSec = col.at !== undefined ? baseCursor + col.at * beat : cursor;
+          const durSec = (col.dur ?? 1) * beat;
+          colItems.push({ sound: s, col, i, at: startSec, beat, durSec });
+          cursor = Math.max(cursor, startSec + durSec);
+          soundEnd = Math.max(soundEnd, startSec + durSec);
         });
+        cursor = soundEnd;
         if (si + 1 < sounds.length) cursor += beat;
       });
       const t0 = await engine.playTimed(colItems.flatMap(it => [
-        ...(it.col.t ?? []).map(n => ({ midi: midi(n), at: it.at, dur: it.beat * 0.95 * (it.col.tf === 'w' ? 4 : it.col.tf === 'h' ? 2 : 1), inst: 'piano' as const })),
-        ...(it.col.b ?? []).map(n => ({ midi: midi(n), at: it.at, dur: it.beat * 0.95, inst: 'cello' as const })),
+        ...(it.col.t ?? []).map(n => ({ midi: midi(n), at: it.at, dur: it.col.dur !== undefined ? it.durSec * 0.96 : it.beat * 0.95 * (it.col.tf === 'w' ? 4 : it.col.tf === 'h' ? 2 : 1), inst: 'piano' as const })),
+        ...(it.col.b ?? []).map(n => ({ midi: midi(n), at: it.at, dur: it.col.dur !== undefined ? it.durSec * 0.96 : it.beat * 0.95, inst: 'cello' as const })),
       ]));
       if (t0 === null || mine !== turn.current) return [];
       const starts = colItems.map(it => t0 + it.at);
@@ -210,10 +216,10 @@ function Tap({ bpm: baseBpm, beats, rhythm, time, onDone }: { bpm: number; beats
           <div className="row center">
             {rhythm && <button className={listening ? 'playing' : ''} onClick={() => void listen()}>♪ Ouvir o solfejo antes</button>}
             <label>Andamento <select aria-label="Andamento" value={speed} onChange={e => setSpeed(+e.target.value)}>{SPEEDS.map(x => <option key={x.f} value={x.f}>{x.label}</option>)}</select></label>
-            <button key="start" className="primary" onClick={() => void start()}>▶ Começar ({bpm} BPM)</button>
+            <button key="start" className="primary" onClick={() => void start()}>▶ Começar ({bar.compound ? `♩. = ${Math.round(bpm / bar.pulse)} BPM` : `♩ = ${bpm} BPM`})</button>
           </div>
         )}
-      <p className="hint">O clique mais forte marca o tempo 1{bar.compound ? '; em compasso composto, cada clique vale três colcheias' : ''}.</p>
+      <p className="hint">O clique mais forte marca o tempo 1{bar.compound ? `; em compasso composto, cada clique vale uma semínima pontuada (três colcheias · ♩. = ${Math.round(bpm / bar.pulse)} BPM)` : ` (♩ = ${bpm} BPM)`}.</p>
       <p className="hint">Primeiro vem um compasso de preparo. Use fones com fio ou o alto-falante: fones Bluetooth atrasam o som.</p>
     </div>
   );

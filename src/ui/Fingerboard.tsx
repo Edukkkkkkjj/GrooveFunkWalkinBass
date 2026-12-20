@@ -34,6 +34,7 @@ export function Fingerboard({ active, next, onPick, color, hideNames, maxOffset 
               if (naturalsOnly && !NATURAL.includes(midi % 12) && !on && !soon) return null;
               return (
                 <g key={o} className="dot" data-midi={midi} onClick={() => onPick?.(midi)}>
+                  <circle cx={x} cy={y(o)} r="16" className="dot-hit" />
                   <circle cx={x} cy={y(o)} r="11" className={on ? 'on' : soon ? 'soon' : ''} style={on && color ? { fill: color, stroke: color } : undefined} />
                   <text x={x} y={y(o) + 3.5} textAnchor="middle">{on ? active!.finger : hideNames ? '' : pitchName(midi, spellPc(midi, flats)).replace(/\d/, '')}</text>
                 </g>

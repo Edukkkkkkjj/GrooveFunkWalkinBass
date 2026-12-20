@@ -1,12 +1,40 @@
 // Modelo do projeto (eventos musicais estruturados) e montagem da música.
-import { ChordEvent, Meter, barTicks, parseKey, segments, transposeChord } from './music';
+import {
+  ChordEvent,
+  Meter,
+  PPQ,
+  barTicks,
+  beatTicks,
+  mod,
+  parseChord,
+  parseKey,
+  pcOf,
+  prefersFlats,
+  segments,
+  spellPc,
+  transposeChord,
+} from './music';
 import { CallResponseMode, GenOptions, Note, VersionId, generateLine, isStudentTurn } from './generator';
-import { frameHand } from './cello';
+import { CELLO_MAX, CELLO_MIN, chooseFingering, frameHand } from './cello';
 import { Style, drums, keys } from './backing';
 import { Base, chartOf } from '../data/bases';
 import { Ev, Song, metronomeEvents } from '../audio/engine';
 
-export interface RecordingRef { source: 'biblioteca' | 'arquivo'; ref: string; name: string; baseBpm: number; offsetSec: number; beats?: number[]; shiftBeats?: number }
+export interface RecordingRef {
+  source: 'biblioteca' | 'arquivo';
+  ref: string;
+  name: string;
+  baseBpm: number;
+  offsetSec: number;
+  beats?: number[];
+  shiftBeats?: number;
+  /** Tom original da gravação (usado para avisar o aluno se a grade for transposta). */
+  originalKey?: string;
+  /** Confiança estimada de tom/acordes vinda do catálogo. */
+  keyConfidence?: number;
+  constantTempo?: boolean;
+  lowConfidenceBars?: number[];
+}
 
 export interface Project {
   id: string; title: string; baseId: string;
@@ -26,6 +54,8 @@ export interface Project {
   mine?: boolean;
   /** Modo de prática ao vivo quando version === 'chamada'. */
   callMode?: CallResponseMode;
+  /** Entrada gradual (bateria/teclado entram suavemente nos primeiros compassos) vs todos juntos no tempo 1. */
+  introMode?: 'direto' | 'gradual';
 }
 
 export function fromBase(base: Base): Project {
@@ -64,7 +94,11 @@ export function recFor(base: Base): Project['rec'] {
   const p = presetFor(base);
   return { style: p.style, version: p.version as VersionId, why: `${base.genre}, nível ${base.level}, ${base.bpm} BPM: levada ${p.style} com a linha mais natural para o estilo` };
 }
-export const fromBasePreset = (base: Base): Project => (base.genre === 'Módulos' ? fromBase(base) : { ...fromBase(base), ...presetFor(base), rec: recFor(base) });
+export const fromBasePreset = (base: Base): Project => {
+  const baseProj = fromBase(base);
+  if (base.genre === 'Módulos') return baseProj;
+  return { ...baseProj, ...presetFor(base), rec: recFor(base), introMode: baseProj.bars >= 8 ? 'gradual' : 'direto' };
+};
 
 /** Gravações da Biblioteca: o gênero do catálogo sugere a linha (a bateria já vem na gravação). */
 export function recForGenre(genre: string): NonNullable<Project['rec']> {
@@ -105,16 +139,184 @@ export function buildSong(p: Project, version: Project['version'] = p.version): 
   const audibleLine = version === 'chamada' ? filterCallResponseAudio(fullLine, bar, p.callMode ?? 'completo') : fullLine;
   const events: Ev[] = audibleLine.map(n => ({ tick: n.tick, kind: 'bass', midi: n.midi, dur: n.dur, vel: n.vel, artic: n.artic }));
   if (!p.recording) { // com gravação real, ela é o acompanhamento
-    for (const d of drums(p.style, p.bars, p.meter)) events.push({ tick: d.tick, kind: 'drum', drum: d.drum, vel: d.vel });
-    for (const k of keys(p.style, segs, p.meter)) events.push({ kind: 'key', ...k });
+    const gradualIntro = p.introMode === 'gradual';
+    for (const d of drums(p.style, p.bars, p.meter, { gradualIntro })) events.push({ tick: d.tick, kind: 'drum', drum: d.drum, vel: d.vel });
+    for (const k of keys(p.style, segs, p.meter, { gradualIntro })) events.push({ kind: 'key', ...k });
   }
   events.push(...metronomeEvents(p.meter, total, p.subdivision));
   return { events, meter: p.meter, bpm: p.bpm, swing: p.swing, totalTicks: total, cello: p.cello, keys: p.keysSound };
 }
 
+function transposeSavedNote(n: Note, delta: number, from: ReturnType<typeof parseKey>, target: ReturnType<typeof parseKey>): Note {
+  let midi = n.midi + delta;
+  while (midi < CELLO_MIN) midi += 12;
+  while (midi > CELLO_MAX) midi -= 12;
+  const spelled = spellPc(midi, prefersFlats(target));
+  const chord = parseChord(n.chord) ? transposeChord(n.chord, from, target) : n.chord;
+  const fingering = chooseFingering(midi) ?? n.fingering;
+  return { ...n, midi, spelled, chord, fingering };
+}
+
+/**
+ * Transpõe o projeto preservando 100% do trabalho do aluno (`pins` e `myLine`),
+ * mantendo todas as notas dentro da tessitura tocável do violoncelo (`C2–A4`).
+ */
 export function transposeProject(p: Project, to: string): Project {
   const from = parseKey(p.key), target = parseKey(to);
-  return { ...p, key: to, chords: p.chords.map(c => ({ ...c, symbol: transposeChord(c.symbol, from, target) })), pins: {}, myLine: [] };
+  const rawShift = mod(pcOf(target.tonic) - pcOf(from.tonic), 12);
+  const delta = rawShift > 6 ? rawShift - 12 : rawShift;
+
+  const nextPins: Project['pins'] = {};
+  for (const [ver, map] of Object.entries(p.pins)) {
+    const verOut: Record<number, Note | null> = {};
+    for (const [tickStr, note] of Object.entries(map)) {
+      verOut[+tickStr] = note ? transposeSavedNote(note, delta, from, target) : null;
+    }
+    nextPins[ver] = verOut;
+  }
+
+  const nextMyLine = p.myLine.map(n => transposeSavedNote(n, delta, from, target));
+
+  return {
+    ...p,
+    key: to,
+    chords: p.chords.map(c => ({ ...c, symbol: transposeChord(c.symbol, from, target) })),
+    pins: nextPins,
+    myLine: nextMyLine,
+  };
+}
+
+/**
+ * Ao editar cifras na Grade, limpa apenas os `pins` nos trechos onde o acorde realmente mudou,
+ * preservando todas as notas fixadas pelo aluno nos demais compassos.
+ */
+export function prunePinsForChordEdit(
+  pins: Project['pins'],
+  oldChords: ChordEvent[],
+  newChords: ChordEvent[],
+  bars: number,
+  meter: Meter,
+): Project['pins'] {
+  const oldSegs = segments(oldChords, bars, meter);
+  const newSegs = segments(newChords, bars, meter);
+  const symAt = (segs: ReturnType<typeof segments>, tick: number) =>
+    segs.find(s => tick >= s.start && tick < s.end)?.symbol ?? '';
+
+  const nextPins: Project['pins'] = {};
+  for (const [ver, map] of Object.entries(pins)) {
+    const kept: Record<number, Note | null> = {};
+    for (const [tickStr, note] of Object.entries(map)) {
+      const tick = +tickStr;
+      if (symAt(oldSegs, tick) === symAt(newSegs, tick)) {
+        kept[tick] = note;
+      }
+    }
+    if (Object.keys(kept).length) nextPins[ver] = kept;
+  }
+  return nextPins;
+}
+
+export interface CatalogRecordingAnalysis {
+  bpm?: number;
+  constantTempo?: boolean;
+  firstBeatSec?: number;
+  beats?: number[];
+  bars?: number;
+  key?: string;
+  keyConfidence?: number;
+  meter?: Meter;
+  chords?: { bar: number; time?: number; symbol: string; confidence?: string | number }[];
+}
+
+/**
+ * Resolve fórmula de compasso, tom, confiança e ticks reais dos acordes (usando `c.time` + `beats` quando disponíveis)
+ * ao abrir uma gravação da Biblioteca — corrigindo valsas como "Jazz à 3 temps - Bb" (3/4 em Bb) em vez de forçar 4/4.
+ */
+export function buildRecordingAlignment(item: { title: string; analysis?: CatalogRecordingAnalysis }): {
+  meter: Meter;
+  key: string;
+  bars: number;
+  chords: ChordEvent[];
+  lowConfidenceBars: number[];
+} {
+  const a = item.analysis;
+  const titleLower = item.title.toLowerCase();
+
+  // 1) Fórmula de compasso real (ex.: "Jazz à 3 temps" -> 3/4, "6/8" -> 6/8)
+  const meter: Meter = a?.meter
+    ? { ...a.meter }
+    : /3\s*temps|3\/4|valsa|waltz/i.test(titleLower)
+      ? { num: 3, den: 4 }
+      : /6\/8/i.test(titleLower)
+        ? { num: 6, den: 8 }
+        : { num: 4, den: 4 };
+
+  // 2) Tom explícito no título quando o analisador automático diverge ou tem baixa confiança
+  const titleKeyMatch = /(?:en|em|in|\-)\s*([A-G](?:#|b)?m?)(?:\s|$|-)/i.exec(item.title);
+  const titleKey = titleKeyMatch ? titleKeyMatch[1] : null;
+  const key = titleKey && (!a?.key || (a.keyConfidence ?? 0) < 0.85) ? titleKey : (a?.key ?? titleKey ?? 'C');
+
+  const barLen = barTicks(meter);
+  const beatLen = beatTicks(meter);
+  const beatsPerBarCount = Math.max(1, Math.round(barLen / beatLen));
+  const bars = Math.max(4, Math.min(32, a?.bars ?? 16));
+  const totalTicks = bars * barLen;
+  const lowConfidenceBars: number[] = [];
+
+  const chords: ChordEvent[] = [];
+  if (a?.chords?.length) {
+    const beats = a.beats ?? [];
+    const baseBpm = a.bpm ?? 90;
+    const firstSec = a.firstBeatSec ?? beats[0] ?? 0;
+
+    for (const c of a.chords) {
+      if (!parseChord(c.symbol)) continue;
+      let tick: number;
+      if (typeof c.time === 'number' && Number.isFinite(c.time)) {
+        if (beats.length >= 2) {
+          // Encontra o pulso detectado mais próximo de `c.time`
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < beats.length; i++) {
+            const d = Math.abs(beats[i] - c.time);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = i;
+            }
+          }
+          tick = bestIdx * beatLen;
+        } else {
+          const beatIdx = Math.max(0, Math.round(((c.time - firstSec) * baseBpm) / 60));
+          tick = beatIdx * beatLen;
+        }
+      } else {
+        tick = Math.max(0, (c.bar - 1) * barLen);
+      }
+
+      if (tick >= totalTicks) continue;
+      const barNum = Math.floor(tick / barLen) + 1;
+      const isLowConf =
+        c.confidence === 'baixa' || (typeof c.confidence === 'number' && c.confidence < 0.5);
+      if (isLowConf && !lowConfidenceBars.includes(barNum)) {
+        lowConfidenceBars.push(barNum);
+      }
+      // Evita duplicar símbolo idêntico no mesmo tick ou consecutivamente
+      const prev = chords[chords.length - 1];
+      if (prev && prev.tick === tick) {
+        prev.symbol = c.symbol;
+      } else if (!prev || prev.symbol !== c.symbol) {
+        chords.push({ tick, symbol: c.symbol });
+      }
+    }
+  }
+
+  if (!chords.length) {
+    chords.push({ tick: 0, symbol: parseChord(key) ? key : 'C' });
+  } else if (chords[0].tick > 0 && chords[0].tick < beatsPerBarCount * beatLen) {
+    chords[0].tick = 0;
+  }
+
+  return { meter, key, bars, chords: chords.sort((x, y) => x.tick - y.tick), lowConfidenceBars };
 }
 
 /** Copia [first,last] compassos logo depois do trecho (duplicar/repetir). */

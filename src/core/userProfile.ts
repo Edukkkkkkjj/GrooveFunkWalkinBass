@@ -182,6 +182,11 @@ export function canAutoSaveLocally(status: ConsentStatus): boolean {
   return status === 'granted';
 }
 
+/** Preferências de interface (ex.: tema claro/escuro) só gravam em localStorage após consentimento explícito (`granted`). */
+export function canPersistUiPreference(status: ConsentStatus): boolean {
+  return status === 'granted';
+}
+
 export function loadHumanInstrument(storage?: StorageLike): HumanInstrument {
   const s = getStorage(storage);
   if (!s) return 'cello';

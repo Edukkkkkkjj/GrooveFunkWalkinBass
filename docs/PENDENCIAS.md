@@ -1,5 +1,30 @@
 # Onde paramos (20/12/2026)
 
+## Correções da Auditoria — Parte 1 (10 Achados) e Parte 2 (Biblioteca, Lições e Visual/Mobile) (20/12)
+- **Auditoria Parte 1 (10 achados — Consentimento, Nível 4 / Piano Roll e UX):**
+  1. **Salvamento manual de 1 take sem alterar consentimento global (`src/ui/JazzRecorder.tsx`):** salvar manualmente um take no IndexedDB quando o consentimento está `denied` salva apenas aquele take sem alterar o estado global para `granted`.
+  2. **Tema claro/escuro respeitando consentimento (`src/core/userProfile.ts`, `src/App.tsx`):** `canPersistUiPreference` só grava o tema no `localStorage` quando o consentimento está `granted` (em `undecided`/`denied`, mantém apenas em memória).
+  3. **Importação de canal `piano_roll` em Configurações (`src/core/exportImport.ts`, `src/ui/pages.tsx`, `src/ui/JazzClub.tsx`):** `applyExportBundleToStorage` aplica e persiste o canal importado no tema correspondente (sem mutar os 4 temas de fábrica), sincroniza com o `jazzEngine` ativo e só exibe sucesso após atualização confirmada.
+  4. **`LH_BASS_FALLBACK` ativo no Nível 4 (`src/audio/jazzEngine.ts`):** quando o baixo virtual está mutado e o usuário não toca baixo/violoncelo, a mão esquerda grave do teclado (`< MIDI 52`, HPF `40 Hz`) entra no plano do Nível 4 igual ao Nível 3.
+  5. **Dinâmica real de `accent` e `ghost` na Bateria (`src/core/pianoRoll.ts`, `src/audio/jazzEngine.ts`):** `effectiveDrumMidiVelocity` aplica multiplicador real (`accent × 1.25` até `127`; `ghost × 0.45`, mínimo `20`) no playback e no preview.
+  6. **Padrões Gospel no Piano Roll (`src/core/pianoRoll.ts`):** temas `style: 'gospel'` materializam padrões Gospel (teclado, bateria e punches de sopros) ao abrir o Nível 4.
+  7. **Barra `.jazz-sticky-bar` sem cobrir `<nav>` (`src/styles.css`):** `nav` em `z-index: 40`, `.jazz-sticky-bar` em `z-index: 15` abaixo de `--sticky-offset` (e `position: static` em mobile `<= 680px`).
+  8. **Toque vs. rolagem no Piano Roll mobile (`src/ui/JazzPianoRoll.tsx`):** criação de nota em célula vazia exige toque curto sem arrasto (`< 8 px` entre `pointerdown` e `pointerup`).
+  9. **Acompanhamento do cursor (`Seguir cursor`) no Piano Roll (`src/ui/JazzPianoRoll.tsx`):** toggle ligado por padrão que acompanha o cursor laranja suavemente e pausa ao rolar manualmente.
+  10. **Título transposto sem ambiguidade (`src/core/jazzCustomThemes.ts`, `src/ui/JazzClub.tsx`):** `formatThemeBannerTitle` exibe `Blues de Jazz · Tom: Bb (original: F)` ao transpor e evita duplicação quando no tom original.
+- **Auditoria Parte 2 (Biblioteca/Laboratório, Lições/Canto/Técnica e Visual/Animações/Mobile):**
+  - **Biblioteca & Laboratório (`src/core/project.ts`, `src/core/backing.ts`, `src/core/generator.ts`, `src/ui/Grid.tsx`, `src/ui/Studio.tsx`, `src/ui/pages.tsx`):**
+    - `buildRecordingAlignment` detecta compasso (`3/4`, `6/8`) e tom de gravações (ex.: `Jazz à 3 temps - Bb`), mapeia acordes pelos timestamps reais (`c.time` + `beats`) e alerta compassos/tom de baixa confiança ou divergência ao transpor.
+    - `transposeProject` preserva e transpõe `pins` e `myLine` dentro da tessitura do violoncelo (`C2–A4`); `prunePinsForChordEdit` preserva `pins` nos compassos cuja cifra não mudou.
+    - Arranjo com **Entrada gradual** (`introMode: 'gradual' | 'direto'`) nos 2 primeiros compassos, **Valsa Jazz 3/4** e **6/8 composto** reais em `backing.ts`, e condução sem saltos > 1 oitava (`13–19 st`) em `generator.ts`.
+  - **Lições, Canto & Técnica (`src/learn/level6.ts`, `src/learn/level10.ts`, `src/learn/lessons.ts`, `src/learn/Lesson.tsx`, `src/learn/ritmos.ts`, `src/learn/solfejo.ts`, `src/core/vocal.ts`, `src/ui/pages.tsx`):**
+    - `walkBar` (`level6.ts`) conduz pelo grave quando a fundamental seguinte está abaixo (eliminando o salto de 15 semitons `G3 → E2` em `C → F` e `D → G`).
+    - Lição `10.1` com 100% dos 3 exemplos dentro de `lineFits` (e `cerco` explicado como variação cromática); lição `10.3` com antecipação real de Fá em `at: 3.5, dur: 1.5` ligada sobre o tempo 1 sem re-atacar; lição `10.4` esclarecida como exercício simplificado.
+    - Lição `9.13` com células audíveis em `6/8`, `12/8` e `4/4` (backbeat 2 e 4); lição `2.12` e `TapExercise` exibindo unidade explícita `♩.` em compassos compostos; `vocal.ts` explicitando registros como guias pedagógicos aproximados; Técnica (`pages.tsx`) fazendo clamp `[30, 240]` no `log()`.
+  - **Animações, Visual e Mobile `390×844` (`src/App.tsx`, `src/ui/Fingerboard.tsx`, `src/ui/pages.tsx`, `src/ui/Studio.tsx`, `src/styles.css`):**
+    - Cabeçalho mobile colapsável (`☰ Menu`), eliminação de overflow horizontal (`overflow-x: clip`, `min-width: 0`, `overflow-wrap: anywhere`), créditos/licenças recolhíveis (`<details className="attr-details">`) na Biblioteca, área de toque ampliada (`.dot-hit`) no `Fingerboard`, leitura textual do pulso (`Comp. X · Tempo Y`) no Estúdio e cobertura completa de `@media (prefers-reduced-motion: reduce)`.
+- **Testes e validação:** **321 testes passando em 27 arquivos** (`tests/audit_parte1.test.ts` + `tests/audit_parte2.test.ts` + suíte completa), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Exportação e Importação (.json) de Todas as Customizações (20/12)
 - **Módulo versionado e validado (`src/core/exportImport.ts`):**
   - Envelope `GrooveLabExportBundle` (`app: 'groove-lab'`, `schemaVersion: 1`, `exportedAt` ISO, `scope: 'full' | 'theme' | 'piano_roll' | 'spotlight' | 'mixer_profile'`, `payload`).

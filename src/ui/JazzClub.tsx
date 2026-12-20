@@ -50,6 +50,7 @@ import {
   cloneAsCustomTheme,
   createBlankCustomTheme,
   deleteCustomJazzTheme,
+  formatThemeBannerTitle,
   keyOptionsForTheme,
   loadCustomJazzThemes,
   saveCustomJazzTheme,
@@ -129,6 +130,7 @@ export function JazzClub({
   // Temas originais (imutáveis) + Temas personalizados salvos em localStorage
   const [customThemes, setCustomThemes] = useState<JazzTheme[]>(() => loadCustomJazzThemes());
   const [activeTheme, setActiveTheme] = useState<JazzTheme>(() => ({ ...JAZZ_THEMES[0] }));
+  const [originalThemeKey, setOriginalThemeKey] = useState<string>(JAZZ_THEMES[0].key);
   const [dirtyEdit, setDirtyEdit] = useState(false);
 
   // Painéis de Salvar como Personalizado e + Novo Tema
@@ -408,6 +410,7 @@ export function JazzClub({
     setCursorTick(null);
     setDirtyEdit(false);
     setShowSaveAs(false);
+    setOriginalThemeKey(source.key);
     setActiveTheme({
       ...source,
       soloMap: source.soloMap ? { ...source.soloMap } : undefined,
@@ -553,11 +556,15 @@ export function JazzClub({
         showToast(`⚠ ${parsed.error}`);
         return;
       }
-      const summary = applyExportBundleToStorage(parsed.bundle, { consentStatus });
+      const summary = applyExportBundleToStorage(parsed.bundle, {
+        consentStatus,
+        persistPianoRollToTheme: false,
+      });
       setCustomThemes(summary.allCustomThemes);
 
       if (summary.importedThemes.length > 0) {
         const first = summary.importedThemes[0];
+        setOriginalThemeKey(first.key);
         setActiveTheme(first);
         setDirtyEdit(false);
         jazzEngine.updateThemeLive(first);
@@ -910,7 +917,7 @@ export function JazzClub({
                   : `${levelInfo.title} · Chorus ${pos.chorus + 1} · Soloista: ${pos.soloist === 'trumpet' ? ({ harmon: 'Trompete (Harmon)', cup: 'Trompete (Cup)', open: 'Trompete aberto' })[instConfig.trumpetTimbre] : 'Sax Tenor'}`}
             </small>
             <h2>
-              {spot.active || spot.armed ? spot.headline : `${activeTheme.title} (${activeTheme.key})`}
+              {spot.active || spot.armed ? spot.headline : formatThemeBannerTitle(activeTheme, originalThemeKey)}
             </h2>
           </div>
           <div className="call-beat-dots" aria-hidden="true">

@@ -18,6 +18,7 @@ import {
   MAX_JAZZ_THEME_BARS,
   MIN_JAZZ_THEME_BARS,
   StorageLike,
+  cloneAsCustomTheme,
   loadCustomJazzThemes,
   saveCustomJazzTheme,
   saveFreePracticeMode,
@@ -31,6 +32,7 @@ import {
   clampPianoRollMidi,
   clonePianoRollTrackMap,
   normalizeArticulation,
+  setThemePianoRollChannel,
   sortPianoRollNotes,
 } from './pianoRoll';
 import {
@@ -714,6 +716,8 @@ export interface AppliedBundleSummary {
   importedThemes: JazzCustomTheme[];
   allCustomThemes: JazzCustomTheme[];
   pianoRollChannel?: ExportPianoRollChannel;
+  /** Tema personalizado atualizado/criado quando um arquivo `piano_roll` é aplicado via armazenamento (ex.: Configurações). */
+  appliedPianoRollTheme?: JazzCustomTheme;
   spotlightConfig?: ExportSpotlightConfig;
   mixerState?: Record<string, ExportMixerChannel>;
   preferences?: ExportPreferences;
@@ -726,12 +730,13 @@ export interface AppliedBundleSummary {
  */
 export function applyExportBundleToStorage(
   bundle: GrooveLabExportBundle,
-  opts?: { storage?: StorageLike; consentStatus?: ConsentStatus },
+  opts?: { storage?: StorageLike; consentStatus?: ConsentStatus; persistPianoRollToTheme?: boolean },
 ): AppliedBundleSummary {
   const storage = opts?.storage;
   const consent: ConsentStatus = opts?.consentStatus ?? 'granted';
   const importedThemes: JazzCustomTheme[] = [];
   let allCustomThemes = loadCustomJazzThemes(storage);
+  let appliedPianoRollTheme: JazzCustomTheme | undefined;
   const parts: string[] = [];
 
   if (bundle.payload.customThemes?.length) {
@@ -750,7 +755,21 @@ export function applyExportBundleToStorage(
   }
 
   if (bundle.payload.pianoRollChannel) {
-    parts.push(`Piano Roll (${bundle.payload.pianoRollChannel.channel}: ${bundle.payload.pianoRollChannel.notes.length} notas)`);
+    const pr = bundle.payload.pianoRollChannel;
+    // Quando importado fora do editor ativo (ex.: tela Configurações), aplica de fato no tema correspondente em localStorage!
+    if (opts?.persistPianoRollToTheme !== false) {
+      const existingCustom = allCustomThemes.find(t => t.id === pr.themeId);
+      const factoryMatch = JAZZ_THEMES.find(t => t.id === pr.themeId);
+      const baseTheme = existingCustom
+        ?? (factoryMatch ? cloneAsCustomTheme(factoryMatch, `${factoryMatch.title} (Piano Roll)`) : allCustomThemes[0] ?? cloneAsCustomTheme(JAZZ_THEMES[0], `${JAZZ_THEMES[0].title} (Piano Roll)`));
+      const updated = setThemePianoRollChannel(baseTheme, pr.channel, pr.notes);
+      allCustomThemes = saveCustomJazzTheme(updated, storage);
+      appliedPianoRollTheme = updated;
+      if (!importedThemes.some(t => t.id === updated.id)) {
+        importedThemes.push(updated);
+      }
+    }
+    parts.push(`Piano Roll (${pr.channel}: ${pr.notes.length} notas${appliedPianoRollTheme ? ` em "${appliedPianoRollTheme.title}"` : ''})`);
   }
 
   if (bundle.payload.spotlightConfig) {
@@ -786,6 +805,7 @@ export function applyExportBundleToStorage(
     importedThemes,
     allCustomThemes,
     pianoRollChannel: bundle.payload.pianoRollChannel,
+    appliedPianoRollTheme,
     spotlightConfig: bundle.payload.spotlightConfig,
     mixerState: bundle.payload.mixerState,
     preferences: bundle.payload.preferences,

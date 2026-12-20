@@ -9,9 +9,9 @@ export interface StaffView {
   intervals?: boolean; // arcos T / S entre notas vizinhas
   rhythm?: string; meter?: number; count?: boolean; names?: boolean; // pauta de ritmo (rhythm.ts)
   time?: [number, number]; compound?: boolean; // fórmula escrita (6/8, 12/8) e contagem em grupos de três colcheias
-  columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[]; signature?: string; // harmonia (GrandStaff)
+  columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q'; at?: number; dur?: number }[]; signature?: string; // harmonia (GrandStaff)
 }
-export interface Sound { time?: [number, number]; /* 6/8, 12/8… */ swing?: number; /* proporção do pulso em que cai a colcheia fraca (0,5 reto, 0,66 shuffle) */ soft?: number[]; /* figuras (índice no ritmo) tocadas baixinho e curtas: notas fantasma */ staccato?: boolean; /* todas as notas curtas */ chords?: string[]; /* cifra de cada coluna, para a roda */ label: string; notes: string[]; together?: boolean; bpm?: number; indices?: number[]; rhythm?: string; meter?: number; columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q' }[] }
+export interface Sound { time?: [number, number]; /* 6/8, 12/8… */ swing?: number; /* proporção do pulso em que cai a colcheia fraca (0,5 reto, 0,66 shuffle) */ soft?: number[]; /* figuras (índice no ritmo) tocadas baixinho e curtas: notas fantasma */ staccato?: boolean; /* todas as notas curtas */ chords?: string[]; /* cifra de cada coluna, para a roda */ label: string; notes: string[]; together?: boolean; bpm?: number; indices?: number[]; rhythm?: string; meter?: number; columns?: { t?: string[]; b?: string[]; label?: string; bar?: boolean; tf?: 'w' | 'h' | 'q'; bf?: 'w' | 'h' | 'q'; at?: number; dur?: number }[] }
 export interface Target { where: 'braço' | 'pauta'; note: string; anyOctave?: boolean }
 /** Quando o enunciado não fixa a oitava, qualquer uma vale. */
 export const matches = (given: string, target: string, anyOctave?: boolean) =>

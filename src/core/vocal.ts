@@ -148,7 +148,7 @@ export function classifyBassRegister(midi: number, technique: VocalTechnique = '
       id: 'subharmonic',
       label: 'Sub-harmônico F0/2',
       shortLabel: 'Sub-harmônico F0/2',
-      guidance: 'Comece uma oitava acima em M1 leve, reduza a pressão de ar e deixe o sub-harmônico acoplar sem apertar a garganta nem empurrar a base da língua.',
+      guidance: 'Referência pedagógica aproximada (varia de voz para voz): comece uma oitava acima em M1 leve, reduza a pressão de ar e deixe o sub-harmônico acoplar sem apertar a garganta nem empurrar a base da língua.',
     };
   }
   if (technique === 'falsete' || midi >= 63) {
@@ -156,7 +156,7 @@ export function classifyBassRegister(midi: number, technique: VocalTechnique = '
       id: 'M2',
       label: 'M2 · Cabeça/Falsete',
       shortLabel: 'M2 · Cabeça/Falsete',
-      guidance: 'Mecanismo leve (M2). Use pouco peso vocal; excelente para reset vocal após passagens muito graves.',
+      guidance: 'Mecanismo leve (M2 · faixa aproximada, variando conforme a anatomia vocal). Use pouco peso vocal; excelente para reset vocal após passagens muito graves.',
     };
   }
   if (technique === 'fry' || technique === 'chest-fry' || midi < BASS_SAFE_MIN) {
@@ -164,7 +164,7 @@ export function classifyBassRegister(midi: number, technique: VocalTechnique = '
       id: 'M0',
       label: 'M0 · Fry',
       shortLabel: 'M0 · Fry',
-      guidance: 'Extensão gravíssima (abaixo de C2): use baixíssimo fluxo de ar, garganta e mandíbula relaxadas (chest-fry mix) e nunca force volume.',
+      guidance: 'Extensão gravíssima (guia aproximado abaixo de C2; varia entre cantores): use baixíssimo fluxo de ar, garganta e mandíbula relaxadas (chest-fry mix) e nunca force volume.',
     };
   }
   if (midi >= 55 && midi <= 62) {
@@ -172,7 +172,7 @@ export function classifyBassRegister(midi: number, technique: VocalTechnique = '
       id: 'mix',
       label: 'Mix / Passaggio',
       shortLabel: 'Mix / Passaggio',
-      guidance: 'Zona de passaggio do baixo (1º passaggio G3–A3, 2º passaggio C4–D4): modifique para vogais arredondadas (/u/, /o/) e alivie o peso de peito.',
+      guidance: 'Zona aproximada de passaggio do baixo (referência didática típica: 1º passaggio ~G3–A3, 2º passaggio ~C4–D4; varia individualmente e não é diagnóstico): modifique para vogais arredondadas (/u/, /o/) e alivie o peso de peito.',
     };
   }
   return {

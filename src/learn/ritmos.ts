@@ -61,12 +61,25 @@ export const LEVEL9_RITMOS: Lesson[] = [
     { name: 'ijexá (afoxé)', rhythm: 'e. s e. s', weight: 'balanço binário sincopado de origem afro-baiana em 2/4' },
   ], 'BAIÃO e XOTE vêm do Nordeste e partem da zabumba: grave no 1 e batida seca depois. O MARACATU (nação) tem alfaias fortes em colcheias e semicolcheias. O IJEXÁ (afoxé) também é binário (2/4), com balanço sincopado leve e contínuo.',
   'No baião, Dó (C2) no 1 e Sol (G2) no 2 com a nota curta; o xote pede o mesmo mais devagar; no ijexá, deixe o fraseado leve e contínuo.', ['Baião: 1, “a” do 1, 2.', 'Xote: o mesmo mais calmo.', 'Maracatu e ijexá: células binárias em 2/4 com acentos próprios.']),
-  ritmo('9.13', 'Gospel, R&B e Negro Spiritual', 'tocar o balanço de 6/8 e 12/8 e o apoio no 2 e 4 do groove vocal.', T68, 54, [
-    { name: 'balada em 6/8', rhythm: 'q. q. | q. e e e', weight: 'dois tempos de três colcheias, com a última fraseada' },
-    { name: 'balanço em 6/8', rhythm: 'q e q e | q. q.', weight: 'o 1 e o 2 com a colcheia que balança' },
-    { name: 'condução em 6/8', rhythm: 'q. e e e | e e e e e e', weight: 'compasso binário composto com colcheias contínuas' },
-  ], 'Gospel e Negro Spiritual usam compassos compostos em 6/8 (binário composto) e 12/8 (quaternário composto): três colcheias por tempo, como uma respiração. O R&B vocal apoia o 2 e o 4 (palmas). O baixo segura o chão e deixa a voz falar.',
-  'Dó (C2) no 1 e Sol (G2) no 2 (6/8), notas longas com o arco. No groove em 4/4, só o 2 e o 4: peso mínimo, nota redonda.', ['6/8 e 12/8: três colcheias por tempo (compasso composto).', 'Voz e palmas apoiam o 2 e o 4.', 'Baixo firme, notas longas, pouco espaço.']),
+  (() => {
+    const base = ritmo('9.13', 'Gospel, R&B e Negro Spiritual', 'tocar o balanço de 6/8 e 12/8 e o apoio no 2 e 4 do groove vocal.', T68, 78, [
+      { name: 'balada em 6/8', rhythm: 'q. q. | q. e e e', weight: 'dois tempos de três colcheias, com a última fraseada' },
+      { name: 'balanço em 6/8', rhythm: 'q e q e | q. q.', weight: 'o 1 e o 2 com a colcheia que balança' },
+      { name: 'condução em 6/8', rhythm: 'q. e e e | e e e e e e', weight: 'compasso binário composto com colcheias contínuas' },
+    ], 'Gospel e Negro Spiritual usam compassos compostos em 6/8 (binário composto) e 12/8 (quaternário composto): três colcheias por tempo, como uma respiração (em 6/8, o pulso é a semínima pontuada ♩.). O R&B vocal apoia o 2 e o 4 (backbeat/palmas) em 4/4. O baixo segura o chão e deixa a voz falar.',
+    'Dó (C2) no 1 e Sol (G2) no 2 (6/8 ou 12/8), notas longas com o arco. No groove em 4/4, sinta o backbeat nos tempos 2 e 4 com nota redonda e pulso firme.', ['6/8 e 12/8: três colcheias por tempo (compasso composto · pulso em ♩.).', 'R&B em 4/4: voz e palmas apoiam o 2 e o 4 (backbeat).', 'Baixo firme, notas longas e espaço para a voz.']);
+    // Inclui células audíveis explícitas de 12/8 e 4/4 (backbeat 2 e 4) junto aos modelos em 6/8 no passo "ouça"
+    base.steps[2] = {
+      ...base.steps[2],
+      text: `${base.steps[2].text} Ouça também o mesmo balanço expandido em 12/8 (quatro tempos ternários) e o apoio de palmas/backbeat nos tempos 2 e 4 em 4/4.`,
+      sounds: [
+        ...(base.steps[2].sounds ?? []),
+        tplay('q. q. q. e e e', T128, 78, 'balada em 12/8 (quatro tempos)'),
+        tplay('qr q qr q', T44, 84, 'R&B em 4/4 · apoio no 2 e 4'),
+      ],
+    };
+    return base;
+  })(),
   ritmo('9.14', 'Afrobeat e fusion', 'entrar num ostinato de afrobeat e reconhecer a figura de colcheia pontuada com semicolcheia.', T44, 100, [
     { name: 'ostinato de afrobeat', rhythm: 'e er e e e er e e', weight: 'colcheias com pausas deslocadas: o peso cai fora do tempo e a figura se repete sem variar' },
     { name: 'afrobeat com semicolcheias', rhythm: 'e s s e er e s s q', weight: 'o mesmo balanço com duas semicolcheias de enfeite em cada meio compasso' },

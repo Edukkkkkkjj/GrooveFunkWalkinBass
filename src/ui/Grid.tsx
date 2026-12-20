@@ -1,7 +1,7 @@
 // Grade de acordes estilo sequenciador. Os dados são eventos {tick, cifra}.
 import { useEffect, useRef, useState } from 'react';
 import { PPQ, barTicks, beatTicks, parseChord, parseKey, romanToChord, analyzeBass, spelledName, chordTones, DEGREE_NAME, positionLabel } from '../core/music';
-import { Project, duplicateBars, removeBars } from '../core/project';
+import { Project, duplicateBars, prunePinsForChordEdit, removeBars } from '../core/project';
 import { engine } from '../audio/engine';
 
 interface Props { project: Project; change: (p: Project) => void; selection: [number, number] | null; select: (s: [number, number] | null) => void }
@@ -30,7 +30,11 @@ export function Grid({ project, change, selection, select }: Props) {
   }, [step]);
 
   const at = (tick: number) => project.chords.find(c => c.tick >= tick && c.tick < tick + step);
-  const set = (chords: Project['chords']) => change({ ...project, chords: [...chords].sort((a, b) => a.tick - b.tick), pins: {} });
+  const set = (chords: Project['chords']) => {
+    const sorted = [...chords].sort((a, b) => a.tick - b.tick);
+    const pins = prunePinsForChordEdit(project.pins, project.chords, sorted, project.bars, project.meter);
+    change({ ...project, chords: sorted, pins });
+  };
   const pick = (tick: number) => { setCursorTick(tick); setText(at(tick)?.symbol ?? ''); setError(''); };
 
   function apply(value: string) {

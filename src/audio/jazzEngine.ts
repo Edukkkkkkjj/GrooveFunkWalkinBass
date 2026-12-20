@@ -61,6 +61,7 @@ import {
   PianoRollNote,
   clampPianoRollMidi,
   drumNameForMidi,
+  effectiveDrumMidiVelocity,
   getEffectivePianoRollNotes,
   pianoRollArticToHornArtic,
 } from '../core/pianoRoll';
@@ -191,12 +192,16 @@ export function buildPianoRollPlaybackEvents(
         ch !== 'drums' && n.slideToMidi !== undefined
           ? clampPianoRollMidi(ch, n.slideToMidi)
           : undefined;
+      const effVel =
+        ch === 'drums'
+          ? midiVelToNorm(effectiveDrumMidiVelocity(n.velocity, n.articulation))
+          : midiVelToNorm(n.velocity);
       out.push({
         tick,
         dur,
         channel: ch,
         midi,
-        vel: midiVelToNorm(n.velocity),
+        vel: effVel,
         articulation: n.articulation ?? 'normal',
         ...(slideToMidi !== undefined && slideToMidi !== midi ? { slideToMidi } : {}),
         ...(ch === 'drums' ? { drum: drumNameForMidi(midi) } : {}),
@@ -596,6 +601,10 @@ export class JazzClubEngine {
     return this.controlLevel;
   }
 
+  getTheme(): JazzTheme | null {
+    return this.theme;
+  }
+
   /** Expõe o AudioContext e o nó master do BandAudioGraph para gravação sincronizada de stems. */
   async getRecordingTap(): Promise<{ ctx: AudioContext; bandMaster: AudioNode }> {
     const ctx = await this.ensureAudio();
@@ -845,7 +854,8 @@ export class JazzClubEngine {
     const midi = clampPianoRollMidi(ch, note.midi);
 
     if (ch === 'drums') {
-      playDrum(ctx, out, drumNameForMidi(midi), now, Math.min(1.1, vel * 0.95));
+      const drumVel = midiVelToNorm(effectiveDrumMidiVelocity(note.velocity, note.articulation));
+      playDrum(ctx, out, drumNameForMidi(midi), now, Math.min(1.15, drumVel));
       return;
     }
     if (ch === 'trumpet' || ch === 'trombone' || ch === 'sax') {
@@ -1240,13 +1250,22 @@ export class JazzClubEngine {
       };
     });
 
+    const keysLhEvents: ClubEv[] = keysLh.map(k => ({
+      tick: k.tick,
+      kind: 'keys' as const,
+      midi: k.midi,
+      dur: k.dur,
+      vel: k.vel,
+      layer: 'lh-fallback' as const,
+    }));
+
     const events: ClubEv[] =
       this.controlLevel === 4
-        ? [...pianoRollEvents].sort((a, b) => a.tick - b.tick)
+        ? [...pianoRollEvents, ...keysLhEvents].sort((a, b) => a.tick - b.tick)
         : [
             ...drumEvents,
             ...keysComp.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'comp' as const })),
-            ...keysLh.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'lh-fallback' as const })),
+            ...keysLhEvents,
             ...guitarComp.map(g => ({ tick: g.tick, kind: 'guitar' as const, midi: g.midi, dur: g.dur, vel: g.vel, layer: 'comp' as const })),
             ...hornEvs.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'chorus' as const })),
             ...hornBgComp.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'bg-comp' as const })),
@@ -1287,6 +1306,18 @@ export class JazzClubEngine {
     for (const ev of plan.events) {
       const ch: BandChannelId = ev.kind === 'horn' ? ev.ev.inst : ev.kind === 'drum' ? 'drums' : ev.kind;
       if (this.bandMixer[ch].mute) continue;
+      if (ev.kind === 'keys' && ev.layer === 'lh-fallback') {
+        if (!this.instConfig.lhBassFallback) continue;
+        out.push({
+          channel: 'keys',
+          tick: ev.tick,
+          dur: ev.dur,
+          midi: ev.midi,
+          vel: ev.vel,
+          fromPianoRoll: false,
+        });
+        continue;
+      }
       const usePr = shouldUsePianoRollForChannel(theme, ch, this.controlLevel);
       if (usePr && !ev.fromPianoRoll) continue;
       if (!usePr && ev.fromPianoRoll) continue;
@@ -1602,6 +1633,20 @@ export class JazzClubEngine {
         if (this.bandMixer.keys.mute) return;
         const keysPr = shouldUsePianoRollForChannel(theme, 'keys', this.controlLevel);
         if (keysPr) {
+          // Permite também a camada grave LH_BASS_FALLBACK (< MIDI 52, HPF 40 Hz) no Nível 4 quando baixo está mudo sem baixista!
+          if (ev.layer === 'lh-fallback') {
+            if (!lhFallbackActive) return;
+            const durSec = Math.max(0.08, ev.dur * spt);
+            const when = Math.max(ctx.currentTime, baseWhen);
+            if (this.instConfig.keysTimbre === 'organ') {
+              playOrganNote(ctx, this.graph!.channels.keys.input, ev.midi, when, durSec, ev.vel, leslie);
+            } else if (this.instConfig.keysTimbre === 'epiano') {
+              playEPiano(ctx, this.graph!.channels.keys.input, ev.midi, when, durSec, ev.vel);
+            } else {
+              playPitched(ctx, this.graph!.channels.keys.input, 'piano', ev.midi, when, durSec, ev.vel * 0.78);
+            }
+            return;
+          }
           if (!ev.fromPianoRoll) return;
           const gate = ev.prArtic === 'staccato' ? 0.45 : ev.prArtic === 'legato' ? 1.04 : 0.94;
           const velBoost = ev.prArtic === 'accent' ? 1.12 : ev.prArtic === 'ghost' ? 0.45 : 1;

@@ -9,6 +9,7 @@ import {
   BandChannelId,
   CHANNEL_SPECS,
   MidiRange,
+  buildStyledGospelDrums,
   buildStyledJazzDrums,
   clampMidiToRange,
 } from './instrumentEngine';
@@ -22,6 +23,8 @@ import { buildGuitarComping } from './arrangementEngine';
 import {
   HornArtic,
   JazzTheme,
+  buildGospelHornPunches,
+  buildGospelKeysComping,
   buildJazzPianoComping,
   buildOptionalJazzBassGuide,
   themeSegments,
@@ -104,6 +107,17 @@ export function drumNameForMidi(midi: number): string {
 export function midiForDrumName(drum: string): number {
   const hit = DRUM_PIANO_ROWS.find(r => r.drum === drum);
   return hit ? hit.midi : 38;
+}
+
+/**
+ * Aplica multiplicador real de dinâmica para articulações de Bateria (`accent` × 1.25 até 127; `ghost` × 0.45 mínimo 20),
+ * garantindo contraste audível mesmo sem mover manualmente o slider de velocity.
+ */
+export function effectiveDrumMidiVelocity(baseVelocity: number, articulation?: PianoRollArticulation): number {
+  const base = Math.max(1, Math.min(127, Math.round(baseVelocity)));
+  if (articulation === 'accent') return Math.min(127, Math.round(base * 1.25));
+  if (articulation === 'ghost') return Math.max(20, Math.round(base * 0.45));
+  return base;
 }
 
 /** Faixa de tessitura MIDI (concert pitch) permitida para edição no Piano Roll de cada canal. */
@@ -505,12 +519,33 @@ export function generateDefaultPianoRollChannel(
   seed = PIANO_ROLL_BASE_SEED,
 ): PianoRollNote[] {
   const segs = themeSegments(theme);
+  const isGospel = theme.style === 'gospel';
   const barLen = barTicks(theme.meter);
   const beatsPerBar = Math.max(1, Math.round(barLen / PPQ));
   const totalBeats = theme.bars * beatsPerBar;
   const out: PianoRollNote[] = [];
 
   if (channel === 'trumpet' || channel === 'trombone' || channel === 'sax') {
+    if (isGospel) {
+      const punches = buildGospelHornPunches(segs, theme.meter, seed).filter(e => e.inst === channel);
+      punches.forEach((h, idx) => {
+        const sb = Math.round((h.tick / PPQ) * 4) / 4;
+        const dur = Math.max(0.25, Math.round((h.dur / PPQ) * 4) / 4);
+        if (sb >= totalBeats) return;
+        const midi = clampPianoRollMidi(channel, h.midi);
+        out.push({
+          id: `pr-def-gospel-${channel}-${idx}`,
+          channel,
+          midi,
+          startBeat: sb,
+          durationBeats: Math.min(dur, totalBeats - sb),
+          velocity: Math.max(40, Math.min(122, Math.round(h.vel * 127))),
+          articulation: normalizeArticulation(channel, midi, hornArticToPianoRollArtic(h.artic)),
+        });
+      });
+      return sortPianoRollNotes(out);
+    }
+
     let prevStartBeat: number | null = null;
     for (let b = 0; b < theme.bars; b += 4) {
       const spanBars = Math.min(4, theme.bars - b);
@@ -545,7 +580,9 @@ export function generateDefaultPianoRollChannel(
   }
 
   if (channel === 'keys') {
-    const piano = buildJazzPianoComping(segs, theme.meter, seed);
+    const piano = isGospel
+      ? buildGospelKeysComping(segs, theme.meter, seed, false)
+      : buildJazzPianoComping(segs, theme.meter, seed);
     piano.forEach((k, idx) => {
       const sb = Math.round((k.tick / PPQ) * 4) / 4;
       const dur = Math.max(0.25, Math.round((k.dur / PPQ) * 4) / 4);
@@ -564,7 +601,9 @@ export function generateDefaultPianoRollChannel(
   }
 
   if (channel === 'guitar') {
-    const piano = buildJazzPianoComping(segs, theme.meter, seed);
+    const piano = isGospel
+      ? buildGospelKeysComping(segs, theme.meter, seed, false)
+      : buildJazzPianoComping(segs, theme.meter, seed);
     const guitar = buildGuitarComping(segs, theme.meter, theme.style ?? 'jazz', piano, true, seed);
     guitar.forEach((g, idx) => {
       const sb = Math.round((g.tick / PPQ) * 4) / 4;
@@ -608,8 +647,10 @@ export function generateDefaultPianoRollChannel(
     return sortPianoRollNotes(out);
   }
 
-  // Bateria (drums)
-  const drums = buildStyledJazzDrums(theme.bars, theme.meter, seed);
+  // Bateria (drums): usa gerador Gospel em temas Gospel e Jazz em temas Jazz
+  const drums = isGospel
+    ? buildStyledGospelDrums(theme.bars, theme.meter, seed, { tribal: false, shout: false, energy: 3 })
+    : buildStyledJazzDrums(theme.bars, theme.meter, seed);
   drums.forEach((d, idx) => {
     const sb = Math.round((d.tick / PPQ) * 4) / 4;
     if (sb >= totalBeats) return;
@@ -620,7 +661,7 @@ export function generateDefaultPianoRollChannel(
       startBeat: sb,
       durationBeats: 0.25,
       velocity: Math.max(15, Math.min(127, d.midiVel)),
-      articulation: d.midiVel >= 92 ? 'accent' : d.midiVel <= 40 ? 'ghost' : 'normal',
+      articulation: d.midiVel >= 100 ? 'accent' : d.midiVel <= 42 ? 'ghost' : 'normal',
     });
   });
   return sortPianoRollNotes(out);

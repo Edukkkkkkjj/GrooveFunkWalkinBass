@@ -229,6 +229,15 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
         <button onClick={() => engine.seek(selection ? selection[0] * bar : 0)}>⏮ Reiniciar</button>
         <label><input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} /> Loop</label>
         <label><input type="checkbox" checked={countIn} onChange={e => setCountIn(e.target.checked)} /> Contagem</label>
+        {!project.recording && project.bars >= 8 && (
+          <label title="Nos compassos 1–2 a bateria e o teclado entram de forma gradual em vez de tudo junto no tempo 1">
+            <input
+              type="checkbox"
+              checked={project.introMode === 'gradual'}
+              onChange={e => change({ ...project, introMode: e.target.checked ? 'gradual' : 'direto' })}
+            /> Entrada gradual
+          </label>
+        )}
         <label>BPM <BpmInput value={project.bpm} onCommit={bpm => change({ ...project, bpm })} /></label>
         <button onClick={() => change({ ...project, bpm: Math.round((project.recording?.baseBpm ?? BASES.find(b => b.id === project.baseId)?.bpm ?? initialBpm.current) * 0.7) })}>Lento (70%)</button>
         {(project.recording || BASES.some(b => b.id === project.baseId) || project.bpm !== initialBpm.current) && <button onClick={() => change({ ...project, bpm: Math.round(project.recording?.baseBpm ?? BASES.find(b => b.id === project.baseId)?.bpm ?? initialBpm.current) })}>Original</button>}
@@ -245,10 +254,21 @@ export function Studio({ project, change, undo, redo, advanced, focus }: Props) 
           {!project.recording.beats && <label>1º tempo (s) <input type="number" step={0.05} value={project.recording.offsetSec} onChange={e => change({ ...project, recording: { ...project.recording!, offsetSec: +e.target.value } })} /></label>}
           <span className="hint">Confira com o metrônomo ligado. Os pulsos e acordes foram estimados por algoritmo.</span>
           {project.recording.beats && <span className="warn">⚠ ANDAMENTO VARIÁVEL: esta gravação não mantém um BPM constante (é assim no arquivo). O clique e a grade podem não coincidir. Para treinar andamento, use outra base.</span>}
+          {project.recording.originalKey && project.recording.originalKey !== project.key && (
+            <span className="warn">⚠ TOM DIVERGENTE: a grade foi transposta para <b>{project.key}</b>, mas o áudio gravado continua no tom original (<b>{project.recording.originalKey}</b>). Para tocar junto da gravação, volte para {project.recording.originalKey} ou silencie a gravação no Mixer.</span>
+          )}
+          {((project.recording.keyConfidence !== undefined && project.recording.keyConfidence < 0.65) || (project.recording.lowConfidenceBars && project.recording.lowConfidenceBars.length > 0)) && (
+            <span className="warn">
+              ⚠ ANÁLISE COM BAIXA CONFIANÇA
+              {project.recording.keyConfidence !== undefined && project.recording.keyConfidence < 0.65 ? ` (tom: ${Math.round(project.recording.keyConfidence * 100)}%)` : ''}
+              {project.recording.lowConfidenceBars && project.recording.lowConfidenceBars.length > 0 ? ` — revise os compassos: ${project.recording.lowConfidenceBars.slice(0, 8).join(', ')}${project.recording.lowConfidenceBars.length > 8 ? '…' : ''}` : ''}.
+            </span>
+          )}
         </div>
       )}
 
-      <div className="now-chords">
+      <div className="now-chords" role="status" aria-live="polite">
+        <div><small>pulso</small><strong className="pulse-readout">Comp. {now.barIndex + 1} · Tempo {now.beat}</strong></div>
         <div><small>acorde atual</small><strong>{chords[now.chord]?.symbol ?? '—'}</strong></div>
         <div><small>próximo</small><span>{(chords[now.chord + 1] ?? chords[0])?.symbol ?? '—'}</span></div>
         <div><small>nota</small><strong>{current ? noteName(current) : '—'}</strong><span>{current ? `${current.role} · ${fingeringText(current.fingering)}` : ''}</span></div>

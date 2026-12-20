@@ -167,6 +167,22 @@ export function keyOptionsForTheme(theme: JazzTheme): string[] {
   return ALL_KEY_ROOTS.map(r => (isMinor ? `${r}m` : r));
 }
 
+/**
+ * Formata o título de exibição de um tema sem ambiguidade quando transposto.
+ * Ex.: "Blues de Jazz em F" transposto para "Bb" -> "Blues de Jazz · Tom: Bb (original: F)".
+ */
+export function formatThemeBannerTitle(theme: Pick<JazzTheme, 'title' | 'key'>, originalKey?: string | null): string {
+  const orig = originalKey?.trim() || null;
+  const escapedKey = theme.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!orig || orig === theme.key) {
+    return new RegExp(`\\bem\\s+${escapedKey}\\b`, 'i').test(theme.title)
+      ? theme.title
+      : `${theme.title} (${theme.key})`;
+  }
+  const cleanTitle = theme.title.replace(/\s+em\s+[A-G](?:#|b|♯|♭)?m?(?=\s*$|\s*\()/i, '').trim() || theme.title;
+  return `${cleanTitle} · Tom: ${theme.key} (original: ${orig})`;
+}
+
 /** Converte `theme.chart` em eventos `{ tick, symbol }` compatíveis com a Grade editável. */
 export function themeToChordEvents(theme: JazzTheme): ChordEvent[] {
   const { events } = progression(theme.chart, theme.meter);

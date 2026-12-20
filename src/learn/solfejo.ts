@@ -116,21 +116,21 @@ const C6 = ['q. q.', 'e e e e e e', 'q e q e', 'q. e e e'], C12 = ['q. q. q. q.'
 const S5: Lesson = {
   id: '2.12', title: 'Solfejo: compassos compostos (6/8 e 12/8)', goal: 'contar em grupos de três colcheias e sentir dois (6/8) ou quatro (12/8) tempos “ternários”.',
   steps: [
-    { kind: 'ideia', text: `Em 6/8 o compasso tem SEIS colcheias, agrupadas de três em três: dois tempos, cada um com “1 la li”. O metrônomo marca só os dois tempos (o 1 forte). ${say(C6[1], T68)}.`, staff: tview(C6[1], T68), sounds: [tplay(C6[1], T68, 54, 'Seis colcheias')] },
-    { kind: 'veja', text: `A semínima pontuada vale um tempo inteiro (três colcheias): ${solfege(C6[0], T68)}. Em 12/8 são quatro tempos de três colcheias: ${solfege(C12[0], T128)}.`, staff: tview(C6[0], T68), sounds: [tplay(C6[0], T68, 54, 'Dois tempos (6/8)'), tplay(C12[0], T128, 54, 'Quatro tempos (12/8)')] },
-    { kind: 'veja', text: `Misturando figuras: ${solfege(C6[2], T68)} e ${solfege(C6[3], T68)}. A colcheia isolada pode cair em “la” ou “li”: é onde o balanço do 6/8 respira.`, staff: tview(C6[2], T68), sounds: C6.map((c, i) => tplay(c, T68, 54, `Compasso ${i + 1}`)), tap: tap(C6[2], 52, T68) },
-    { kind: 'ouça', text: '12/8 é o 6/8 duplicado. Balada de gospel e spiritual usam esse balanço lento.', staff: tview(C12[1], T128), sounds: C12.map((c, i) => tplay(c, T128, 52, `12/8 · ${i + 1}`)) },
+    { kind: 'ideia', text: `Em 6/8 o compasso tem SEIS colcheias, agrupadas de três em três: dois tempos, cada um com “1 la li”. O metrônomo marca só os dois tempos em semínima pontuada (♩. = 52 BPM, o 1 forte). ${say(C6[1], T68)}.`, staff: tview(C6[1], T68), sounds: [tplay(C6[1], T68, 78, 'Seis colcheias (♩. = 52 BPM)')] },
+    { kind: 'veja', text: `A semínima pontuada vale um tempo inteiro (três colcheias): ${solfege(C6[0], T68)}. Em 12/8 são quatro tempos de três colcheias: ${solfege(C12[0], T128)}.`, staff: tview(C6[0], T68), sounds: [tplay(C6[0], T68, 78, 'Dois tempos (6/8)'), tplay(C12[0], T128, 78, 'Quatro tempos (12/8)')] },
+    { kind: 'veja', text: `Misturando figuras: ${solfege(C6[2], T68)} e ${solfege(C6[3], T68)}. A colcheia isolada pode cair em “la” ou “li”: é onde o balanço do 6/8 respira.`, staff: tview(C6[2], T68), sounds: C6.map((c, i) => tplay(c, T68, 78, `Compasso ${i + 1}`)), tap: tap(C6[2], 78, T68) },
+    { kind: 'ouça', text: '12/8 é o 6/8 duplicado. Balada de gospel e spiritual usam esse balanço lento.', staff: tview(C12[1], T128), sounds: C12.map((c, i) => tplay(c, T128, 75, `12/8 · ${i + 1}`)) },
     { kind: 'no violoncelo', text: 'Deixe o balanço: três colcheias macias por tempo, a primeira um pouco mais forte. Corda solta (Ré), arco leve.', board: ['D3'], staff: tview(C6[1], T68) },
-    { kind: 'experimente', text: 'Toque dois compassos de 6/8 (solfejo: 1 la li 2 la li).', staff: tview(`${C6[0]} | ${C6[2]}`, T68), tap: tap(`${C6[0]} | ${C6[2]}`, 52, T68) },
+    { kind: 'experimente', text: 'Toque dois compassos de 6/8 (solfejo: 1 la li 2 la li).', staff: tview(`${C6[0]} | ${C6[2]}`, T68), tap: tap(`${C6[0]} | ${C6[2]}`, 78, T68) },
   ],
-  summary: ['6/8: dois tempos de três colcheias (1 la li 2 la li).', '12/8: quatro tempos de três colcheias.', 'Semínima pontuada = um tempo inteiro.'],
+  summary: ['6/8: dois tempos de três colcheias (1 la li 2 la li).', '12/8: quatro tempos de três colcheias.', 'Semínima pontuada (♩.) = um tempo inteiro no compasso composto.'],
   count: 6, pass: 5,
   quiz: r => {
     const pick612 = r() < 0.5;
-    if (r() < 0.5) return whichT(r, pick612 ? C6 : [...C12, 'q. q. e e e q.'], pick612 ? T68 : T128, 56);
+    if (r() < 0.5) return whichT(r, pick612 ? C6 : [...C12, 'q. q. e e e q.'], pick612 ? T68 : T128, 81);
     const t = pick612 ? T68 : T128, rhythm = pick612 ? pick(r, C6) : pick(r, C12), n = barInfo(t).clicks;
-    return { prompt: `Quantos TEMPOS (grupos de três colcheias) tem um compasso de ${t[0]}/${t[1]}?`, options: ['2', '3', '4', '6'], answer: String(n), staff: tview(rhythm, t), time: t, sounds: [tplay(rhythm, t, 54, '▶ Ouvir')], retry: `${t[0]} colcheias em grupos de três dão ${n} tempos.` };
+    return { prompt: `Quantos TEMPOS (grupos de três colcheias) tem um compasso de ${t[0]}/${t[1]}?`, options: ['2', '3', '4', '6'], answer: String(n), staff: tview(rhythm, t), time: t, sounds: [tplay(rhythm, t, 78, '▶ Ouvir')], retry: `${t[0]} colcheias em grupos de três dão ${n} tempos.` };
   },
-  tapExam: { bpm: 54, beats: nTaps(`${C6[0]} | ${C6[2]}`), maxMs: 100, rhythm: `${C6[0]} | ${C6[2]}`, time: T68 },
+  tapExam: { bpm: 78, beats: nTaps(`${C6[0]} | ${C6[2]}`), maxMs: 100, rhythm: `${C6[0]} | ${C6[2]}`, time: T68 },
 };
 export const LEVEL2_SOLFEJO: Lesson[] = [S1, S2, S3, S4, S5];

@@ -16,10 +16,54 @@ export type Approach = 'abaixo' | 'acima' | 'cerco' | 'cromática';
 export function walkBar(symbol: string, next: string, how: Approach = 'abaixo'): string[] {
   const [r, t, f] = tones(symbol), goal = rootOf(next);
   if (goal === r) return [r, t, f, t]; // o acorde continua: arpejo, sem aproximação
-  if (how === 'abaixo') return [r, t, f, shift(goal, -1)];
-  if (how === 'acima') return [r, f, t, shift(goal, 1)];
-  if (how === 'cerco') return [r, t, shift(goal, 1), shift(goal, -1)];
-  return [r, f, shift(goal, -2), shift(goal, -1)];
+
+  const targetApproach = (offset: number) => shift(goal, offset);
+  const lowIfPlayable = (n: string) => {
+    const m = midi(n) - 12;
+    return m >= 36 ? noteFromMidi(m) : n;
+  };
+  const rMidi = midi(r);
+  const gMidi = midi(goal);
+
+  if (how === 'abaixo') {
+    const app = targetApproach(-1);
+    const appMidi = midi(app);
+    // Se a próxima fundamental está abaixo (ex.: C3 → F2), conduz pelo grave para evitar saltos > 1 oitava (G3 → E2 = 15 st)
+    if (gMidi < rMidi && Math.abs(midi(f) - appMidi) > 8) {
+      const tLow = lowIfPlayable(t);
+      const fLow = lowIfPlayable(f);
+      if (tLow !== app && fLow !== app) return [r, fLow, tLow, app];
+      if (fLow !== app) return [r, tLow, fLow, app];
+    }
+    return [r, t, f, app];
+  }
+  if (how === 'acima') {
+    const app = targetApproach(1);
+    const appMidi = midi(app);
+    if (gMidi < rMidi && Math.abs(midi(t) - appMidi) > 8) {
+      const tLow = lowIfPlayable(t);
+      const fLow = lowIfPlayable(f);
+      if (tLow !== app) return [r, fLow, tLow, app];
+      if (fLow !== app) return [r, tLow, fLow, app];
+    }
+    return [r, f, t, app];
+  }
+  if (how === 'cerco') {
+    const a1 = targetApproach(1), a2 = targetApproach(-1);
+    if (gMidi < rMidi && Math.abs(midi(t) - midi(a1)) > 8) {
+      const fLow = lowIfPlayable(f);
+      const tLow = lowIfPlayable(t);
+      const mid = fLow !== a1 ? fLow : tLow;
+      return [r, mid, a1, a2];
+    }
+    return [r, t, a1, a2];
+  }
+  const c1 = targetApproach(-2), c2 = targetApproach(-1);
+  if (gMidi < rMidi && Math.abs(midi(f) - midi(c1)) > 8) {
+    const fLow = lowIfPlayable(f);
+    return [r, fLow, c1, c2];
+  }
+  return [r, f, c1, c2];
 }
 /** Linha completa sobre uma progressão (a última volta chega ao primeiro acorde). */
 export const walk = (chords: string[], how: Approach | ((i: number) => Approach) = 'abaixo') =>
