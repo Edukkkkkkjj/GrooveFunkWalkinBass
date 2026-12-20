@@ -27,6 +27,8 @@ import {
   themeSegments,
 } from '../data/jazzClub';
 
+export const PIANO_ROLL_BASE_SEED = 1;
+
 export type BandChannel = BandChannelId;
 
 export type PianoRollArticulation =
@@ -500,7 +502,7 @@ export function trimPianoRollTrackMap(
 export function generateDefaultPianoRollChannel(
   theme: JazzTheme,
   channel: BandChannel,
-  seed = 1,
+  seed = PIANO_ROLL_BASE_SEED,
 ): PianoRollNote[] {
   const segs = themeSegments(theme);
   const barLen = barTicks(theme.meter);
@@ -630,7 +632,11 @@ export function hasPianoRollOverride(theme: JazzTheme, channel: BandChannel): bo
 }
 
 /** Retorna as notas ativas no editor do Piano Roll para o canal (editadas ou pré-preenchidas automaticamente). */
-export function getEffectivePianoRollNotes(theme: JazzTheme, channel: BandChannel, seed = 1): PianoRollNote[] {
+export function getEffectivePianoRollNotes(
+  theme: JazzTheme,
+  channel: BandChannel,
+  seed = PIANO_ROLL_BASE_SEED,
+): PianoRollNote[] {
   const custom = theme.pianoRollNotes?.[channel];
   if (custom !== undefined) return sortPianoRollNotes(custom);
   return generateDefaultPianoRollChannel(theme, channel, seed);

@@ -7,10 +7,17 @@
 //   clique direito / duplo clique / Excluir remove, cursor laranja ao vivo no relógio único.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PPQ, barTicks, mod, pitchName, spellPc } from '../core/music';
-import { BAND_CHANNELS, CHANNEL_SPECS, writtenPitchLabel } from '../core/instrumentEngine';
+import { BAND_CHANNELS, BandMixerState, CHANNEL_SPECS, writtenPitchLabel } from '../core/instrumentEngine';
+import {
+  MAX_JAZZ_THEME_BARS,
+  MIN_JAZZ_THEME_BARS,
+  appendFourBarsWithHarmony,
+  removeFourBars,
+} from '../core/jazzCustomThemes';
 import {
   BandChannel,
   PIANO_ROLL_ARTICULATIONS,
+  PIANO_ROLL_BASE_SEED,
   PIANO_ROLL_SNAPS,
   PianoRollArticulation,
   PianoRollNote,
@@ -37,6 +44,8 @@ export interface JazzPianoRollProps {
   theme: JazzTheme;
   onChangeTheme: (next: JazzTheme) => void;
   playing: boolean;
+  bandMixer?: BandMixerState;
+  onToggleChannelMute?: (channel: BandChannel) => void;
   onRequestSaveAs?: () => void;
   onOverwriteCustom?: () => void;
   dirtyEdit?: boolean;
@@ -78,6 +87,8 @@ export function JazzPianoRoll({
   theme,
   onChangeTheme,
   playing,
+  bandMixer,
+  onToggleChannelMute,
   onRequestSaveAs,
   onOverwriteCustom,
   dirtyEdit = false,
@@ -94,6 +105,8 @@ export function JazzPianoRoll({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragSession | null>(null);
   const notesRef = useRef<PianoRollNote[]>([]);
+  const themeRef = useRef<JazzTheme>(theme);
+  themeRef.current = theme;
 
   const barLen = barTicks(theme.meter);
   const beatsPerBar = Math.max(1, Math.round(barLen / PPQ));
@@ -113,7 +126,7 @@ export function JazzPianoRoll({
   const range = useMemo(() => pianoRollRangeForChannel(channel), [channel]);
   const isEdited = hasPianoRollOverride(theme, channel);
 
-  const notes = useMemo(() => getEffectivePianoRollNotes(theme, channel, 1), [theme, channel]);
+  const notes = useMemo(() => getEffectivePianoRollNotes(theme, channel, PIANO_ROLL_BASE_SEED), [theme, channel]);
   notesRef.current = notes;
 
   const selectedNote = useMemo(
@@ -155,9 +168,11 @@ export function JazzPianoRoll({
 
   const commitChannelNotes = useCallback(
     (nextNotes: PianoRollNote[]) => {
-      onChangeTheme(setThemePianoRollChannel(theme, channel, nextNotes));
+      const nextTheme = setThemePianoRollChannel(themeRef.current, channel, nextNotes);
+      themeRef.current = nextTheme;
+      onChangeTheme(nextTheme);
     },
-    [theme, channel, onChangeTheme],
+    [channel, onChangeTheme],
   );
 
   const rowIndexForMidi = useCallback(
@@ -333,17 +348,33 @@ export function JazzPianoRoll({
   const gridHeight = rows.length * ROW_HEIGHT;
   const noteColor = CHANNEL_COLORS[channel];
 
+  const currentChannelMuted = !!bandMixer?.[channel]?.mute;
+
   return (
     <div className="level-panel pr-root">
-      {/* CABEÇALHO + AÇÕES DE SALVAMENTO / RESTAURAÇÃO */}
+      {/* CABEÇALHO + COMPASSOS DINÂMICOS (ATÉ 64) + AÇÕES DE SALVAMENTO / RESTAURAÇÃO */}
       <div className="card-head">
         <div>
           <span className="deck-kicker">
-            Nível 4 · Piano Roll Interativo (estilo FL Studio) · Som real (C4 = 60) · {theme.bars} compassos
+            Nível 4 · Piano Roll (Fonte Única de Verdade no Áudio) · Som real (C4 = 60) · {theme.bars}/{MAX_JAZZ_THEME_BARS} compassos
           </span>
           <h3>Editor Nota por Nota — {CHANNEL_SPECS[channel].name}</h3>
         </div>
         <div className="row wrap" style={{ margin: 0 }}>
+          <button
+            disabled={theme.bars >= MAX_JAZZ_THEME_BARS}
+            title={`Adicionar 4 compassos (até ${MAX_JAZZ_THEME_BARS})`}
+            onClick={() => onChangeTheme(appendFourBarsWithHarmony(theme))}
+          >
+            + 4 compassos
+          </button>
+          <button
+            disabled={theme.bars <= MIN_JAZZ_THEME_BARS}
+            title={`Remover 4 compassos (mínimo ${MIN_JAZZ_THEME_BARS})`}
+            onClick={() => onChangeTheme(removeFourBars(theme))}
+          >
+            − 4 compassos
+          </button>
           {isEdited && (
             <button onClick={handleRestoreChannel} title="Voltar às notas geradas automaticamente para este canal">
               ↺ Restaurar padrão do canal
@@ -365,23 +396,38 @@ export function JazzPianoRoll({
       <div className="pr-channel-tabs" role="tablist" aria-label="Canais do Piano Roll">
         {BAND_CHANNELS.map(ch => {
           const edited = hasPianoRollOverride(theme, ch);
+          const muted = !!bandMixer?.[ch]?.mute;
           const isActive = ch === channel;
           return (
             <button
               key={ch}
               role="tab"
               aria-selected={isActive}
-              className={'pr-ch-tab' + (isActive ? ' active' : '') + (edited ? ' edited' : '')}
+              className={'pr-ch-tab' + (isActive ? ' active' : '') + (edited ? ' edited' : '') + (muted ? ' muted' : '')}
               style={{ '--ch-color': CHANNEL_COLORS[ch] } as React.CSSProperties}
               onClick={() => setChannel(ch)}
             >
               <i className="pr-ch-dot" aria-hidden="true" />
               <span>{CHANNEL_SPECS[ch].shortName}</span>
+              {muted && <span title="Mudo na Mesa de Som">🔇</span>}
               {edited && <em className="pr-edited-badge" title="Canal editado no Piano Roll">Editado</em>}
             </button>
           );
         })}
       </div>
+
+      {currentChannelMuted && (
+        <div className="vocal-caution" role="status" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span>
+            <b>🔇 {CHANNEL_SPECS[channel].shortName} está mudo na Mesa de Som:</b> as notas desenhadas abaixo só vão soar quando o canal estiver ativo.
+          </span>
+          {onToggleChannelMute && (
+            <button className="primary" onClick={() => onToggleChannelMute(channel)}>
+              🔊 Ativar {CHANNEL_SPECS[channel].shortName} agora
+            </button>
+          )}
+        </div>
+      )}
 
       {/* BARRA DE FERRAMENTAS: SNAP, ZOOM, MODO SLIDE (TRIÂNGULO FL STUDIO) */}
       <div className="pr-toolbar">

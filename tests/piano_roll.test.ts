@@ -23,7 +23,9 @@ import {
   validateSlideTarget,
 } from '../src/core/pianoRoll';
 import {
+  MAX_JAZZ_THEME_BARS,
   StorageLike,
+  appendFourBarsWithHarmony,
   cloneAsCustomTheme,
   loadCustomJazzThemes,
   removeFourBars,
@@ -32,6 +34,7 @@ import {
 } from '../src/core/jazzCustomThemes';
 import { JAZZ_THEMES } from '../src/data/jazzClub';
 import {
+  JazzClubEngine,
   buildPianoRollPlaybackEvents,
   shouldUsePianoRollForChannel,
 } from '../src/audio/jazzEngine';
@@ -291,5 +294,109 @@ describe('Nível 4 · Piano Roll — Pré-preenchimento Automático, Restauraç�
     const clubCode = readFileSync(resolve(process.cwd(), 'src/ui/JazzClub.tsx'), 'utf8');
     expect(clubCode).toContain('<JazzPianoRoll');
     expect(clubCode).not.toContain('piano-roll-placeholder');
+  });
+
+  it('garante sincronia 1:1 no Nível 4 entre o Piano Roll (incluindo comping sincopado do piano e trompete) e o agendador do jazzEngine', () => {
+    const blues = JAZZ_THEMES[0]; // Blues em F (12 comp.)
+    const eng = new JazzClubEngine();
+    eng.setControlLevel(4);
+    // Garante trompete, trombone, sax, piano e bateria ativos (não mutados)
+    eng.setBandChannel('trumpet', { mute: false, role: 'BACKGROUND' });
+    eng.setBandChannel('trombone', { mute: false, role: 'BACKGROUND' });
+    eng.setBandChannel('sax', { mute: false, role: 'BACKGROUND' });
+    eng.setBandChannel('keys', { mute: false, role: 'COMP' });
+    eng.setBandChannel('drums', { mute: false, role: 'COMP' });
+
+    // Verifica 1:1 tanto no chorus 0 quanto no chorus 1 (Trompete nunca silenciado em chorus ímpar!)
+    for (const chorusIdx of [0, 1]) {
+      const scheduled = eng.inspectActivePlanEvents(blues, chorusIdx);
+
+      // Piano: o comping sincopado desenhado no Piano Roll bate 1:1 (tick, dur, midi) com o agendado!
+      const drawnKeys = getEffectivePianoRollNotes(blues, 'keys');
+      const playedKeys = scheduled.filter(e => e.channel === 'keys');
+      expect(playedKeys.length).toBe(drawnKeys.length);
+      expect(playedKeys.every(e => e.fromPianoRoll)).toBe(true);
+      // Confirma que o comping do piano é genuinamente sincopado (durações variadas + ataques em contratempos, não acordes retos)
+      expect(new Set(drawnKeys.map(n => n.durationBeats)).size).toBeGreaterThanOrEqual(2);
+      expect(drawnKeys.some(n => (n.startBeat % 1) === 0.5)).toBe(true);
+      expect(playedKeys.map(e => `${e.tick}:${e.midi}:${e.dur}`)).toEqual(
+        drawnKeys.map(n => `${Math.round(n.startBeat * PPQ)}:${n.midi}:${Math.max(Math.round(PPQ * 0.2), Math.round(n.durationBeats * PPQ))}`),
+      );
+
+      // Trompete: todas as notas desenhadas no Piano Roll são agendadas na íntegra (zero silenciamento!)
+      const drawnTpt = getEffectivePianoRollNotes(blues, 'trumpet');
+      const playedTpt = scheduled.filter(e => e.channel === 'trumpet');
+      expect(playedTpt.length).toBe(drawnTpt.length);
+      expect(playedTpt.length).toBeGreaterThanOrEqual(12);
+      expect(playedTpt.map(e => `${e.tick}:${e.midi}`)).toEqual(
+        drawnTpt.map(n => `${Math.round(n.startBeat * PPQ)}:${n.midi}`),
+      );
+    }
+  });
+
+  it('reflete imediatamente notas adicionadas/editadas no Piano Roll sem ser ignorada pelo gerador nem silenciada pelo SpotlightEngine', () => {
+    const blues = JAZZ_THEMES[0];
+    const eng = new JazzClubEngine();
+    eng.setControlLevel(4);
+    eng.setBandChannel('trumpet', { mute: false, role: 'BACKGROUND' });
+    eng.setBandChannel('keys', { mute: false, role: 'COMP' });
+
+    // 1) Adiciona uma nota exclusiva no Trompete (C6 = MIDI 84 no beat 1.25)
+    const baseTpt = getEffectivePianoRollNotes(blues, 'trumpet');
+    const { notes: withCustomNote } = addPianoRollNote(
+      baseTpt,
+      { channel: 'trumpet', midi: 84, startBeat: 1.25, durationBeats: 0.5, velocity: 118, articulation: 'accent' },
+      blues.bars * 4,
+      0.25,
+    );
+    const updatedTheme = setThemePianoRollChannel(blues, 'trumpet', withCustomNote);
+    eng.updateThemeLive(updatedTheme);
+
+    const scheduledAfterAdd = eng.inspectActivePlanEvents(updatedTheme, 0).filter(e => e.channel === 'trumpet');
+    expect(scheduledAfterAdd.some(e => e.midi === 84 && e.tick === Math.round(1.25 * PPQ) && e.fromPianoRoll)).toBe(true);
+    expect(scheduledAfterAdd.length).toBe(baseTpt.length + 1);
+
+    // 2) Mesmo no Nível 1 (fora do Nível 4), um canal editado mantém prioridade absoluta no playback
+    eng.setControlLevel(1);
+    const scheduledInL1 = eng.inspectActivePlanEvents(updatedTheme, 0).filter(e => e.channel === 'trumpet');
+    expect(scheduledInL1.some(e => e.midi === 84 && e.tick === Math.round(1.25 * PPQ) && e.fromPianoRoll)).toBe(true);
+
+    // 3) Confirma que `onBoundary` no jazzEngine.ts lê a referência viva `this.theme` (sem closure estático)
+    const engineCode = readFileSync(resolve(process.cwd(), 'src/audio/jazzEngine.ts'), 'utf8');
+    expect(engineCode).toContain('const liveTheme = this.theme ?? theme;');
+  });
+
+  it('suporta temas dinâmicos até 64 compassos (MAX_JAZZ_THEME_BARS) no Piano Roll e no agendador sem truncamento', () => {
+    let longTheme = JAZZ_THEMES[1]; // 16 comp.
+    while (longTheme.bars < MAX_JAZZ_THEME_BARS) {
+      longTheme = appendFourBarsWithHarmony(longTheme);
+    }
+    expect(longTheme.bars).toBe(64);
+
+    // Todos os 7 canais geram notas cobrindo até os últimos compassos (comp. 61..64 -> beats 240..256)
+    for (const ch of BAND_CHANNELS) {
+      const notes = getEffectivePianoRollNotes(longTheme, ch);
+      expect(notes.some(n => n.startBeat >= 60 * 4 && n.startBeat < 64 * 4), `${ch} alcança comp. 61..64`).toBe(true);
+    }
+
+    // Inserir nota no compasso 64 (beat 253.5) e confirmar agendamento exato no tick correspondente
+    const { notes: editedBass } = addPianoRollNote(
+      getEffectivePianoRollNotes(longTheme, 'bass'),
+      { channel: 'bass', midi: 43, startBeat: 253.5, durationBeats: 1, velocity: 110, articulation: 'accent' },
+      longTheme.bars * 4,
+      0.5,
+    );
+    const withBar64 = setThemePianoRollChannel(longTheme, 'bass', editedBass);
+
+    const eng = new JazzClubEngine();
+    eng.setControlLevel(4);
+    eng.setBandChannel('bass', { mute: false, role: 'COMP' });
+    const bassScheduled = eng.inspectActivePlanEvents(withBar64, 0).filter(e => e.channel === 'bass');
+    expect(bassScheduled.some(e => e.midi === 43 && e.tick === Math.round(253.5 * PPQ))).toBe(true);
+
+    // UI do Piano Roll expõe controles +4 / -4 compassos até MAX_JAZZ_THEME_BARS
+    const prUiCode = readFileSync(resolve(process.cwd(), 'src/ui/JazzPianoRoll.tsx'), 'utf8');
+    expect(prUiCode).toContain('appendFourBarsWithHarmony');
+    expect(prUiCode).toContain('MAX_JAZZ_THEME_BARS');
   });
 });

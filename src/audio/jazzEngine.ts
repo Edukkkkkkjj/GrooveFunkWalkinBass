@@ -56,10 +56,12 @@ import {
   setChannelState,
 } from '../core/instrumentEngine';
 import {
+  PIANO_ROLL_BASE_SEED,
   PianoRollArticulation,
   PianoRollNote,
   clampPianoRollMidi,
   drumNameForMidi,
+  getEffectivePianoRollNotes,
   pianoRollArticToHornArtic,
 } from '../core/pianoRoll';
 import {
@@ -145,23 +147,40 @@ export interface PianoRollPlaybackEvent {
   drum?: string;
 }
 
-/** Verifica se o canal deve tocar prioritariamente as notas editadas no Piano Roll (Nível 4). */
-export function shouldUsePianoRollForChannel(theme: JazzTheme | null | undefined, channel: BandChannelId): boolean {
-  return theme?.pianoRollNotes?.[channel] !== undefined;
+/**
+ * Verifica se o canal deve tocar a partir da fonte única do Piano Roll:
+ * - Sempre `true` no Nível 4 (Piano Roll) para qualquer canal (o que está desenhado = o que toca 1:1);
+ * - Também `true` em qualquer nível quando o usuário editou aquele canal (`theme.pianoRollNotes[channel]`).
+ */
+export function shouldUsePianoRollForChannel(
+  theme: JazzTheme | null | undefined,
+  channel: BandChannelId,
+  controlLevel: ControlLevel = 1,
+): boolean {
+  if (!theme) return false;
+  if (controlLevel === 4) return true;
+  return theme.pianoRollNotes?.[channel] !== undefined;
 }
 
 /**
- * Converte as notas editadas no Piano Roll de um tema em eventos agendáveis em ticks (`PPQ`),
+ * Converte as notas ativas do Piano Roll de um tema em eventos agendáveis em ticks (`PPQ`),
  * prontos para receber swing dinâmico por BPM e articulações no relógio único.
+ * Quando `includeAllDefaults` é `true` (Nível 4), materializa exatamente as mesmas notas
+ * exibidas no editor (`getEffectivePianoRollNotes`) para os 7 canais (fonte única de verdade).
  */
-export function buildPianoRollPlaybackEvents(theme: JazzTheme): PianoRollPlaybackEvent[] {
-  const map = theme.pianoRollNotes;
-  if (!map) return [];
+export function buildPianoRollPlaybackEvents(
+  theme: JazzTheme,
+  opts?: { includeAllDefaults?: boolean; seed?: number },
+): PianoRollPlaybackEvent[] {
+  const includeAll = !!opts?.includeAllDefaults;
+  const seed = opts?.seed ?? PIANO_ROLL_BASE_SEED;
   const totalTicks = theme.bars * barTicks(theme.meter);
   const out: PianoRollPlaybackEvent[] = [];
 
   for (const ch of BAND_CHANNELS) {
-    const notes = map[ch];
+    const notes = includeAll
+      ? getEffectivePianoRollNotes(theme, ch, seed)
+      : theme.pianoRollNotes?.[ch];
     if (!notes) continue;
     for (const n of notes) {
       const tick = Math.round(n.startBeat * PPQ);
@@ -617,6 +636,12 @@ export class JazzClubEngine {
         }
       }
       this.syncFallbackAndGraph();
+    }
+    // Atualiza o agendador ao vivo ao entrar ou sair do Nível 4 (sem precisar dar Stop/Play!)
+    if (this.playing && this.theme) {
+      const barLen = barTicks(this.theme.meter);
+      this.sched.loopEnd = this.theme.bars * barLen;
+      this.sched.update(this.buildPlanForChorus(this.theme, this.chorus), beatTicks(this.theme.meter));
     }
     this.onStateChange?.();
   }
@@ -1136,9 +1161,12 @@ export class JazzClubEngine {
           ]
         : jazzDrums.map(d => ({ tick: d.tick, kind: 'drum' as const, drum: d.drum, vel: d.vel, flavor: 'jazz' as const, isBandHit: d.isBandHit }));
 
-    // Eventos do Piano Roll (Nível 4) — quando presentes em um canal, têm prioridade absoluta no playback daquele canal
+    // Eventos do Piano Roll (Nível 4 = fonte única de verdade para todos os 7 canais; demais níveis = canais editados)
     const barLen = barTicks(theme.meter);
-    const prRaw = buildPianoRollPlaybackEvents(theme);
+    const prRaw = buildPianoRollPlaybackEvents(theme, {
+      includeAllDefaults: this.controlLevel === 4,
+      seed: PIANO_ROLL_BASE_SEED,
+    });
     const pianoRollEvents: ClubEv[] = prRaw.map(ev => {
       if (ev.channel === 'drums') {
         return {
@@ -1212,21 +1240,88 @@ export class JazzClubEngine {
       };
     });
 
-    const events: ClubEv[] = [
-      ...drumEvents,
-      ...keysComp.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'comp' as const })),
-      ...keysLh.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'lh-fallback' as const })),
-      ...guitarComp.map(g => ({ tick: g.tick, kind: 'guitar' as const, midi: g.midi, dur: g.dur, vel: g.vel, layer: 'comp' as const })),
-      ...hornEvs.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'chorus' as const })),
-      ...hornBgComp.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'bg-comp' as const })),
-      ...gospelPunches.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'punch' as const })),
-      ...bassNotes.map(b => ({ tick: b.tick, kind: 'bass' as const, midi: b.midi, dur: b.dur, vel: b.vel, layer: 'comp' as const })),
-      ...spotlightBlocks,
-      ...returnCues,
-      ...pianoRollEvents,
-    ].sort((a, b) => a.tick - b.tick);
+    const events: ClubEv[] =
+      this.controlLevel === 4
+        ? [...pianoRollEvents].sort((a, b) => a.tick - b.tick)
+        : [
+            ...drumEvents,
+            ...keysComp.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'comp' as const })),
+            ...keysLh.map(k => ({ tick: k.tick, kind: 'keys' as const, midi: k.midi, dur: k.dur, vel: k.vel, layer: 'lh-fallback' as const })),
+            ...guitarComp.map(g => ({ tick: g.tick, kind: 'guitar' as const, midi: g.midi, dur: g.dur, vel: g.vel, layer: 'comp' as const })),
+            ...hornEvs.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'chorus' as const })),
+            ...hornBgComp.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'bg-comp' as const })),
+            ...gospelPunches.map(h => ({ tick: h.tick, kind: 'horn' as const, ev: h, layer: 'punch' as const })),
+            ...bassNotes.map(b => ({ tick: b.tick, kind: 'bass' as const, midi: b.midi, dur: b.dur, vel: b.vel, layer: 'comp' as const })),
+            ...spotlightBlocks,
+            ...returnCues,
+            ...pianoRollEvents,
+          ].sort((a, b) => a.tick - b.tick);
 
     return { events, spt: secPerTick(this.bpm, theme.meter) };
+  }
+
+  /**
+   * Inspeção determinística dos eventos ativos que serão agendados para o tema atual
+   * (respeitando Nível 4, overrides do Piano Roll e mute explícito da Mesa de Som).
+   */
+  inspectActivePlanEvents(theme: JazzTheme, chorusIdx = 0): {
+    channel: BandChannelId;
+    tick: number;
+    dur: number;
+    midi: number;
+    vel: number;
+    fromPianoRoll: boolean;
+    slideToMidi?: number;
+  }[] {
+    const plan = this.buildPlanForChorus(theme, chorusIdx);
+    const out: {
+      channel: BandChannelId;
+      tick: number;
+      dur: number;
+      midi: number;
+      vel: number;
+      fromPianoRoll: boolean;
+      slideToMidi?: number;
+    }[] = [];
+
+    for (const ev of plan.events) {
+      const ch: BandChannelId = ev.kind === 'horn' ? ev.ev.inst : ev.kind === 'drum' ? 'drums' : ev.kind;
+      if (this.bandMixer[ch].mute) continue;
+      const usePr = shouldUsePianoRollForChannel(theme, ch, this.controlLevel);
+      if (usePr && !ev.fromPianoRoll) continue;
+      if (!usePr && ev.fromPianoRoll) continue;
+      if (ev.kind === 'horn') {
+        out.push({
+          channel: ch,
+          tick: ev.tick,
+          dur: ev.ev.dur,
+          midi: ev.ev.midi,
+          vel: ev.ev.vel,
+          fromPianoRoll: !!ev.fromPianoRoll,
+          slideToMidi: ev.ev.slideToMidi,
+        });
+      } else if (ev.kind === 'drum') {
+        out.push({
+          channel: 'drums',
+          tick: ev.tick,
+          dur: Math.round(PPQ * 0.25),
+          midi: 38,
+          vel: ev.vel,
+          fromPianoRoll: !!ev.fromPianoRoll,
+        });
+      } else {
+        out.push({
+          channel: ch,
+          tick: ev.tick,
+          dur: ev.dur,
+          midi: ev.midi,
+          vel: ev.vel,
+          fromPianoRoll: !!ev.fromPianoRoll,
+          slideToMidi: ev.slideToMidi,
+        });
+      }
+    }
+    return out;
   }
 
   // =========================================================================
@@ -1287,9 +1382,12 @@ export class JazzClubEngine {
         }, delayMs),
       );
       this.chorus = pass;
-      return this.buildPlanForChorus(theme, pass);
+      // Lê SEMPRE a referência viva `this.theme` (jamais o closure antigo) para refletir edições do Piano Roll!
+      const liveTheme = this.theme ?? theme;
+      this.sched.loopEnd = liveTheme.bars * barTicks(liveTheme.meter);
+      return this.buildPlanForChorus(liveTheme, pass);
     };
-    this.sched.start(this.buildPlanForChorus(theme, 0), 0, startAt);
+    this.sched.start(this.buildPlanForChorus(this.theme, 0), 0, startAt);
     this.playing = true;
     this.schedule();
     this.worker!.postMessage(1);
@@ -1357,19 +1455,21 @@ export class JazzClubEngine {
     const spotlight =
       this.controlLevel === 2
         ? evaluateSpotlightAtBar(unrolledBar, createSpotlightState(this.style), this.getAccompOnlyMixerRoles())
-        : evaluateSpotlightAtBar(
-            unrolledBar,
-            this.spotlightState,
-            baseRoles,
-            mode.allowManualSoloMap
-              ? {
-                  barInForm: bar,
-                  totalBars: this.theme.bars,
-                  soloMap: this.theme.soloMap,
-                  soloAccompMap: this.theme.soloAccompMap,
-                }
-              : undefined,
-          );
+        : this.controlLevel === 4
+          ? evaluateSpotlightAtBar(unrolledBar, createSpotlightState(this.style), this.getEffectiveMixerRoles())
+          : evaluateSpotlightAtBar(
+              unrolledBar,
+              this.spotlightState,
+              baseRoles,
+              mode.allowManualSoloMap
+                ? {
+                    barInForm: bar,
+                    totalBars: this.theme.bars,
+                    soloMap: this.theme.soloMap,
+                    soloAccompMap: this.theme.soloAccompMap,
+                  }
+                : undefined,
+            );
 
     return {
       playing: true,
@@ -1422,28 +1522,32 @@ export class JazzClubEngine {
       const activePreset = getPreset(this.presetState.activePresetId);
       const barInForm = mod(unrolledBar, Math.max(1, theme.bars));
       const mode = resolveControlMode(this.controlLevel);
-      // No Nível 2 (Combinações Rápidas), o SpotlightEngine fica 100% desligado — apenas o usuário sola!
+      // No Nível 2 (Combinações Rápidas) e Nível 4 (Piano Roll), o SpotlightEngine fica 100% desligado!
       const spot =
         this.controlLevel === 2
           ? evaluateSpotlightAtBar(unrolledBar, createSpotlightState(style), activePreset.roles)
-          : evaluateSpotlightAtBar(
-              unrolledBar,
-              this.spotlightState,
-              activePreset.roles,
-              mode.allowManualSoloMap
-                ? {
-                    barInForm,
-                    totalBars: theme.bars,
-                    soloMap: theme.soloMap,
-                    soloAccompMap: theme.soloAccompMap,
-                  }
-                : undefined,
-            );
+          : this.controlLevel === 4
+            ? evaluateSpotlightAtBar(unrolledBar, createSpotlightState(style), this.getEffectiveMixerRoles())
+            : evaluateSpotlightAtBar(
+                unrolledBar,
+                this.spotlightState,
+                activePreset.roles,
+                mode.allowManualSoloMap
+                  ? {
+                      barInForm,
+                      totalBars: theme.bars,
+                      soloMap: theme.soloMap,
+                      soloAccompMap: theme.soloAccompMap,
+                    }
+                  : undefined,
+              );
       const effRoles = this.controlLevel === 2
         ? this.getAccompOnlyMixerRoles()
-        : spot.active
-          ? spot.roles
-          : this.getEffectiveMixerRoles();
+        : this.controlLevel === 4
+          ? this.getEffectiveMixerRoles()
+          : spot.active
+            ? spot.roles
+            : this.getEffectiveMixerRoles();
       const lhFallbackActive = this.instConfig.lhBassFallback;
       const leslie: LeslieSpeed = spot.active && style === 'gospel' ? spot.leslieSpeed : this.instConfig.leslieSpeed;
 
@@ -1453,7 +1557,7 @@ export class JazzClubEngine {
       // ---- 1. BATERIA ----
       if (ev.kind === 'drum') {
         if (this.bandMixer.drums.mute) return;
-        const drumsPr = shouldUsePianoRollForChannel(theme, 'drums');
+        const drumsPr = shouldUsePianoRollForChannel(theme, 'drums', this.controlLevel);
         if (drumsPr) {
           if (!ev.fromPianoRoll) return;
           const jitter = humanizeMicroTimingSec('drums', at, theme.meter, {
@@ -1496,7 +1600,7 @@ export class JazzClubEngine {
       // ---- 2. TECLADO / PIANO / ÓRGÃO ----
       if (ev.kind === 'keys') {
         if (this.bandMixer.keys.mute) return;
-        const keysPr = shouldUsePianoRollForChannel(theme, 'keys');
+        const keysPr = shouldUsePianoRollForChannel(theme, 'keys', this.controlLevel);
         if (keysPr) {
           if (!ev.fromPianoRoll) return;
           const gate = ev.prArtic === 'staccato' ? 0.45 : ev.prArtic === 'legato' ? 1.04 : 0.94;
@@ -1561,7 +1665,7 @@ export class JazzClubEngine {
       // ---- 3. GUITARRA ----
       if (ev.kind === 'guitar') {
         if (this.bandMixer.guitar.mute) return;
-        const guitarPr = shouldUsePianoRollForChannel(theme, 'guitar');
+        const guitarPr = shouldUsePianoRollForChannel(theme, 'guitar', this.controlLevel);
         if (guitarPr) {
           if (!ev.fromPianoRoll) return;
           const gate = ev.prArtic === 'staccato' ? 0.45 : ev.prArtic === 'legato' ? 1.04 : 0.94;
@@ -1599,7 +1703,7 @@ export class JazzClubEngine {
         const ch = ev.ev.inst; // 'trumpet' | 'trombone' | 'sax'
         const role = effRoles[ch];
         if (this.bandMixer[ch].mute) return;
-        const hornPr = shouldUsePianoRollForChannel(theme, ch);
+        const hornPr = shouldUsePianoRollForChannel(theme, ch, this.controlLevel);
         if (hornPr) {
           if (!ev.fromPianoRoll) return;
           const midi = clampPianoRollMidi(ch, ev.ev.midi);
@@ -1675,7 +1779,7 @@ export class JazzClubEngine {
       // ---- 5. CONTRABAIXO / VIOLONCELO ----
       if (ev.kind === 'bass') {
         if (this.bandMixer.bass.mute) return;
-        const bassPr = shouldUsePianoRollForChannel(theme, 'bass');
+        const bassPr = shouldUsePianoRollForChannel(theme, 'bass', this.controlLevel);
         if (bassPr) {
           if (!ev.fromPianoRoll) return;
           const gate = ev.prArtic === 'staccato' ? 0.45 : ev.prArtic === 'legato' ? 1.04 : 0.94;

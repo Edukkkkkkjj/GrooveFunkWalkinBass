@@ -1111,6 +1111,14 @@ export function JazzClub({
               theme={activeTheme}
               onChangeTheme={next => updateActiveTheme(next, true)}
               playing={playing}
+              bandMixer={bandMixer}
+              onToggleChannelMute={ch => {
+                const cur = bandMixer[ch];
+                jazzEngine.setBandChannel(ch, {
+                  mute: !cur.mute,
+                  role: cur.mute ? (cur.role === 'MUTED' ? 'COMP' : cur.role) : 'MUTED',
+                });
+              }}
               dirtyEdit={dirtyEdit}
               onOverwriteCustom={handleOverwriteCustom}
               onRequestSaveAs={() => {

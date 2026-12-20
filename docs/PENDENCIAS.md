@@ -1,5 +1,14 @@
 # Onde paramos (20/12/2026)
 
+## Correção Crítica do Nível 4 — Piano Roll como Fonte Única de Verdade no Áudio (20/12)
+- **Sincronia 1:1 entre Piano Roll e `jazzEngine` (`src/core/pianoRoll.ts`, `src/audio/jazzEngine.ts`):**
+  - Unificado o seed determinístico (`PIANO_ROLL_BASE_SEED = 1`) e o fluxo de eventos: no **Nível 4**, `buildPlanForChorus` gera os eventos de todos os 7 canais diretamente de `getEffectivePianoRollNotes` (`buildPianoRollPlaybackEvents(..., { includeAllDefaults: true })`), garantindo que o *comping* sincopado real do piano/guitarra, as frases de trompete/trombone/sax, o *walking bass* e a bateria exibidos no Piano Roll sejam 1:1 os mesmos eventos disparados pelo `AudioContext`.
+  - Corrigido o closure estático de `theme` em `this.sched.onBoundary` (agora lê sempre a referência viva `this.theme` e atualiza `loopEnd`), além de re-agendar imediatamente ao trocar de nível (`setControlLevel`) ou editar/mover/redimensionar notas ao vivo (`updateThemeLive`) sem precisar dar Stop e Play.
+  - Desligado 100% o `SpotlightEngine` e filtros de alternância/cap de fundo no Nível 4: qualquer canal não explicitamente mutado na Mesa de Som com notas no Piano Roll soa na íntegra (com indicador visual e botão de ativação rápida em `src/ui/JazzPianoRoll.tsx` se estiver mudo na Mesa de Som).
+- **Compassos dinâmicos até 64 compassos (`src/ui/JazzPianoRoll.tsx`, `src/ui/JazzClub.tsx`):**
+  - Adicionados controles **`+ 4 compassos`** / **`− 4 compassos`** direto no Piano Roll (até `MAX_JAZZ_THEME_BARS = 64`), com timeline e cabeçalho de cifras dinâmicos acompanhando todo o tamanho do tema sem truncamento.
+- **Testes e validação:** 301 testes passando em 24 arquivos (`tests/piano_roll.test.ts` ampliado para 9 testes cobrindo sincronia 1:1, edição ao vivo sem silenciamento e 64 compassos), `npx tsc --noEmit` e `npm run build` verdes.
+
 ## Nível 4 · Piano Roll Interativo (Estilo FL Studio) no Clube de Jazz (20/12)
 - **Modelo puro de dados (`src/core/pianoRoll.ts`):**
   - Estrutura `PianoRollNote` (`id`, `channel`, `midi` em concert pitch `C4 = 60`, `startBeat`, `durationBeats`, `velocity 1–127`, `articulation` e `slideToMidi`) com operações puras de criação, movimentação com *snap* (`2`, `1`, `0.5`, `0.25`), redimensionamento, atualização e remoção.
